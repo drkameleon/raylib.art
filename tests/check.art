@@ -56,6 +56,8 @@ scene.hidden.frames: 3 "check" 320 200 [
         line.stroke: #white.thickness: 3 0 100 320 100
         polygon.fill: #orange [[20 120] [60 120] [40 160]]
         polygon.fill: #orange [[100 120] [80 160] [120 160]]
+        polygon.fill: #violet [[290 110] [295 125] [310 125] [298 134] [302 150]
+                               [290 140] [278 150] [282 134] [270 125] [285 125]]
         label.size: 20.fill: #white 140 120 "Hi"
         sprite.scale: 10 ghost 200 110
         sprite.scale: 10 flag 260 170
@@ -76,6 +78,9 @@ scene.hidden.frames: 3 "check" 320 200 [
             seen\flag:     pixel 285 175
             seen\moved:    pixel 305 15
             seen\label:    pixel 150 130
+            seen\star:     pixel 290 128                ; (its middle)
+            seen\arm:      pixel 300 145                ; (an arm)
+            seen\between:  pixel 290 146                ; (between two arms)
             play beep
         ]
     ]
@@ -99,6 +104,8 @@ check "texture, with a palette" seen\ghost = #black
 check "...and its transparency" seen\clear = #navy
 check "texture, from colors"    seen\flag = #red
 check "moved"                   seen\moved = #magenta
+check "polygon, a star"         and? seen\star = #violet seen\arm = #violet
+check "...but not between arms" seen\between = #navy
 check "label"                   seen\label <> #navy
 
 ; (3D: what's in front of the camera, is on the screen)
