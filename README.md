@@ -44,6 +44,7 @@
       - [released?](#released)
       - [mouse](#mouse)
       - [wheel](#wheel)
+      - [typed](#typed)
    - [Drawing](#drawing)
       - [background](#background)
       - [circle](#circle)
@@ -569,6 +570,28 @@ Get how much the mouse wheel has moved, since the previous frame.
 
 ```arturo
 zoom: zoom + wheel / 10
+```
+
+##### typed
+
+###### Description
+
+Get whatever has been typed since the previous frame - as it was typed (e.g. for a text field).
+
+###### Usage
+
+<pre>
+<b>typed</b>
+</pre>
+
+###### Returns
+
+- *:string*
+
+###### Examples
+
+```arturo
+name: name ++ typed
 ```
 
 #### Drawing

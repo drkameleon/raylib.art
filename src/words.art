@@ -236,6 +236,22 @@ define :scene [
         \raylib\getMouseWheelMove
     ]
 
+    typed: method.public [][
+        ;; description: « get whatever has been typed since the previous frame - as it was typed (e.g. for a text field)
+        ;; returns: :string
+        ;; example: {
+        ;;      name: name ++ typed
+        ;; }
+        ; (raylib keeps them in a queue: one by one, until there's none)
+        text: ""
+        code: \raylib\getCharPressed
+        while [not? zero? code][
+            text: text ++ to :char code
+            code: \raylib\getCharPressed
+        ]
+        text
+    ]
+
     ;-----------------------------------
     ; Drawing
     ;-----------------------------------

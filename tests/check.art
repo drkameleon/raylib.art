@@ -152,6 +152,7 @@ scene.hidden.frames: 1 "input" 100 100 [
         check "no button is pressed" not? pressed? 'leftButton
         check "the mouse is somewhere" and? key? mouse 'x key? mouse 'y
         check "the wheel hasn't moved" zero? wheel
+        check "nothing's been typed" empty? typed
     ]
 ]
 
