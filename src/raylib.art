@@ -50,6 +50,13 @@ configFlags: #[vsyncHint: 64 windowResizable: 4 windowHidden: 128 msaa4xHint: 32
 traceLogLevel: #[warning: 4 error: 5 none: 7]
 cameraProjection: #[perspective: 0 orthographic: 1]
 mouseButton: #[left: 0 right: 1 middle: 2]
+gamepadButton: #[
+    leftFaceUp: 1   leftFaceRight: 2   leftFaceDown: 3   leftFaceLeft: 4
+    rightFaceUp: 5  rightFaceRight: 6  rightFaceDown: 7  rightFaceLeft: 8
+    leftTrigger1: 9 leftTrigger2: 10   rightTrigger1: 11 rightTrigger2: 12
+    middleLeft: 13  middleRight: 15    leftThumb: 16     rightThumb: 17
+]
+gamepadAxis: #[leftX: 0 leftY: 1 rightX: 2 rightY: 3]
 
 keyboardKey: #[
     apostrophe:   39    comma:        44    minus:        45    period:       46    slash:        47
@@ -124,6 +131,11 @@ isMouseButtonPressed:   foreign 'IsMouseButtonPressed [button :cint] :logical
 isMouseButtonReleased:  foreign 'IsMouseButtonReleased [button :cint] :logical
 getMousePosition:       foreign 'GetMousePosition [] :vector2
 getMouseWheelMove:      foreign 'GetMouseWheelMove [] :f32
+isGamepadAvailable:     foreign 'IsGamepadAvailable [gamepad :cint] :logical
+isGamepadButtonDown:    foreign 'IsGamepadButtonDown [gamepad :cint button :cint] :logical
+isGamepadButtonPressed: foreign 'IsGamepadButtonPressed [gamepad :cint button :cint] :logical
+isGamepadButtonReleased: foreign 'IsGamepadButtonReleased [gamepad :cint button :cint] :logical
+getGamepadAxisMovement: foreign 'GetGamepadAxisMovement [gamepad :cint axis :cint] :f32
 showCursor:             foreign 'ShowCursor [] :nothing
 hideCursor:             foreign 'HideCursor [] :nothing
 isCursorHidden:         foreign 'IsCursorHidden [] :logical

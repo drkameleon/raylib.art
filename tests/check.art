@@ -208,6 +208,10 @@ scene.hidden.frames: 1 "input" 100 100 [
     check "the mouse is somewhere" and? key? mouse 'x key? mouse 'y
     check "the wheel hasn't moved" zero? wheel
     check "nothing's been typed" empty? typed
+    check "gamepads: as many as there are" and? integer? gamepads gamepads >= 0
+    check "no gamepad button is down - not even on the second one"
+        not? or? down? 'padA down?.gamepad: 1 'padStart
+    check "...& no stick is pointing anywhere" (stick 'right) = #[x: 0.0 y: 0.0]
 ]
 
 ; (a font: whichever there is, around here)
@@ -417,6 +421,12 @@ misused "touching? - something that isn't a shape" [
 ]
 misused ".pixelated, but not by a whole number" [
     scene.hidden.frames: 1.pixelated: 0 "x" 100 100 []
+]
+misused "a gamepad that can't be there" [
+    scene.hidden.frames: 1 "x" 100 100 [ down?.gamepad: 7 'padA ]
+]
+misused "a stick that isn't there" [
+    scene.hidden.frames: 1 "x" 100 100 [ stick 'middle ]
 ]
 misused "a texture that isn't a rectangle" [
     scene.hidden.frames: 1 "x" 100 100 [ texture [[#red #red] [#red]] ]

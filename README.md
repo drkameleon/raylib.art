@@ -48,6 +48,8 @@
       - [released?](#released)
       - [mouse](#mouse)
       - [mouse?](#mouse)
+      - [gamepads](#gamepads)
+      - [stick](#stick)
       - [wheel](#wheel)
       - [pointer](#pointer)
       - [typed](#typed)
@@ -223,6 +225,17 @@ zoom: zoom + wheel
 ```
 
 Keys are just their names: `'a`, `'space`, `'enter`, `'left`, `'f1`, `'leftShift`, `'kp1`... and the mouse buttons are `'leftButton`, `'rightButton` and `'middleButton`.
+
+Gamepads too - their buttons, named as on an Xbox one: `'padA`, `'padB`, `'padX`, `'padY`, `'padUp` (& the rest of the d-pad), `'padL1`, `'padR2`, `'padStart`... and their sticks, from -1 to 1:
+
+```arturo
+if pressed? 'padA -> jump
+aim: stick 'left
+x: x + aim\x * 200 * delta
+```
+
+> [!TIP]
+> More than one gamepad? `gamepads` tells you how many there are - and `.gamepad: 1` (or 2, or 3) picks another one: e.g. `pressed?.gamepad: 1 'padA`.
 
 #### Touching things
 
@@ -556,13 +569,19 @@ unless fullscreen? -> label 10 10 "press F, for the whole screen"
 
 ###### Description
 
-Is given key (or mouse button) being held down?
+Is given key (or mouse button, or gamepad button) being held down?
 
 ###### Usage
 
 <pre>
 <b>down?</b> <ins>key</ins> <i>:literal</i>
 </pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gamepad` | *:integer* | for a gamepad button: which gamepad (default: 0 - the first one) |
 
 ###### Returns
 
@@ -573,19 +592,26 @@ Is given key (or mouse button) being held down?
 ```arturo
 if down? 'right -> x: x + 5
 if down? 'leftButton -> circle mouse\x mouse\y 3
+if down? 'padRight -> x: x + 5
 ```
 
 ##### pressed?
 
 ###### Description
 
-Has given key (or mouse button) just been pressed - in this very frame?
+Has given key (or mouse button, or gamepad button) just been pressed - in this very frame?
 
 ###### Usage
 
 <pre>
 <b>pressed?</b> <ins>key</ins> <i>:literal</i>
 </pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gamepad` | *:integer* | for a gamepad button: which gamepad (default: 0 - the first one) |
 
 ###### Returns
 
@@ -595,19 +621,26 @@ Has given key (or mouse button) just been pressed - in this very frame?
 
 ```arturo
 if pressed? 'space -> jump
+if pressed?.gamepad: 1 'padA -> jump        ; (on the second gamepad)
 ```
 
 ##### released?
 
 ###### Description
 
-Has given key (or mouse button) just been released - in this very frame?
+Has given key (or mouse button, or gamepad button) just been released - in this very frame?
 
 ###### Usage
 
 <pre>
 <b>released?</b> <ins>key</ins> <i>:literal</i>
 </pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gamepad` | *:integer* | for a gamepad button: which gamepad (default: 0 - the first one) |
 
 ###### Returns
 
@@ -661,6 +694,57 @@ Is the mouse pointer shown, over the window? (see: `pointer`).
 
 ```arturo
 if pressed? 'p -> pointer not? mouse?
+```
+
+##### gamepads
+
+###### Description
+
+Get how many gamepads are connected.
+
+###### Usage
+
+<pre>
+<b>gamepads</b>
+</pre>
+
+###### Returns
+
+- *:integer*
+
+###### Examples
+
+```arturo
+if zero? gamepads -> label 10 10 "no gamepad? the keyboard, then!"
+```
+
+##### stick
+
+###### Description
+
+Get where given stick of a gamepad ('left or 'right) is pointing: from -1 to 1, left to right - & up to down.
+
+###### Usage
+
+<pre>
+<b>stick</b> <ins>side</ins> <i>:literal</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gamepad` | *:integer* | which gamepad (default: 0 - the first one) |
+
+###### Returns
+
+- *:dictionary*
+
+###### Examples
+
+```arturo
+aim: stick 'left
+x: x + aim\x * 200 * delta
 ```
 
 ##### wheel
