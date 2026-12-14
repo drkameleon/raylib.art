@@ -20,6 +20,7 @@ import ./"helpers.art"!
 ; The scene
 ;---------------------------
 
+; (its methods: the ones here - & the bigger groups, each in partials/)
 define :scene extended [
     init: method [raylib limit shot dots][
         \raylib: raylib
@@ -496,4 +497,9 @@ define :scene extended [
     bytes: method [number count][
         to :binary map 0..(count - 1) 'i -> (number / 256 ^ i) % 256
     ]
-] [./"partials/drawing.art" ./"partials/input.art" ./"partials/3d.art" ./"partials/resources.art"]
+] [
+    ./"partials/drawing.art"
+    ./"partials/input.art"
+    ./"partials/3d.art"
+    ./"partials/resources.art"
+]
