@@ -557,13 +557,19 @@ unless fullscreen? -> label 10 10 "press F, for the whole screen"
 
 ###### Description
 
-Is given key (or mouse button) being held down?
+Is given key (or mouse button, or gamepad button) being held down?
 
 ###### Usage
 
 <pre>
 <b>down?</b> <ins>key</ins> <i>:literal</i>
 </pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gamepad` | *:integer* | for a gamepad button: which gamepad (default: 0 - the first one) |
 
 ###### Returns
 
@@ -574,19 +580,26 @@ Is given key (or mouse button) being held down?
 ```arturo
 if down? 'right -> x: x + 5
 if down? 'leftButton -> circle mouse\x mouse\y 3
+if down? 'padRight -> x: x + 5
 ```
 
 ##### pressed?
 
 ###### Description
 
-Has given key (or mouse button) just been pressed - in this very frame?
+Has given key (or mouse button, or gamepad button) just been pressed - in this very frame?
 
 ###### Usage
 
 <pre>
 <b>pressed?</b> <ins>key</ins> <i>:literal</i>
 </pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gamepad` | *:integer* | for a gamepad button: which gamepad (default: 0 - the first one) |
 
 ###### Returns
 
@@ -596,19 +609,26 @@ Has given key (or mouse button) just been pressed - in this very frame?
 
 ```arturo
 if pressed? 'space -> jump
+if pressed?.gamepad: 1 'padA -> jump        ; (on the second gamepad)
 ```
 
 ##### released?
 
 ###### Description
 
-Has given key (or mouse button) just been released - in this very frame?
+Has given key (or mouse button, or gamepad button) just been released - in this very frame?
 
 ###### Usage
 
 <pre>
 <b>released?</b> <ins>key</ins> <i>:literal</i>
 </pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gamepad` | *:integer* | for a gamepad button: which gamepad (default: 0 - the first one) |
 
 ###### Returns
 

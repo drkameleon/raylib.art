@@ -248,34 +248,57 @@ define :scene [
     ;-----------------------------------
 
     down?: method.public [key :literal][
-        ;; description: « is given key (or mouse button) being held down?
+        ;; description: « is given key (or mouse button, or gamepad button) being held down?
+        ;; options: [
+        ;;      gamepad: :integer « for a gamepad button: which gamepad (default: 0 - the first one)
+        ;; ]
         ;; returns: :logical
         ;; example: {
         ;;      if down? 'right -> x: x + 5
         ;;      if down? 'leftButton -> circle mouse\x mouse\y 3
+        ;;      if down? 'padRight -> x: x + 5
         ;; }
+        padButton: \padButtonFor key
+        unless null? padButton ->
+            return \raylib\isGamepadButtonDown \whichGamepad attr 'gamepad padButton
+
         button: \buttonFor key
         (null? button)? -> \raylib\isKeyDown \keyFor key
                         -> \raylib\isMouseButtonDown button
     ]
 
     pressed?: method.public [key :literal][
-        ;; description: « has given key (or mouse button) just been pressed - in this very frame?
+        ;; description: « has given key (or mouse button, or gamepad button) just been pressed - in this very frame?
+        ;; options: [
+        ;;      gamepad: :integer « for a gamepad button: which gamepad (default: 0 - the first one)
+        ;; ]
         ;; returns: :logical
         ;; example: {
         ;;      if pressed? 'space -> jump
+        ;;      if pressed?.gamepad: 1 'padA -> jump        ; (on the second gamepad)
         ;; }
+        padButton: \padButtonFor key
+        unless null? padButton ->
+            return \raylib\isGamepadButtonPressed \whichGamepad attr 'gamepad padButton
+
         button: \buttonFor key
         (null? button)? -> \raylib\isKeyPressed \keyFor key
                         -> \raylib\isMouseButtonPressed button
     ]
 
     released?: method.public [key :literal][
-        ;; description: « has given key (or mouse button) just been released - in this very frame?
+        ;; description: « has given key (or mouse button, or gamepad button) just been released - in this very frame?
+        ;; options: [
+        ;;      gamepad: :integer « for a gamepad button: which gamepad (default: 0 - the first one)
+        ;; ]
         ;; returns: :logical
         ;; example: {
         ;;      if released? 'leftButton -> drop item
         ;; }
+        padButton: \padButtonFor key
+        unless null? padButton ->
+            return \raylib\isGamepadButtonReleased \whichGamepad attr 'gamepad padButton
+
         button: \buttonFor key
         (null? button)? -> \raylib\isKeyReleased \keyFor key
                         -> \raylib\isMouseButtonReleased button
@@ -1101,6 +1124,25 @@ define :scene [
         unless key? \raylib\keyboardKey key ->
             throw.as: raylibMisused ~"there's no key called '|key| (try: 'a, 'space, 'left, 'enter, 'f1, 'leftShift...)"
         \raylib\keyboardKey\[key]
+    ]
+
+    ; gamepad buttons: named as on an Xbox gamepad (on others: wherever they are, there)
+    padButtonFor: method [key][
+        buttons: #[
+            padUp: 'leftFaceUp        padRight: 'leftFaceRight   padDown: 'leftFaceDown   padLeft: 'leftFaceLeft
+            padY: 'rightFaceUp        padB: 'rightFaceRight      padA: 'rightFaceDown     padX: 'rightFaceLeft
+            padL1: 'leftTrigger1      padL2: 'leftTrigger2       padR1: 'rightTrigger1    padR2: 'rightTrigger2
+            padSelect: 'middleLeft    padStart: 'middleRight     padL3: 'leftThumb        padR3: 'rightThumb
+        ]
+        (key? buttons key)? -> \raylib\gamepadButton\[buttons\[key]] -> null
+    ]
+
+    ; which gamepad: the first one, unless told otherwise
+    whichGamepad: method [given][
+        if null? given -> return 0
+        unless and? integer? given between? given 0 3 ->
+            throw.as: raylibMisused ~"there are 4 gamepads, at most: from .gamepad: 0 to .gamepad: 3 - not |given|"
+        given
     ]
 
     ; (anything else is a key)
