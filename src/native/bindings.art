@@ -7,7 +7,7 @@
 ; MIT License
 ; (c) 2026 Yanis Zafirópulos
 ;-----------------------------------------------
-; @file src/native.art
+; @file src/native/bindings.art
 ;===============================================
 
 ; raylib, as it is
@@ -18,85 +18,7 @@
 ; Only what we use.
 
 import.library "raylib"
-
-;---------------------------
-; Structs
-;---------------------------
-
-; (`Color` is `:rgba` here: Arturo has a `:color` of its own)
-;
-; (pointers that C may leave NULL - and we never look at: they're
-; just as wide as a `:csize`, so they're one - until a struct can
-; come back from C with a `:pointer` that's null)
-define :rgba            [r :u8 g :u8 b :u8 a :u8]
-define :vector2         [x :f32 y :f32]
-define :vector3         [x :f32 y :f32 z :f32]
-define :rectangle       [x :f32 y :f32 width :f32 height :f32]
-define :image           [data :csize width :cint height :cint mipmaps :cint format :cint]
-define :texture         [id :cuint width :cint height :cint mipmaps :cint format :cint]
-define :renderTexture   [id :cuint texture :texture depth :texture]
-define :font            [baseSize :cint glyphCount :cint glyphPadding :cint texture :texture recs :csize glyphs :csize]
-define :camera3D        [position :vector3 target :vector3 up :vector3 fovy :f32 projection :cint]
-define :wave            [frameCount :cuint sampleRate :cuint sampleSize :cuint channels :cuint data :csize]
-define :audioStream     [buffer :csize processor :csize sampleRate :cuint sampleSize :cuint channels :cuint]
-define :sound           [stream :audioStream frameCount :cuint]
-define :music           [stream :audioStream frameCount :cuint looping :logical ctxType :cint ctxData :csize]
-define :matrix          [m0 :f32 m4 :f32 m8 :f32 m12 :f32  m1 :f32 m5 :f32 m9 :f32 m13 :f32
-                         m2 :f32 m6 :f32 m10 :f32 m14 :f32  m3 :f32 m7 :f32 m11 :f32 m15 :f32]
-
-; (a `Model` ends differently, in raylib 6: bones became a skeleton - so,
-; which one is it? `DrawEllipseV` is there only from 6 on)
-raylib6?: not? throws? [ foreign 'DrawEllipseV [] :nothing ]
-switch raylib6? [
-    define :modelSkeleton [boneCount :cuint bones :csize bindPose :csize]
-    define :model [transform :matrix meshCount :cint materialCount :cint
-                   meshes :csize materials :csize meshMaterial :csize
-                   skeleton :modelSkeleton currentPose :csize boneMatrices :csize]
-][
-    define :model [transform :matrix meshCount :cint materialCount :cint
-                   meshes :csize materials :csize meshMaterial :csize
-                   boneCount :cint bones :csize bindPose :csize]
-]
-
-;---------------------------
-; Enums
-;---------------------------
-
-configFlags: #[vsyncHint: 64 windowResizable: 4 windowHidden: 128 msaa4xHint: 32]
-traceLogLevel: #[warning: 4 error: 5 none: 7]
-cameraProjection: #[perspective: 0 orthographic: 1]
-mouseButton: #[left: 0 right: 1 middle: 2]
-gamepadButton: #[
-    leftFaceUp: 1   leftFaceRight: 2   leftFaceDown: 3   leftFaceLeft: 4
-    rightFaceUp: 5  rightFaceRight: 6  rightFaceDown: 7  rightFaceLeft: 8
-    leftTrigger1: 9 leftTrigger2: 10   rightTrigger1: 11 rightTrigger2: 12
-    middleLeft: 13  middleRight: 15    leftThumb: 16     rightThumb: 17
-]
-gamepadAxis: #[leftX: 0 leftY: 1 rightX: 2 rightY: 3]
-
-keyboardKey: #[
-    apostrophe:   39    comma:        44    minus:        45    period:       46    slash:        47
-    zero:         48    one:          49    two:          50    three:        51    four:         52
-    five:         53    six:          54    seven:        55    eight:        56    nine:         57
-    semicolon:    59    equal:        61    a:            65    b:            66    c:            67
-    d:            68    e:            69    f:            70    g:            71    h:            72
-    i:            73    j:            74    k:            75    l:            76    m:            77
-    n:            78    o:            79    p:            80    q:            81    r:            82
-    s:            83    t:            84    u:            85    v:            86    w:            87
-    x:            88    y:            89    z:            90    leftBracket:  91    backslash:    92
-    rightBracket: 93    grave:        96    space:        32    escape:       256   enter:        257
-    tab:          258   backspace:    259   insert:       260   delete:       261   right:        262
-    left:         263   down:         264   up:           265   pageUp:       266   pageDown:     267
-    home:         268   end:          269   capsLock:     280   scrollLock:   281   numLock:      282
-    printScreen:  283   pause:        284   f1:           290   f2:           291   f3:           292
-    f4:           293   f5:           294   f6:           295   f7:           296   f8:           297
-    f9:           298   f10:          299   f11:          300   f12:          301   leftShift:    340
-    leftControl:  341   leftAlt:      342   leftSuper:    343   rightShift:   344   rightControl: 345
-    rightAlt:     346   rightSuper:   347   kbMenu:       348   kp0:          320   kp1:          321
-    kp2:          322   kp3:          323   kp4:          324   kp5:          325   kp6:          326
-    kp7:          327   kp8:          328   kp9:          329   kpDecimal:    330   kpDivide:     331
-    kpMultiply:   332   kpSubtract:   333   kpAdd:        334   kpEnter:      335   kpEqual:      336
-]
+import ./"types.art"
 
 ;---------------------------
 ; Window & timing

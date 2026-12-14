@@ -12,7 +12,9 @@
 
 ; (needs: raylib - https://www.raylib.com)
 ;
-;   native.art      raylib, as it is: its C side
+;   native/         raylib, as it is: its C side
+;     types.art       its structs & enums
+;     bindings.art    its functions
 ;   helpers.art     what the rest use
 ;   loaded.art      what a scene loads
 ;   scene.art       a scene: & what can be said inside one
@@ -38,7 +40,7 @@ export module [
                 Windows:    raylib.dll, from https://github.com/raysan5/raylib/releases, in your PATH
         }
 
-    raylib: import.lean ./"native.art"
+    raylib: import.lean ./"native/bindings.art"
     import ./"loaded.art"
     import ./"scene.art"
 
