@@ -233,6 +233,13 @@ beep: tone 440 0.2                ; (440 Hz, for 0.2 seconds)
 play beep
 ```
 
+...while music - or anything long - can be `.streamed`: played bit by bit, as it goes (and over again, once it's over):
+
+```arturo
+theme: sound.streamed "theme.ogg"
+play theme
+```
+
 > [!IMPORTANT]
 > Whatever you load in a scene belongs to that scene: once it's over, it's all freed - automatically. (Try to use it in another one, and you'll get a nice error telling you so.)
 
@@ -1292,6 +1299,12 @@ Load a sound file (.wav, .ogg, .mp3...) - or a .wav, from its bytes.
 <b>sound</b> <ins>source</ins> <i>:string</i>, <i>:binary</i>
 </pre>
 
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.streamed` | *:logical* | don't load it all at once: play it bit by bit, as it goes - and over again, once it's over (for music - or anything long) |
+
 ###### Returns
 
 - *:loadedSound*
@@ -1301,6 +1314,8 @@ Load a sound file (.wav, .ogg, .mp3...) - or a .wav, from its bytes.
 ```arturo
 jump: sound "jump.wav"
 play jump
+
+theme: sound.streamed "theme.ogg"
 ```
 
 ##### tone

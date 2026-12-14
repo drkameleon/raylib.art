@@ -306,6 +306,36 @@ scene.hidden.frames: 1 "sounds" 100 100 [
 check "playing? - not a sound that hasn't been played" quiet
 check "hush - and it's not playing anymore" hushed
 
+; (a .wav file of our own: a second of silence)
+silence: path\temp ++ "raylib-silence.wav"
+le: function [n c][ map 0..(c - 1) 'i -> (n / 256 ^ i) % 256 ]
+chars: function [s][ to :block to :binary s ]
+wave: to :binary flatten @[
+    chars "RIFF"  le (36 + 16000) 4  chars "WAVE"
+    chars "fmt "  le 16 4  le 1 2  le 1 2  le 8000 4  le 16000 4  le 2 2  le 16 2
+    chars "data"  le 16000 4
+    repeat [0] 16000
+]
+write.binary wave silence
+streaming: []
+scene.hidden.frames: 5.setup: [
+    tune: sound.streamed silence
+    audible: not? null? tune\raw
+    play.volume: 0.0 tune
+] "music" 100 100 [
+    if audible -> streaming: streaming ++ playing? tune
+]
+check "sound, streamed" every? streaming => true?
+quietened: null
+scene.hidden.frames: 1 "music" 100 100 [
+    tune: sound.streamed silence
+    play.volume: 0.0 tune
+    hush tune
+    quietened: not? playing? tune
+]
+check "...& hushed" quietened
+delete silence
+
 ;---------------------------
 ; Errors
 ;---------------------------
@@ -331,6 +361,9 @@ misused "3D, without a camera" [
 ]
 misused "a box with a gradient, and rounded" [
     scene.hidden.frames: 1 "x" 100 100 [ box.gradient: [#red #blue].rounded: 5 0 0 50 50 ]
+]
+misused "streamed - but from bytes" [
+    scene.hidden.frames: 1 "x" 100 100 [ sound.streamed to :binary [0 0] ]
 ]
 misused "a texture that isn't a rectangle" [
     scene.hidden.frames: 1 "x" 100 100 [ texture [[#red #red] [#red]] ]

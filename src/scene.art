@@ -79,6 +79,7 @@ export module [
                     'texture -> \raylib\unloadTexture resource\raw
                     'font    -> \raylib\unloadFont resource\raw
                     'sound   -> \raylib\unloadSound resource\raw
+                    'music   -> \raylib\unloadMusicStream resource\raw
                 ]
             ]
             resource\over?: true

@@ -39,6 +39,7 @@ define :camera3D        [position :vector3 target :vector3 up :vector3 fovy :f32
 define :wave            [frameCount :cuint sampleRate :cuint sampleSize :cuint channels :cuint data :csize]
 define :audioStream     [buffer :csize processor :csize sampleRate :cuint sampleSize :cuint channels :cuint]
 define :sound           [stream :audioStream frameCount :cuint]
+define :music           [stream :audioStream frameCount :cuint looping :logical ctxType :cint ctxData :csize]
 
 ;---------------------------
 ; Enums
@@ -203,3 +204,12 @@ isSoundPlaying:         foreign 'IsSoundPlaying [sound :sound] :logical
 stopSound:              foreign 'StopSound [sound :sound] :nothing
 setSoundVolume:         foreign 'SetSoundVolume [sound :sound volume :f32] :nothing
 setSoundPitch:          foreign 'SetSoundPitch [sound :sound pitch :f32] :nothing
+loadMusicStream:        foreign 'LoadMusicStream [fileName :string] :music
+isMusicValid:           foreign 'IsMusicValid [music :music] :logical
+unloadMusicStream:      foreign 'UnloadMusicStream [music :music] :nothing
+playMusicStream:        foreign 'PlayMusicStream [music :music] :nothing
+isMusicStreamPlaying:   foreign 'IsMusicStreamPlaying [music :music] :logical
+updateMusicStream:      foreign 'UpdateMusicStream [music :music] :nothing
+stopMusicStream:        foreign 'StopMusicStream [music :music] :nothing
+setMusicVolume:         foreign 'SetMusicVolume [music :music volume :f32] :nothing
+setMusicPitch:          foreign 'SetMusicPitch [music :music pitch :f32] :nothing

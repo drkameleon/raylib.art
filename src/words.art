@@ -80,6 +80,7 @@ define :scene [
         \defaultFont: raylib\getFontDefault
         \audio?: null                   ; (we don't know yet)
         \loaded: []
+        \streams: []                    ; (what's .streamed: fed a bit more, every frame)
     ]
 
     string: method [][ "<scene>" ]
@@ -94,6 +95,7 @@ define :scene [
 
         while [not? or? \stopped? \raylib\windowShouldClose][
             \frames: \frames + 1
+            \feed
             \raylib\beginDrawing
             \drawing?: true
 
@@ -106,6 +108,13 @@ define :scene [
             \drawing?: false
             \raylib\endDrawing
         ]
+    ]
+
+    ; whatever's .streamed: a bit more of it, for raylib to play
+    ; (not in `run` itself: there, a variable would be the caller's)
+    feed: method [][
+        loop \streams 'stream ->
+            \raylib\updateMusicStream stream\raw
     ]
 
     stop: method.public [][
@@ -799,13 +808,31 @@ define :scene [
 
     sound: method.public [source :string :binary][
         ;; description: « load a sound file (.wav, .ogg, .mp3...) - or a .wav, from its bytes
+        ;; options: [
+        ;;      streamed: :logical « don't load it all at once: play it bit by bit, as it goes - and over again, once it's over (for music - or anything long)
+        ;; ]
         ;; returns: :loadedSound
         ;; example: {
         ;;      jump: sound "jump.wav"
         ;;      play jump
+        ;;
+        ;;      theme: sound.streamed "theme.ogg"
         ;; }
+        streamed: true = attr 'streamed
+        if and? streamed not? string? source ->
+            throw.as: raylibMisused "only a file can be .streamed - not its bytes"
         if string? source -> \existing source
         unless \audible? -> return \keep to :loadedSound @[null]
+
+        if streamed [
+            raw: \raylib\loadMusicStream source
+            unless \raylib\isMusicValid raw ->
+                throw.as: raylibFileFailed ~"couldn't load a sound from: |source|"
+            stream: to :loadedSound @[raw]
+            stream\kind: 'music
+            \streams: \streams ++ @[stream]
+            return \keep stream
+        ]
 
         if string? source [
             raw: \raylib\loadSound source
@@ -863,6 +890,12 @@ define :scene [
         raw: \usable noise
         if null? raw -> return ø                    ; (nothing to play it with)
 
+        if noise\kind = 'music [
+            \raylib\setMusicVolume raw loudness
+            \raylib\setMusicPitch raw pitch
+            \raylib\playMusicStream raw
+            return ø
+        ]
         \raylib\setSoundVolume raw loudness
         \raylib\setSoundPitch raw pitch
         \raylib\playSound raw
@@ -876,7 +909,8 @@ define :scene [
         ;; }
         raw: \usable noise
         if null? raw -> return false                ; (nothing to play it with)
-        \raylib\isSoundPlaying raw
+        (noise\kind = 'music)? -> \raylib\isMusicStreamPlaying raw
+                               -> \raylib\isSoundPlaying raw
     ]
 
     hush: method.public [noise :loadedSound][
@@ -885,8 +919,9 @@ define :scene [
         ;;      if pressed? 'm -> hush music
         ;; }
         raw: \usable noise
-        unless null? raw ->
-            \raylib\stopSound raw
+        if null? raw -> return ø
+        (noise\kind = 'music)? -> \raylib\stopMusicStream raw
+                               -> \raylib\stopSound raw
     ]
 
     ;-----------------------------------
