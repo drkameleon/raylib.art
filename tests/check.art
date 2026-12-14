@@ -1,0 +1,221 @@
+;===============================================
+; Every word, without a screen: a hidden window,
+; a few frames - and the colors that ended up
+; on it, checked one by one
+;
+;   arturo tests/check.art
+;===============================================
+
+import 'raylib!
+
+passed: #[count: 0]
+check: function [what :string ok :logical][
+    unless ok -> panic.unstyled ~"✘ |what|"
+    print ~"✔ |what|"
+    passed\count: passed\count + 1
+]
+
+; (the error that given block throws: its kind & message)
+failure: function [action :block][
+    err: try action
+    if not? error? err -> return ø
+    err
+]
+
+;---------------------------
+; Words
+;---------------------------
+
+print "words:"
+
+check "only `scene` is there, outside" and? set? 'scene not? set? 'circle
+
+frames: 0
+seen: #[]
+
+scene.hidden.frames: 3 "check" 320 200 [
+    check "inside, the rest is there too" set? 'circle
+    check "the window's size" and? width = 320 height = 200
+
+    ghost: texture.palette: #[o: #white x: #black] [
+        ".oo."
+        "oxxo"
+        "oooo"
+    ]
+    flag: texture [[#blue #white #red]]
+    beep: tone 880 0.05
+
+    forever [
+        frames: frames + 1
+        background #navy
+
+        circle.fill: #gold 40 40 20
+        circle.stroke: #red.thickness: 4 120 40 20
+        box.fill: #green 160 20 40 40
+        box.stroke: #yellow.thickness: 2 220 20 40 40
+        line.stroke: #white.thickness: 3 0 100 320 100
+        polygon.fill: #orange [[20 120] [60 120] [40 160]]
+        polygon.fill: #orange [[100 120] [80 160] [120 160]]
+        label.size: 20.fill: #white 140 120 "Hi"
+        sprite.scale: 10 ghost 200 110
+        sprite.scale: 10 flag 260 170
+        moved 300 10 [ box.fill: #magenta 0 0 10 10 ]
+
+        if frames = 3 [
+            seen\circle:   pixel 40 40
+            seen\ring:     pixel 120 20                 ; (top of the outline)
+            seen\hollow:   pixel 120 40                 ; (inside of it)
+            seen\box:      pixel 180 40
+            seen\outline:  pixel 220 40
+            seen\empty:    pixel 240 40
+            seen\line:     pixel 10 100
+            seen\cw:       pixel 40 130
+            seen\ccw:      pixel 100 150
+            seen\ghost:    pixel 225 125                ; (an "x")
+            seen\clear:    pixel 205 115                ; (a ".")
+            seen\flag:     pixel 285 175
+            seen\moved:    pixel 305 15
+            seen\label:    pixel 150 130
+            play beep
+        ]
+    ]
+    check "a block made the texture" and? ghost\width = 4 ghost\height = 3
+    check "the elapsed time goes on" elapsed > 0
+]
+
+check "the words are gone, afterwards" not? set? 'circle
+check "`.frames` stopped it" frames = 3
+
+check "circle"                  seen\circle = #gold
+check "circle, outlined"        seen\ring = #red
+check "...and nothing inside"   seen\hollow = #navy
+check "box"                     seen\box = #green
+check "box, outlined"           seen\outline = #yellow
+check "...and nothing inside"   seen\empty = #navy
+check "line"                    seen\line = #white
+check "polygon, clockwise"      seen\cw = #orange
+check "polygon, the other way"  seen\ccw = #orange
+check "texture, with a palette" seen\ghost = #black
+check "...and its transparency" seen\clear = #navy
+check "texture, from colors"    seen\flag = #red
+check "moved"                   seen\moved = #magenta
+check "label"                   seen\label <> #navy
+
+; (3D: what's in front of the camera, is on the screen)
+middle: null
+scene.hidden.frames: 2 "3D" 200 200 [
+    forever [
+        background #black
+        camera [0 0 10] [0 0 0] [
+            cube.fill: #red [0 0 0] 2
+            grid 10 1
+        ]
+        middle: pixel 100 100
+    ]
+]
+check "camera & cube" middle = #red
+
+; (more than one `forever`: one after the other)
+phases: []
+scene.hidden "phases" 100 100 [
+    forever [ phases: phases ++ 'one  stop ]
+    forever [ phases: phases ++ 'two  stop ]
+]
+check "stop - and one `forever` after the other" phases = @['one 'two]
+
+; (input: nothing's pressed, nobody's around)
+scene.hidden.frames: 1 "input" 100 100 [
+    forever [
+        check "no key is down" not? down? 'space
+        check "no button is pressed" not? pressed? 'leftButton
+        check "the mouse is somewhere" and? key? mouse 'x key? mouse 'y
+        check "the wheel hasn't moved" zero? wheel
+    ]
+]
+
+; (a font: whichever there is, around here)
+fonts: select [
+    "/System/Library/Fonts/Supplemental/Arial.ttf"
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    "C:/Windows/Fonts/arial.ttf"
+] 'file -> exists? file
+
+if not? empty? fonts [
+    written: []
+    scene.hidden.frames: 2 "font" 200 100 [
+        face: font.size: 48 first fonts
+        check "font" face\size = 48
+        forever [
+            background #black
+            label.font: face.size: 48.fill: #white.centered 100 50 "Hello"
+            written: map 50..150 'x -> pixel x 50
+        ]
+    ]
+    check "label, with a font" contains? written #white
+]
+
+; (a screenshot: a real image file)
+shot: path\temp ++ "raylib-check.png"
+if exists? shot -> delete shot
+scene.hidden.frames: 2.screenshot: shot "shot" 100 100 [
+    forever [ background #teal ]
+]
+check "screenshot" and? exists? shot (first to :block read.binary shot) = 137
+delete shot
+
+;---------------------------
+; Errors
+;---------------------------
+
+print "\nerrors:"
+
+misused: function [what :string action :block][
+    err: failure action
+    check ~"|what| (|err\message|)" and? not? null? err err\kind = raylibMisused
+]
+
+misused "drawing outside `forever`" [
+    scene.hidden "x" 100 100 [ circle 10 10 10 ]
+]
+misused "`forever` inside `forever`" [
+    scene.hidden "x" 100 100 [ forever [ forever [] ] ]
+]
+misused "a scene inside a scene" [
+    scene.hidden "x" 100 100 [ scene.hidden "y" 100 100 [] ]
+]
+misused "a key that doesn't exist" [
+    scene.hidden.frames: 1 "x" 100 100 [ forever [ down? 'nope ] ]
+]
+misused "3D, without a camera" [
+    scene.hidden.frames: 1 "x" 100 100 [ forever [ cube [0 0 0] 1 ] ]
+]
+misused "a texture that isn't a rectangle" [
+    scene.hidden "x" 100 100 [ texture [[#red #red] [#red]] ]
+]
+
+kept: null
+scene.hidden "x" 100 100 [ kept: texture [[#red]] ]
+check "a texture outlives its scene, as a value" (to :string kept) = "<texture: unloaded>"
+misused "...but using it is a mistake" [
+    scene.hidden.frames: 1 "x" 100 100 [ forever [ sprite kept 0 0 ] ]
+]
+
+err: failure [ scene.hidden "x" 100 100 [ texture "nowhere.png" ] ]
+check ~"a file that isn't there (|err\message|)" err\kind = raylibFileFailed
+
+err: failure [ scene.hidden "x" 100 100 [ sound "nowhere.wav" ] ]
+check ~"a sound that isn't there (|err\message|)" err\kind = raylibFileFailed
+
+err: failure [
+    scene.hidden.frames: 1 "x" 100 100 [ forever [ screenshot "/nowhere/at/all.png" ] ]
+]
+check ~"a screenshot that can't be saved (|err\message|)" err\kind = raylibFileFailed
+
+err: failure [ scene.hidden "x" 100 100 [ throw "mine" ] ]
+check "our own errors pass through, untouched" err\message = "mine"
+
+ran: false
+scene.hidden.frames: 1 "after" 100 100 [ forever [ ran: true ] ]
+check "...and a scene still works, after all that" ran
+
+print ~"\nEverything's fine! (|passed\count| checks)"

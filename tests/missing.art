@@ -1,0 +1,15 @@
+;===============================================
+; Where raylib *isn't* installed: a proper
+; error, right away - that says what to do
+;
+;   arturo tests/missing.art
+;===============================================
+
+err: try [ import 'raylib ]
+
+unless and? error? err
+            err\kind = raylibMissing ->
+    panic.unstyled ~"✘ expected a raylibMissing error, got: |err|"
+
+print "✔ raylib missing: a proper error, that says what to do\n"
+print err\message
