@@ -124,82 +124,6 @@ define :scene extended [
     ]
 
     ;-----------------------------------
-    ; Time & screen
-    ;-----------------------------------
-
-    delta: method.public [][
-        ;; description: « get time since the previous frame, in seconds
-        ;; returns: :floating
-        ;; example: {
-        ;;      x: x + speed * delta        ; (the same speed, no matter the frame rate)
-        ;; }
-        \step
-    ]
-
-    elapsed: method.public [][
-        ;; description: « get time since the scene started, in seconds
-        ;; returns: :floating
-        ;; example: {
-        ;;      y: 100 + 50 * sin elapsed
-        ;; }
-        \raylib\getTime - \start
-    ]
-
-    fps: method.public [][
-        ;; description: « get current number of frames per second
-        ;; returns: :integer
-        ;; example: {
-        ;;      label 10 10 ~"fps: |fps|"
-        ;; }
-        \raylib\getFPS
-    ]
-
-    width: method.public [][
-        ;; description: « get width of the window
-        ;; returns: :integer
-        ;; example: {
-        ;;      label.centered width / 2 height / 2 "in the middle"
-        ;; }
-        (\raylib\getScreenWidth) / \dots
-    ]
-
-    height: method.public [][
-        ;; description: « get height of the window
-        ;; returns: :integer
-        ;; example: {
-        ;;      box 0 height - 20 width 20
-        ;; }
-        (\raylib\getScreenHeight) / \dots
-    ]
-
-    title: method.public [text][
-        ;; description: « give the window another title
-        ;; example: {
-        ;;      title ~"Score: |score|"
-        ;; }
-        \raylib\setWindowTitle to :string text
-    ]
-
-    fullscreen: method.public [whole :logical][
-        ;; description: « make the window take the whole screen - or go back to being a window
-        ;; example: {
-        ;;      if pressed? 'f -> fullscreen not? fullscreen?
-        ;; }
-        ; (raylib only knows how to switch: so, only if it's not that already)
-        unless whole = \raylib\isWindowFullscreen ->
-            \raylib\toggleFullscreen
-    ]
-
-    fullscreen?: method.public [][
-        ;; description: « does the window take the whole screen?
-        ;; returns: :logical
-        ;; example: {
-        ;;      unless fullscreen? -> label 10 10 "press F, for the whole screen"
-        ;; }
-        \raylib\isWindowFullscreen
-    ]
-
-    ;-----------------------------------
     ; Private
     ;-----------------------------------
 
@@ -371,6 +295,7 @@ define :scene extended [
         to :binary map 0..(count - 1) 'i -> (number / 256 ^ i) % 256
     ]
 ] [
+    ./"partials/time.art"
     ./"partials/input.art"
     ./"partials/drawing.art"
     ./"partials/moving.art"
