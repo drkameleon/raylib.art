@@ -1,14 +1,20 @@
 ;===============================================
-; raylib
+; Raylib.art
 ;
-; Games, visual toys & anything interactive:
+; Windows, shapes, sprites, sounds & 3D:
 ; raylib, the Arturo way
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file src/scene.art
+;===============================================
+
 ; (needs: raylib - https://www.raylib.com)
 ;
 ;   raylib.art      raylib, as it is
 ;   words.art       what can be said inside a scene
 ;   scene.art       ...and the scene itself
-;===============================================
 
 raylibMissing:      to :errorKind "Raylib Missing"
 raylibWindowFailed: to :errorKind "Raylib Window Failed"

@@ -1,10 +1,18 @@
 ;===============================================
-; What can be said inside a scene
+; Raylib.art
 ;
-; Every `scene` gets a :scene of its own: its
-; public methods are the words people use - and
-; they're there only for as long as it runs
+; Windows, shapes, sprites, sounds & 3D:
+; raylib, the Arturo way
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file src/words.art
 ;===============================================
+
+; What can be said inside a scene: every `scene` gets a
+; :scene of its own - its public methods are the words
+; people use, and they're there only for as long as it runs
 
 ;---------------------------
 ; What a scene loads

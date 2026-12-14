@@ -1,11 +1,21 @@
 ;===============================================
+; Raylib.art
+;
+; Windows, shapes, sprites, sounds & 3D:
+; raylib, the Arturo way
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file src/raylib.art
+;===============================================
+
 ; raylib, as it is
 ; (https://www.raylib.com/cheatsheet/cheatsheet.html)
 ;
-; Every function: the same name, the same
-; arguments - in the same order - as in raylib.h
-; (just in camelCase). Only what we use.
-;===============================================
+; Every function: the same name, the same arguments - in
+; the same order - as in raylib.h (just in camelCase).
+; Only what we use.
 
 import.library "raylib"
 
