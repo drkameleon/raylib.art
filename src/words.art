@@ -794,8 +794,8 @@ define :scene [
         ;; ]
         ;; returns: :loadedFont
         ;; example: {
-        ;;      title: font.size: 64 "Pacifico.ttf"
-        ;;      label.font: title.size: 64 10 10 "Hello!"
+        ;;      fancy: font.size: 64 "Pacifico.ttf"
+        ;;      label.font: fancy.size: 64 10 10 "Hello!"
         ;; }
         fontSize: (attr 'size) ?? 32
 

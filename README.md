@@ -210,7 +210,7 @@ Keys are just their names: `'a`, `'space`, `'enter`, `'left`, `'f1`, `'leftShift
 
 ```arturo
 ship: texture "ship.png"
-title: font.size: 48 "Inter.ttf"
+fancy: font.size: 48 "Inter.ttf"
 boom: sound "boom.wav"
 ```
 
@@ -1283,8 +1283,8 @@ Load a font file (.ttf, .otf...) - to be used with `label`.
 ###### Examples
 
 ```arturo
-title: font.size: 64 "Pacifico.ttf"
-label.font: title.size: 64 10 10 "Hello!"
+fancy: font.size: 64 "Pacifico.ttf"
+label.font: fancy.size: 64 10 10 "Hello!"
 ```
 
 ##### sound
