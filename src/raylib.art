@@ -7,14 +7,14 @@
 ; MIT License
 ; (c) 2026 Yanis Zafirópulos
 ;-----------------------------------------------
-; @file src/scene.art
+; @file src/raylib.art
 ;===============================================
 
 ; (needs: raylib - https://www.raylib.com)
 ;
 ;   native.art      raylib, as it is: its C side
 ;   words.art       what can be said inside a scene
-;   scene.art       ...and the scene itself
+;   raylib.art      ...and what puts it all together: `scene` itself
 
 raylibMissing:      to :errorKind "Raylib Missing"
 raylibWindowFailed: to :errorKind "Raylib Window Failed"
