@@ -49,12 +49,11 @@ scene "Arcade" 800 450 .setup: [
         loop game\falling 's [
             s\y: s\y + speed * delta
             s\spin: s\spin + 90 * delta
-            if and? s\y > 395 s\y < 415 [
-                if 50 > abs s\x - game\x [
-                    game\score: game\score + 1
-                    play (zero? game\score % 10)? -> ding2 -> ding
-                    s\y: 1000           ; (it's ours, now)
-                ]
+            ; (a star: more or less a circle - & the basket's rim: a box)
+            if touching? @[s\x s\y 16] @[game\x - 50, 400, 100, 15] [
+                game\score: game\score + 1
+                play (zero? game\score % 10)? -> ding2 -> ding
+                s\y: 1000               ; (it's ours, now)
             ]
             if and? s\y > 450 s\y < 1000 [
                 game\lives: game\lives - 1
