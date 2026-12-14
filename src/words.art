@@ -571,20 +571,33 @@ define :scene [
             return \keep to :loadedTexture @[raw]
         ]
 
-        rows: (null? palette)? -> source -> \painted source palette
-        wide: size first rows
-        if some? rows 'row [wide <> size row] ->
-            throw.as: raylibMisused "a texture is a rectangle: all of its rows must be equally long"
+        rows: \rowsFrom source palette
 
-        ; (raylib makes it, we fill it: 4 bytes per pixel)
-        image: \raylib\genImageColor wide size rows \rgba #black
+        ; (raylib makes it, we fill it)
+        image: \raylib\genImageColor size first rows size rows \rgba #black
         raw: \raylib\loadTextureFromImage image
         \raylib\unloadImage image
-        \raylib\updateTexture raw to :binary flatten map flatten rows 'c [
-            parts: extract c
-            @[parts\red parts\green parts\blue parts\alpha]
-        ]
+        \raylib\updateTexture raw \pixelsFrom rows
         \keep to :loadedTexture @[raw]
+    ]
+
+    paint: method.public [picture :loadedTexture source :block][
+        ;; description: « replace every pixel of given texture, with given rows of colors
+        ;; options: [
+        ;;      palette: :dictionary « rows are strings: each character is a color (anything else: transparent)
+        ;; ]
+        ;; example: {
+        ;;      board: texture [[#black #black] [#black #black]]
+        ;;      paint board [[#white #black] [#black #white]]
+        ;; }
+        palette: attr 'palette
+
+        raw: \usable picture
+        rows: \rowsFrom source palette
+        unless and? picture\width = size first rows
+                    picture\height = size rows ->
+            throw.as: raylibMisused ~"this texture is |picture\width|x|picture\height|: so are the rows that paint it"
+        \raylib\updateTexture raw \pixelsFrom rows
     ]
 
     font: method.public [file :string][
@@ -710,12 +723,28 @@ define :scene [
         total
     ]
 
-    ; (one character, one color - or transparent)
-    painted: method [rows palette][
-        map rows 'row [
-            map split row 'character [
-                (key? palette character)? -> palette\[character] -> #00000000
+    ; rows of colors - or of characters, with a palette
+    ; (one character, one color: anything else, transparent)
+    rowsFrom: method [source palette][
+        rows: source
+        unless null? palette [
+            rows: map source 'row [
+                map split row 'character [
+                    (key? palette character)? -> palette\[character] -> #00000000
+                ]
             ]
+        ]
+        wide: size first rows
+        if some? rows 'row [wide <> size row] ->
+            throw.as: raylibMisused "a texture is a rectangle: all of its rows must be equally long"
+        rows
+    ]
+
+    ; (what raylib wants: 4 bytes per pixel, one row after the other)
+    pixelsFrom: method [rows][
+        to :binary flatten map flatten rows 'c [
+            parts: extract c
+            @[parts\red parts\green parts\blue parts\alpha]
         ]
     ]
 
