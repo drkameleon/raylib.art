@@ -66,10 +66,20 @@ define :loadedSound [
 ;---------------------------
 
 define :scene [
-    init: method [raylib limit shot][
+    init: method [raylib limit shot dots][
         \raylib: raylib
         \limit: limit                   ; stop after that many frames (or: null)
         \shot: shot                     ; ...and save the last one there (or: null)
+
+        ; .pixelated: everything's drawn on a smaller canvas - & then shown, bigger
+        \dots: dots ?? 1                ; (how many dots on the screen, for every pixel of it)
+        \canvas: null
+        unless null? dots [
+            \canvas: raylib\loadRenderTexture (raylib\getScreenWidth) / dots
+                                               (raylib\getScreenHeight) / dots
+            unless raylib\isRenderTextureValid \canvas ->
+                throw.as: raylibWindowFailed "couldn't make a canvas, for .pixelated"
+        ]
 
         \start: raylib\getTime
         \last: \start                   ; (when the previous frame began)
@@ -109,11 +119,25 @@ define :scene [
 
     ; (not in `run` itself, either of them: there, a variable would be the caller's)
     beginFrame: method [][
-        \raylib\beginDrawing
+        (null? \canvas)? -> \raylib\beginDrawing
+                         -> \raylib\beginTextureMode \canvas
         \drawing?: true
     ]
 
+    ; the canvas, as big as the window - & its pixels, as sharp as they were
+    ; (a canvas is upside down, for OpenGL: hence the negative height)
+    showCanvas: method [][
+        \raylib\endTextureMode
+        \raylib\beginDrawing
+        \raylib\clearBackground \rgba #black
+        \raylib\drawTexturePro \canvas\texture
+            to :rectangle @[0 0 \canvas\texture\width neg \canvas\texture\height]
+            to :rectangle @[0 0 \raylib\getScreenWidth \raylib\getScreenHeight]
+            (\point 0 0) 0 \rgba #white
+    ]
+
     endFrame: method [][
+        unless null? \canvas -> \showCanvas
         if \frames = \limit [
             unless null? \shot -> \screenshot \shot
             \stopped?: true
@@ -173,7 +197,7 @@ define :scene [
         ;; example: {
         ;;      label.centered width / 2 height / 2 "in the middle"
         ;; }
-        \raylib\getScreenWidth
+        (\raylib\getScreenWidth) / \dots
     ]
 
     height: method.public [][
@@ -182,7 +206,7 @@ define :scene [
         ;; example: {
         ;;      box 0 height - 20 width 20
         ;; }
-        \raylib\getScreenHeight
+        (\raylib\getScreenHeight) / \dots
     ]
 
     title: method.public [text][
@@ -257,7 +281,7 @@ define :scene [
         ;;      circle.fill: #red mouse\x mouse\y 10
         ;; }
         position: \raylib\getMousePosition
-        #[x: position\x y: position\y]
+        #[x: position\x // \dots y: position\y // \dots]
     ]
 
     mouse?: method.public [][
