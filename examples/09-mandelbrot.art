@@ -41,43 +41,41 @@ tries: function [c][
 image: map 1..tall 'y -> repeat [#black] wide
 row: 0
 
-scene "Mandelbrot" wide * zoom tall * zoom [
+scene "Mandelbrot" wide * zoom tall * zoom .setup: [
     picture: texture image
-
-    forever [
-        clicked: null
-        if pressed? 'leftButton  -> clicked: 0.5
-        if pressed? 'rightButton -> clicked: 2.0
-        unless null? clicked [
-            step: span // wide
-            middle: middle + to :complex @[
-                step * ((mouse\x // zoom) - wide // 2)
-                step * ((mouse\y // zoom) - tall // 2)
-            ]
-            span: span * clicked
-            row: 0
+] [
+    clicked: null
+    if pressed? 'leftButton  -> clicked: 0.5
+    if pressed? 'rightButton -> clicked: 2.0
+    unless null? clicked [
+        step: span // wide
+        middle: middle + to :complex @[
+            step * ((mouse\x // zoom) - wide // 2)
+            step * ((mouse\y // zoom) - tall // 2)
         ]
-
-        ; a few more rows (until there's no more)
-        loop 1..4 'i [
-            if row < tall [
-                step: span // wide
-                image\[row]: map 0..wide - 1 'column [
-                    c: middle + to :complex @[
-                        step * (column - wide // 2)
-                        step * (row - tall // 2)
-                    ]
-                    shades\[tries c]
-                ]
-                row: row + 1
-            ]
-        ]
-        paint picture image
-
-        background #black
-        sprite.scale: zoom picture 0 0
-        if row < tall ->
-            line.stroke: #white 0 row * zoom width row * zoom
-        label 10 10 ~"x|to :integer 3.4 // span| · click: zoom in · right click: out"
+        span: span * clicked
+        row: 0
     ]
+
+    ; a few more rows (until there's no more)
+    loop 1..4 'i [
+        if row < tall [
+            step: span // wide
+            image\[row]: map 0..wide - 1 'column [
+                c: middle + to :complex @[
+                    step * (column - wide // 2)
+                    step * (row - tall // 2)
+                ]
+                shades\[tries c]
+            ]
+            row: row + 1
+        ]
+    ]
+    paint picture image
+
+    background #black
+    sprite.scale: zoom picture 0 0
+    if row < tall ->
+        line.stroke: #white 0 row * zoom width row * zoom
+    label 10 10 ~"x|to :integer 3.4 // span| · click: zoom in · right click: out"
 ]
