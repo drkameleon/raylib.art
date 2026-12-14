@@ -781,12 +781,14 @@ Write given text, with its top-left corner at given point.
 | `.size` | *:integer* | size of the letters (default: 20) |
 | `.fill` | *:color* | color of the letters (default: #white) |
 | `.font` | *:loadedFont* | use given font, made with `font` (default: raylib's own) |
-| `.centered` | *:logical* | given point is the center of the text, not its corner |
+| `.centered` | *:logical* | given point is the center of the text, not its corner (also: what it turns around) |
+| `.turned` | *:integer*, *:floating* | turn it by given degrees, clockwise |
 
 ###### Examples
 
 ```arturo
 label.size: 40.fill: #gold.centered width / 2 50 "Game Over"
+label.turned: 90 20 20 "going down..."
 ```
 
 ##### measure

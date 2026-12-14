@@ -254,6 +254,19 @@ sheet: null
 check "sprite, just a part of it" picked = #blue
 check "...and nothing else" beyond = #navy
 
+down: null
+across: null
+scene.hidden.frames: 2 "turned" 200 100 [
+    forever [
+        background #navy
+        label.turned: 90 50 10 "########"
+        down: map 25..50 'x -> pixel x 80
+        across: map 60..150 'x -> pixel x 20
+    ]
+]
+check "label, turned" contains? down #white
+check "...and not the way it was" not? contains? across #white
+
 quiet: null
 hushed: null
 scene.hidden "sounds" 100 100 [

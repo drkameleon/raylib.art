@@ -145,7 +145,7 @@ getFontDefault:         foreign 'GetFontDefault [] :font
 loadFontEx:             foreign 'LoadFontEx [fileName :string fontSize :cint codepoints :pointer codepointCount :cint] :font
 isFontValid:            foreign 'IsFontValid [font :font] :logical
 unloadFont:             foreign 'UnloadFont [font :font] :nothing
-drawTextEx:             foreign 'DrawTextEx [font :font text :string position :vector2 fontSize :f32 spacing :f32 tint :rgba] :nothing
+drawTextPro:            foreign 'DrawTextPro [font :font text :string position :vector2 origin :vector2 rotation :f32 fontSize :f32 spacing :f32 tint :rgba] :nothing
 measureTextEx:          foreign 'MeasureTextEx [font :font text :string fontSize :f32 spacing :f32] :vector2
 
 ;---------------------------

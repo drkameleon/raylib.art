@@ -407,26 +407,29 @@ define :scene [
         ;;      size: :integer « size of the letters (default: 20)
         ;;      fill: :color « color of the letters (default: #white)
         ;;      font: :loadedFont « use given font, made with `font` (default: raylib's own)
-        ;;      centered: :logical « given point is the center of the text, not its corner
+        ;;      centered: :logical « given point is the center of the text, not its corner (also: what it turns around)
+        ;;      turned: :integer :floating « turn it by given degrees, clockwise
         ;; ]
         ;; example: {
         ;;      label.size: 40.fill: #gold.centered width / 2 50 "Game Over"
+        ;;      label.turned: 90 20 20 "going down..."
         ;; }
         fontSize: (attr 'size) ?? 20
         tint: (attr 'fill) ?? #white
         face: attr 'font
         centered: attr 'centered
+        degrees: (attr 'turned) ?? 0
         \needsFrame "label"
 
         text: to :string content
         [typeface spacing]: \letters face fontSize
 
+        origin: \point 0 0
         if centered [
             measured: \raylib\measureTextEx typeface text fontSize spacing
-            x: x - measured\x // 2
-            y: y - measured\y // 2
+            origin: \point measured\x // 2 measured\y // 2
         ]
-        \raylib\drawTextEx typeface text (\point x y) fontSize spacing \rgba tint
+        \raylib\drawTextPro typeface text (\point x y) origin degrees fontSize spacing \rgba tint
     ]
 
     measure: method.public [content][
