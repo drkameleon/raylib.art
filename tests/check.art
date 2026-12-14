@@ -217,6 +217,13 @@ check "...and as tall" tall = #navy
 check "ellipse, outlined" outline = #red
 check "...and nothing outside" outside = #navy
 
+[middle corner edge]: seenAt [
+    box.fill: #gold.rounded: 20 10 10 120 60
+] [[70 40] [12 12] [70 12]]
+check "box, rounded" middle = #gold
+check "...without its corners" corner = #navy
+check "...but with its edges" edge = #gold
+
 ;---------------------------
 ; Errors
 ;---------------------------

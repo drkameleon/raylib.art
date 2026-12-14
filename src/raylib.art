@@ -130,6 +130,8 @@ drawTriangleFan:        foreign 'DrawTriangleFan [points [:vector2] pointCount :
 drawSplineLinear:       foreign 'DrawSplineLinear [points [:vector2] pointCount :cint thick :f32 color :rgba] :nothing
 drawRectangleRec:       foreign 'DrawRectangleRec [rec :rectangle color :rgba] :nothing
 drawRectangleLinesEx:   foreign 'DrawRectangleLinesEx [rec :rectangle lineThick :f32 color :rgba] :nothing
+drawRectangleRounded:   foreign 'DrawRectangleRounded [rec :rectangle roundness :f32 segments :cint color :rgba] :nothing
+drawRectangleRoundedLinesEx: foreign 'DrawRectangleRoundedLinesEx [rec :rectangle roundness :f32 segments :cint lineThick :f32 color :rgba] :nothing
 drawCircleV:            foreign 'DrawCircleV [center :vector2 radius :f32 color :rgba] :nothing
 drawRing:               foreign 'DrawRing [center :vector2 innerRadius :f32 outerRadius :f32 startAngle :f32 endAngle :f32 segments :cint color :rgba] :nothing
 drawEllipse:            foreign 'DrawEllipse [centerX :cint centerY :cint radiusH :f32 radiusV :f32 color :rgba] :nothing

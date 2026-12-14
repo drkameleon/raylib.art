@@ -307,14 +307,29 @@ define :scene [
         ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
         ;;      stroke: :color « draw its outline with given color
         ;;      thickness: :integer :floating « thickness of the outline (default: 1)
+        ;;      rounded: :integer :floating « round its corners, with given radius
         ;; ]
         ;; example: {
         ;;      box.fill: #steelblue 20 20 100 50
+        ;;      box.fill: #gold.rounded: 10 20 100 100 50
         ;; }
+        corner: attr 'rounded
         style: \styleFrom attrs
         \needsFrame "box"
 
         area: to :rectangle @[x y wide tall]
+
+        unless null? corner [
+            ; (raylib wants a "roundness": from 0 - square,
+            ; to 1 - as round as the shorter side allows)
+            roundness: min @[1.0, (2.0 * corner) // min @[wide tall]]
+            unless null? style\fill ->
+                \raylib\drawRectangleRounded area roundness 0 \rgba style\fill
+            unless null? style\stroke ->
+                \raylib\drawRectangleRoundedLinesEx area roundness 0 style\thickness \rgba style\stroke
+            return null
+        ]
+
         unless null? style\fill ->
             \raylib\drawRectangleRec area \rgba style\fill
         unless null? style\stroke ->

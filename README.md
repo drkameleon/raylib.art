@@ -669,11 +669,13 @@ Draw a rectangle, with its top-left corner at given point.
 | `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
 | `.stroke` | *:color* | draw its outline with given color |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
+| `.rounded` | *:integer*, *:floating* | round its corners, with given radius |
 
 ###### Examples
 
 ```arturo
 box.fill: #steelblue 20 20 100 50
+box.fill: #gold.rounded: 10 20 100 100 50
 ```
 
 ##### line
