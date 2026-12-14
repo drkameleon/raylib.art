@@ -10,28 +10,26 @@ import 'raylib!
 side: 9
 
 scene "3D" 800 450 [
-    forever [
-        t: elapsed
-        eye: @[14 * sin t / 4, 9, 14 * cos t / 4]
+    t: elapsed
+    eye: @[14 * sin t / 4, 9, 14 * cos t / 4]
 
-        background #midnightblue
-        camera eye [0 1 0] [
-            grid 20 1
+    background #midnightblue
+    camera eye [0 1 0] [
+        grid 20 1
 
-            loop 0..side - 1 'i [
-                loop 0..side - 1 'j [
-                    x: i - side / 2
-                    z: j - side / 2
-                    wave: sin (2 * t) + (x + z) / 2.0
-                    tall: 1.6 + wave
-                    tint: spin #deepskyblue to :integer 60 * wave
-                    cube.fill: tint.stroke: #midnightblue @[x, tall / 2, z] @[0.8 tall 0.8]
-                ]
+        loop 0..side - 1 'i [
+            loop 0..side - 1 'j [
+                x: i - side / 2
+                z: j - side / 2
+                wave: sin (2 * t) + (x + z) / 2.0
+                tall: 1.6 + wave
+                tint: spin #deepskyblue to :integer 60 * wave
+                cube.fill: tint.stroke: #midnightblue @[x, tall / 2, z] @[0.8 tall 0.8]
             ]
-
-            sphere.fill: #gold @[0, 4 + sin 3 * t, 0] 0.7
         ]
 
-        label 10 10 ~"camera · cube · sphere · grid · |fps| fps"
+        sphere.fill: #gold @[0, 4 + sin 3 * t, 0] 0.7
     ]
+
+    label 10 10 ~"camera · cube · sphere · grid · |fps| fps"
 ]
