@@ -200,61 +200,6 @@ define :scene extended [
     ]
 
     ;-----------------------------------
-    ; The screen
-    ;-----------------------------------
-
-    pixel: method.public [x y][
-        ;; description: « get color at given point of the window, as drawn so far
-        ;; returns: :color
-        ;; example: {
-        ;;      under: pixel mouse\x mouse\y
-        ;; }
-        \needsFrame "pixel"
-
-        ; (.pixelated: it's on the canvas - upside down, for OpenGL)
-        unless null? \canvas [
-            \raylib\rlDrawRenderBatchActive
-            picture: \raylib\loadImageFromTexture \canvas\texture
-            c: \raylib\getImageColor picture floor x
-                                              (picture\height - 1) - floor y
-            \raylib\unloadImage picture
-            return to :color @[c\r c\g c\b c\a]
-        ]
-
-        screen: \screenImage
-
-        ; (on a high-density screen, there may be more pixels than points)
-        ratio: screen\width // \width
-        c: \raylib\getImageColor screen floor x * ratio
-                                         floor y * ratio
-        \raylib\unloadImage screen
-        to :color @[c\r c\g c\b c\a]
-    ]
-
-    screenshot: method.public [file :string][
-        ;; description: « save the window, as drawn so far, as an image (.png, .bmp, .qoi...)
-        ;; example: {
-        ;;      if pressed? 'p -> screenshot "shot.png"
-        ;; }
-        \needsFrame "screenshot"
-
-        ; (.pixelated: the window shows the canvas once the frame is over - so, it's saved then)
-        unless null? \canvas [
-            \later: file
-            return null
-        ]
-        \saveScreen file
-    ]
-
-    saveScreen: method [file][
-        screen: \screenImage
-        saved?: \raylib\exportImage screen file
-        \raylib\unloadImage screen
-        unless saved? ->
-            throw.as: raylibFileFailed ~"couldn't save the screen as: |file|"
-    ]
-
-    ;-----------------------------------
     ; Private
     ;-----------------------------------
 
@@ -431,5 +376,6 @@ define :scene extended [
     ./"partials/moving.art"
     ./"partials/3d.art"
     ./"partials/touching.art"
+    ./"partials/screen.art"
     ./"partials/resources.art"
 ]
