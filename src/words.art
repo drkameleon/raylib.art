@@ -403,8 +403,7 @@ define :scene [
         \needsFrame "label"
 
         text: to :string content
-        typeface: (null? face)? -> \defaultFont -> \usable face
-        spacing: (null? face)? -> fontSize // 10 -> 0
+        [typeface spacing]: \letters face fontSize
 
         if centered [
             measured: \raylib\measureTextEx typeface text fontSize spacing
@@ -412,6 +411,25 @@ define :scene [
             y: y - measured\y // 2
         ]
         \raylib\drawTextEx typeface text (\point x y) fontSize spacing \rgba tint
+    ]
+
+    measure: method.public [content][
+        ;; description: « get the size given text would have, written with `label`
+        ;; options: [
+        ;;      size: :integer « size of the letters (default: 20)
+        ;;      font: :loadedFont « use given font, made with `font` (default: raylib's own)
+        ;; ]
+        ;; returns: :dictionary
+        ;; example: {
+        ;;      room: measure.size: 40 "Game Over"
+        ;;      box.fill: #black 10 10 room\width room\height
+        ;; }
+        fontSize: (attr 'size) ?? 20
+        face: attr 'font
+
+        [typeface spacing]: \letters face fontSize
+        measured: \raylib\measureTextEx typeface to :string content fontSize spacing
+        #[width: measured\x height: measured\y]
     ]
 
     sprite: method.public [picture :loadedTexture x y][
@@ -784,6 +802,13 @@ define :scene [
             total: total + (a\x * b\y) - b\x * a\y
         ]
         total
+    ]
+
+    ; which font - & how far apart its letters
+    ; (raylib's own one looks best with some room between them)
+    letters: method [face fontSize][
+        if null? face -> return @[\defaultFont fontSize // 10]
+        @[\usable face 0]
     ]
 
     ; rows of colors - or of characters, with a palette

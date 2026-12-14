@@ -224,6 +224,15 @@ check "box, rounded" middle = #gold
 check "...without its corners" corner = #navy
 check "...but with its edges" edge = #gold
 
+small: null
+big: null
+scene.hidden "measure" 100 100 [
+    small: measure "Hello"
+    big: measure.size: 40 "Hello"
+]
+check "measure" and? small\height = 20 small\width > 0
+check "...bigger, for bigger letters" big\width > small\width
+
 ;---------------------------
 ; Errors
 ;---------------------------

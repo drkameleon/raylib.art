@@ -52,6 +52,7 @@
       - [line](#line)
       - [polygon](#polygon)
       - [label](#label)
+      - [measure](#measure)
       - [sprite](#sprite)
    - [Transformations](#transformations)
       - [moved](#moved)
@@ -760,6 +761,36 @@ Write given text, with its top-left corner at given point.
 
 ```arturo
 label.size: 40.fill: #gold.centered width / 2 50 "Game Over"
+```
+
+##### measure
+
+###### Description
+
+Get the size given text would have, written with `label`.
+
+###### Usage
+
+<pre>
+<b>measure</b> <ins>content</ins> <i>:any</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.size` | *:integer* | size of the letters (default: 20) |
+| `.font` | *:loadedFont* | use given font, made with `font` (default: raylib's own) |
+
+###### Returns
+
+- *:dictionary*
+
+###### Examples
+
+```arturo
+room: measure.size: 40 "Game Over"
+box.fill: #black 10 10 room\width room\height
 ```
 
 ##### sprite
