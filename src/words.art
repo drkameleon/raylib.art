@@ -459,12 +459,15 @@ define :scene [
         ;;      tint: :color « multiply its colors by given one (default: #white = as it is)
         ;;      centered: :logical « given point is its center, not its corner (also: what it turns around)
         ;;      part: :block « only that part of it: [x y width height] - e.g. one frame of a sprite sheet
+        ;;      flipped: :logical « mirror it, left to right (e.g. someone walking the other way)
         ;; ]
         ;; example: {
         ;;      sprite.scale: 4.centered ship x y
         ;;      sprite.part: @[16 * frame, 0, 16, 16] walker x y
+        ;;      sprite.flipped hero x y
         ;; }
         part: attr 'part
+        flipped: attr 'flipped
         scale: (attr 'scale) ?? 1
         degrees: (attr 'turned) ?? 0
         tint: (attr 'tint) ?? #white
@@ -477,8 +480,11 @@ define :scene [
         tall: part\3 * scale
         origin: (centered)? -> \point wide // 2 tall // 2 -> \point 0 0
 
-        \raylib\drawTexturePro raw
-            to :rectangle part
+        ; (raylib mirrors whatever it's given with a negative width)
+        source: to :rectangle part
+        if flipped -> source\width: neg source\width
+
+        \raylib\drawTexturePro raw source
             to :rectangle @[x y wide tall]
             origin degrees \rgba tint
     ]

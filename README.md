@@ -844,12 +844,14 @@ Draw given texture, with its top-left corner at given point.
 | `.tint` | *:color* | multiply its colors by given one (default: #white = as it is) |
 | `.centered` | *:logical* | given point is its center, not its corner (also: what it turns around) |
 | `.part` | *:block* | only that part of it: [x y width height] - e.g. one frame of a sprite sheet |
+| `.flipped` | *:logical* | mirror it, left to right (e.g. someone walking the other way) |
 
 ###### Examples
 
 ```arturo
 sprite.scale: 4.centered ship x y
 sprite.part: @[16 * frame, 0, 16, 16] walker x y
+sprite.flipped hero x y
 ```
 
 #### Transformations
