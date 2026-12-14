@@ -120,6 +120,7 @@ scene.hidden.frames: 2 "3D" 200 200 [
         middle: pixel 100 100
     ]
 ]
+unless middle = #red -> print ["  (what's there instead:" middle ")"]
 check "camera & cube" middle = #red
 
 ; (more than one `forever`: one after the other)
