@@ -243,10 +243,16 @@ check "sprite, just a part of it" picked = #blue
 check "...and nothing else" beyond = #navy
 
 quiet: null
+hushed: null
 scene.hidden "sounds" 100 100 [
-    quiet: not? playing? tone 440 0.1
+    long: tone 440 2
+    quiet: not? playing? long
+    play.volume: 0.0 long
+    hush long
+    hushed: not? playing? long
 ]
 check "playing? - not a sound that hasn't been played" quiet
+check "hush - and it's not playing anymore" hushed
 
 ;---------------------------
 ; Errors

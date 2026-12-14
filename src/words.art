@@ -802,6 +802,16 @@ define :scene [
         \raylib\isSoundPlaying raw
     ]
 
+    hush: method.public [noise :loadedSound][
+        ;; description: « stop given sound, if it's playing
+        ;; example: {
+        ;;      if pressed? 'm -> hush music
+        ;; }
+        raw: \usable noise
+        unless null? raw ->
+            \raylib\stopSound raw
+    ]
+
     ;-----------------------------------
     ; Private
     ;-----------------------------------

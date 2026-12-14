@@ -75,6 +75,7 @@
       - [tone](#tone)
       - [play](#play)
       - [playing?](#playing)
+      - [hush](#hush)
 * [License](#license)   
 
 <!--te-->
@@ -1248,6 +1249,24 @@ Is given sound playing, right now?.
 
 ```arturo
 unless playing? music -> play music
+```
+
+##### hush
+
+###### Description
+
+Stop given sound, if it's playing.
+
+###### Usage
+
+<pre>
+<b>hush</b> <ins>noise</ins> <i>:loadedSound</i>
+</pre>
+
+###### Examples
+
+```arturo
+if pressed? 'm -> hush music
 ```
 
 ### License
