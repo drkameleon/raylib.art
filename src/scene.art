@@ -12,7 +12,7 @@
 
 ; (needs: raylib - https://www.raylib.com)
 ;
-;   raylib.art      raylib, as it is
+;   native.art      raylib, as it is: its C side
 ;   words.art       what can be said inside a scene
 ;   scene.art       ...and the scene itself
 
@@ -35,7 +35,7 @@ export module [
                 Windows:    raylib.dll, from https://github.com/raysan5/raylib/releases, in your PATH
         }
 
-    raylib: import.lean ./"raylib.art"
+    raylib: import.lean ./"native.art"
     import ./"words.art"
 
     ; the scene that's running right now - there's only one window

@@ -19,7 +19,7 @@ check "it's imported: `scene` is there" set? 'scene
 
 ; (every `foreign` finds its function right when it's declared:
 ; so, if they're all there, raylib has every one of them)
-source: relative "../src/raylib.art"
+source: relative "../src/native.art"
 declared: select split.lines read source 'line -> match? line {/^\w+:\s+foreign /}
 raylib: import.lean source
 found: select keys raylib 'name -> function? raylib\[name]
