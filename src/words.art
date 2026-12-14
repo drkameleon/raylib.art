@@ -439,10 +439,13 @@ define :scene [
         ;;      turned: :integer :floating « turn it by given degrees, clockwise
         ;;      tint: :color « multiply its colors by given one (default: #white = as it is)
         ;;      centered: :logical « given point is its center, not its corner (also: what it turns around)
+        ;;      part: :block « only that part of it: [x y width height] - e.g. one frame of a sprite sheet
         ;; ]
         ;; example: {
         ;;      sprite.scale: 4.centered ship x y
+        ;;      sprite.part: @[16 * frame, 0, 16, 16] walker x y
         ;; }
+        part: attr 'part
         scale: (attr 'scale) ?? 1
         degrees: (attr 'turned) ?? 0
         tint: (attr 'tint) ?? #white
@@ -450,12 +453,13 @@ define :scene [
         \needsFrame "sprite"
 
         raw: \usable picture
-        wide: picture\width * scale
-        tall: picture\height * scale
+        if null? part -> part: @[0 0 picture\width picture\height]
+        wide: part\2 * scale
+        tall: part\3 * scale
         origin: (centered)? -> \point wide // 2 tall // 2 -> \point 0 0
 
         \raylib\drawTexturePro raw
-            to :rectangle @[0 0 picture\width picture\height]
+            to :rectangle part
             to :rectangle @[x y wide tall]
             origin degrees \rgba tint
     ]

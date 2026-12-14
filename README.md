@@ -815,11 +815,13 @@ Draw given texture, with its top-left corner at given point.
 | `.turned` | *:integer*, *:floating* | turn it by given degrees, clockwise |
 | `.tint` | *:color* | multiply its colors by given one (default: #white = as it is) |
 | `.centered` | *:logical* | given point is its center, not its corner (also: what it turns around) |
+| `.part` | *:block* | only that part of it: [x y width height] - e.g. one frame of a sprite sheet |
 
 ###### Examples
 
 ```arturo
 sprite.scale: 4.centered ship x y
+sprite.part: @[16 * frame, 0, 16, 16] walker x y
 ```
 
 #### Transformations
