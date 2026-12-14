@@ -1,0 +1,114 @@
+;===============================================
+; raylib
+;
+; Games, visual toys & anything interactive:
+; raylib, the Arturo way
+; (needs: raylib - https://www.raylib.com)
+;
+;   raylib.art      raylib, as it is
+;   words.art       what can be said inside a scene
+;   scene.art       ...and the scene itself
+;===============================================
+
+raylibMissing:      to :errorKind "Raylib Missing"
+raylibWindowFailed: to :errorKind "Raylib Window Failed"
+raylibFileFailed:   to :errorKind "Raylib File Failed"
+raylibMisused:      to :errorKind "Raylib Misused"
+
+export module [
+    ;---------------------------
+    ; Private
+    ;---------------------------
+
+    ; (a C library is the one thing we'd better find right away)
+    if throws? [import.library "raylib"] ->
+        throw.as: raylibMissing {
+            raylib isn't installed - or it's not where it can be found:
+                macOS:      brew install raylib
+                Linux:      your distribution's package (e.g. raylib), or https://github.com/raysan5/raylib/releases
+                Windows:    raylib.dll, from https://github.com/raysan5/raylib/releases, in your PATH
+        }
+
+    raylib: import.lean ./"raylib.art"
+    import ./"words.art"
+
+    ; the scene that's running right now - there's only one window
+    current: null
+
+    ; (only set *after* the block has run)
+    failure: null
+
+    open: method [title width height options][
+        flags: 0
+        loop #[hidden: 'windowHidden resizable: 'windowResizable smooth: 'msaa4xHint] [option flag] ->
+            if key? options option -> flags: or flags \raylib\configFlags\[flag]
+
+        \raylib\setTraceLogLevel \raylib\traceLogLevel\error       ; (quiet - unless something goes wrong)
+        \raylib\setConfigFlags flags
+        \raylib\initWindow width height title
+        unless \raylib\isWindowReady ->
+            throw.as: raylibWindowFailed "couldn't open a window: is there a screen (& OpenGL 3.3) here?"
+
+        \raylib\setTargetFPS (key? options 'fps)? -> options\fps -> 60
+
+        \current: to :scene @[
+            \raylib
+            (key? options 'frames)? -> options\frames -> null
+            (key? options 'screenshot)? -> options\screenshot -> null
+        ]
+    ]
+
+    ; everything the scene loaded is unloaded - and it's over for them, too
+    close: method [][
+        if \current\drawing? -> \raylib\endDrawing
+
+        loop \current\loaded 'resource [
+            unless null? resource\raw [
+                case resource\kind [
+                    'texture -> \raylib\unloadTexture resource\raw
+                    'font    -> \raylib\unloadFont resource\raw
+                    'sound   -> \raylib\unloadSound resource\raw
+                ]
+            ]
+            resource\over?: true
+        ]
+
+        if \current\audio? -> \raylib\closeAudioDevice
+        \raylib\closeWindow
+        \current: null
+    ]
+
+    ;---------------------------
+    ; Public
+    ;---------------------------
+
+    scene: method.public.inline [_title :string _width :integer _height :integer _action :block][
+        ;; description: « open a window with given title & size, and run given block: it's where every other word is
+        ;; options: [
+        ;;      fps: :integer « frames per second, at most (default: 60)
+        ;;      resizable: :logical « let the window be resized
+        ;;      smooth: :logical « smoother edges (antialiasing - if the graphics card can)
+        ;;      hidden: :logical « don't show the window (e.g. for tests, or no screen around)
+        ;;      frames: :integer « stop `forever` after that many frames
+        ;;      screenshot: :string « along with .frames: save the last one as an image
+        ;; ]
+        ;; example: {
+        ;;      scene "Hello" 400 200 [
+        ;;          forever [
+        ;;              background #midnightblue
+        ;;              label.centered.size: 30 200 100 "Hello, raylib!"
+        ;;          ]
+        ;;      ]
+        ;; }
+        \options: attrs
+
+        unless null? \current ->
+            throw.as: raylibMisused "one scene at a time, please: there's only one window"
+
+        \open _title _width _height \options
+        \failure: try [ using.flat \current _action ]
+        \close
+
+        if error? \failure -> throw \failure
+    ]
+]
