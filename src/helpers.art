@@ -1,0 +1,18 @@
+;===============================================
+; Raylib.art
+;
+; Windows, shapes, sprites, sounds & 3D:
+; raylib, the Arturo way
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file src/helpers.art
+;===============================================
+
+; a type's methods: those in given block - & whatever
+; given files define (e.g. `define :thing extended [...] [./"more.art"]`)
+extended: function [definitions :block files :block][
+    fold.seed: dictionary definitions @files [merged file] ->
+        extend merged import.lean file
+]

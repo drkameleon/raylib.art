@@ -13,6 +13,7 @@
 ; (needs: raylib - https://www.raylib.com)
 ;
 ;   native.art      raylib, as it is: its C side
+;   helpers.art     what the rest use
 ;   types.art       what a scene loads
 ;   scene.art       a scene: & what can be said inside one
 ;   raylib.art      ...and what puts it all together: `scene` itself
