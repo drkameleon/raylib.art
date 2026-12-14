@@ -8,8 +8,6 @@
 import 'raylib!
 
 scene "Hello" 640 360 [
-    forever [
-        background #midnightblue
-        label.centered.size: 48 width / 2 height / 2 "Hello, raylib!"
-    ]
+    background #midnightblue
+    label.centered.size: 48 width / 2 height / 2 "Hello, raylib!"
 ]
