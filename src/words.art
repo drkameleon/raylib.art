@@ -101,22 +101,28 @@ define :scene [
             \step: (\raylib\getTime) - \last
             \last: \last + \step
             \feed
-            \raylib\beginDrawing
-            \drawing?: true
-
+            \beginFrame
             do _action
-
-            if \frames = \limit [
-                unless null? \shot -> \screenshot \shot
-                \stopped?: true
-            ]
-            \drawing?: false
-            \raylib\endDrawing
+            \endFrame
         ]
     ]
 
+    ; (not in `run` itself, either of them: there, a variable would be the caller's)
+    beginFrame: method [][
+        \raylib\beginDrawing
+        \drawing?: true
+    ]
+
+    endFrame: method [][
+        if \frames = \limit [
+            unless null? \shot -> \screenshot \shot
+            \stopped?: true
+        ]
+        \drawing?: false
+        \raylib\endDrawing
+    ]
+
     ; whatever's .streamed: a bit more of it, for raylib to play
-    ; (not in `run` itself: there, a variable would be the caller's)
     feed: method [][
         loop \streams 'stream ->
             \raylib\updateMusicStream stream\raw
