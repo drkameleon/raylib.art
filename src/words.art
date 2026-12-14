@@ -567,7 +567,7 @@ define :scene [
         ;;          "o.o.o"
         ;;      ]
         ;; }
-        palette: attr 'palette
+        legend: attr 'palette
 
         if string? source [
             \existing source
@@ -577,7 +577,7 @@ define :scene [
             return \keep to :loadedTexture @[raw]
         ]
 
-        rows: \rowsFrom source palette
+        rows: \rowsFrom source legend
 
         ; (raylib makes it, we fill it)
         image: \raylib\genImageColor size first rows size rows \rgba #black
@@ -596,10 +596,10 @@ define :scene [
         ;;      board: texture [[#black #black] [#black #black]]
         ;;      paint board [[#white #black] [#black #white]]
         ;; }
-        palette: attr 'palette
+        legend: attr 'palette
 
         raw: \usable picture
-        rows: \rowsFrom source palette
+        rows: \rowsFrom source legend
         unless and? picture\width = size first rows
                     picture\height = size rows ->
             throw.as: raylibMisused ~"this texture is |picture\width|x|picture\height|: so are the rows that paint it"
@@ -731,12 +731,12 @@ define :scene [
 
     ; rows of colors - or of characters, with a palette
     ; (one character, one color: anything else, transparent)
-    rowsFrom: method [source palette][
+    rowsFrom: method [source legend][
         rows: source
-        unless null? palette [
+        unless null? legend [
             rows: map source 'row [
                 map split row 'character [
-                    (key? palette character)? -> palette\[character] -> #00000000
+                    (key? legend character)? -> legend\[character] -> #00000000
                 ]
             ]
         ]
