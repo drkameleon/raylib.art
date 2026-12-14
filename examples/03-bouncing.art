@@ -42,7 +42,7 @@ scene "Bouncing" 800 450 [
             ; the walls
             if or? b\x < b\radius
                    b\x > width - b\radius [
-                b\x: max @[b\radius, min @[b\x, width - b\radius]]
+                b\x: clamp b\x b\radius..width - b\radius
                 b\dx: neg b\dx
             ]
         ]

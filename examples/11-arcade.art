@@ -36,8 +36,9 @@ scene "Arcade" 800 450 [
         speed: 120 + 12 * game\score
 
         unless game\over? [
-            if down? 'left  -> game\x: max @[50, game\x - 420 * delta]
-            if down? 'right -> game\x: min @[width - 50, game\x + 420 * delta]
+            if down? 'left  -> game\x: game\x - 420 * delta
+            if down? 'right -> game\x: game\x + 420 * delta
+            game\x: clamp game\x 50..width - 50
 
             ; (another one, now & then: faster & faster)
             game\waiting: game\waiting - delta

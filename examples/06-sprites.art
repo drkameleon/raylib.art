@@ -60,8 +60,9 @@ scene "Sprites" 800 450 [
     x: 400
 
     forever [
-        if down? 'left  -> x: max @[30, x - 300 * delta]
-        if down? 'right -> x: min @[width - 30, x + 300 * delta]
+        if down? 'left  -> x: x - 300 * delta
+        if down? 'right -> x: x + 300 * delta
+        x: clamp x 30..width - 30
 
         ; (every half a second, another pose)
         pose: frames\[(floor elapsed * 2) % 2]
