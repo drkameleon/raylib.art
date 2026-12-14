@@ -791,6 +791,17 @@ define :scene [
         \raylib\playSound raw
     ]
 
+    playing?: method.public [noise :loadedSound][
+        ;; description: « is given sound playing, right now?
+        ;; returns: :logical
+        ;; example: {
+        ;;      unless playing? music -> play music
+        ;; }
+        raw: \usable noise
+        if null? raw -> return false                ; (nothing to play it with)
+        \raylib\isSoundPlaying raw
+    ]
+
     ;-----------------------------------
     ; Private
     ;-----------------------------------

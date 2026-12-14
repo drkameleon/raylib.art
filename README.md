@@ -74,6 +74,7 @@
       - [sound](#sound)
       - [tone](#tone)
       - [play](#play)
+      - [playing?](#playing)
 * [License](#license)   
 
 <!--te-->
@@ -1225,6 +1226,28 @@ Play given sound (made with `sound` or `tone`).
 ```arturo
 play.volume: 0.5 boing
 play.pitch: 1.5 boing                   ; (a bit higher)
+```
+
+##### playing?
+
+###### Description
+
+Is given sound playing, right now?.
+
+###### Usage
+
+<pre>
+<b>playing?</b> <ins>noise</ins> <i>:loadedSound</i>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+unless playing? music -> play music
 ```
 
 ### License

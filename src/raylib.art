@@ -189,5 +189,6 @@ unloadWave:             foreign 'UnloadWave [wave :wave] :nothing
 isSoundValid:           foreign 'IsSoundValid [sound :sound] :logical
 unloadSound:            foreign 'UnloadSound [sound :sound] :nothing
 playSound:              foreign 'PlaySound [sound :sound] :nothing
+isSoundPlaying:         foreign 'IsSoundPlaying [sound :sound] :logical
 setSoundVolume:         foreign 'SetSoundVolume [sound :sound volume :f32] :nothing
 setSoundPitch:          foreign 'SetSoundPitch [sound :sound pitch :f32] :nothing

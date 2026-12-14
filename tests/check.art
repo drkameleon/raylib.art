@@ -242,6 +242,12 @@ sheet: null
 check "sprite, just a part of it" picked = #blue
 check "...and nothing else" beyond = #navy
 
+quiet: null
+scene.hidden "sounds" 100 100 [
+    quiet: not? playing? tone 440 0.1
+]
+check "playing? - not a sound that hasn't been played" quiet
+
 ;---------------------------
 ; Errors
 ;---------------------------
