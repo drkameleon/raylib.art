@@ -333,6 +333,30 @@ define :scene [
         size select 0..3 'gamepad -> \raylib\isGamepadAvailable gamepad
     ]
 
+    stick: method.public [side :literal][
+        ;; description: « get where given stick of a gamepad ('left or 'right) is pointing: from -1 to 1, left to right - & up to down
+        ;; options: [
+        ;;      gamepad: :integer « which gamepad (default: 0 - the first one)
+        ;; ]
+        ;; returns: :dictionary
+        ;; example: {
+        ;;      aim: stick 'left
+        ;;      x: x + aim\x * 200 * delta
+        ;; }
+        unless contains? ['left 'right] side ->
+            throw.as: raylibMisused ~"a gamepad has two sticks: 'left & 'right - not '|side|"
+        which: \whichGamepad attr 'gamepad
+        axes: (side = 'left)? -> @[\raylib\gamepadAxis\leftX \raylib\gamepadAxis\leftY]
+                             -> @[\raylib\gamepadAxis\rightX \raylib\gamepadAxis\rightY]
+
+        ; (a stick that's let go is hardly ever exactly in the middle: a tiny bit off, is nothing)
+        [horizontal vertical]: map axes 'axis [
+            amount: \raylib\getGamepadAxisMovement which axis
+            (0.1 > abs amount)? -> 0.0 -> amount
+        ]
+        #[x: horizontal y: vertical]
+    ]
+
     wheel: method.public [][
         ;; description: « get how much the mouse wheel has moved, since the previous frame
         ;; returns: :floating

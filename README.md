@@ -49,6 +49,7 @@
       - [mouse](#mouse)
       - [mouse?](#mouse)
       - [gamepads](#gamepads)
+      - [stick](#stick)
       - [wheel](#wheel)
       - [pointer](#pointer)
       - [typed](#typed)
@@ -704,6 +705,35 @@ Get how many gamepads are connected.
 
 ```arturo
 if zero? gamepads -> label 10 10 "no gamepad? the keyboard, then!"
+```
+
+##### stick
+
+###### Description
+
+Get where given stick of a gamepad ('left or 'right) is pointing: from -1 to 1, left to right - & up to down.
+
+###### Usage
+
+<pre>
+<b>stick</b> <ins>side</ins> <i>:literal</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gamepad` | *:integer* | which gamepad (default: 0 - the first one) |
+
+###### Returns
+
+- *:dictionary*
+
+###### Examples
+
+```arturo
+aim: stick 'left
+x: x + aim\x * 200 * delta
 ```
 
 ##### wheel
