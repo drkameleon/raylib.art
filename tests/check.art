@@ -15,6 +15,20 @@ check: function [what :string ok :logical][
     passed\count: passed\count + 1
 ]
 
+; (given block, drawn on a small hidden window: and the colors
+; at given points - on a navy background, wherever nothing's drawn)
+seenAt: function [action :block points :block][
+    found: []
+    scene.hidden.frames: 2 "check" 200 100 [
+        forever [
+            background #navy
+            do action
+            found: map points 'p -> pixel p\0 p\1
+        ]
+    ]
+    found
+]
+
 ; (the error that given block throws: its kind & message)
 failure: function [action :block][
     err: try action
@@ -187,6 +201,12 @@ scene.hidden.frames: 1 "file" 100 100 [
 ]
 check "paint" repainted = #white
 delete shot
+
+;---------------------------
+; ...and the rest, one by one
+;---------------------------
+
+print "\nmore words:"
 
 ;---------------------------
 ; Errors
