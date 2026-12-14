@@ -300,6 +300,16 @@ define :scene [
         not? \raylib\isCursorHidden
     ]
 
+    gamepads: method.public [][
+        ;; description: « get how many gamepads are connected
+        ;; returns: :integer
+        ;; example: {
+        ;;      if zero? gamepads -> label 10 10 "no gamepad? the keyboard, then!"
+        ;; }
+        ; (raylib knows of up to 4)
+        size select 0..3 'gamepad -> \raylib\isGamepadAvailable gamepad
+    ]
+
     wheel: method.public [][
         ;; description: « get how much the mouse wheel has moved, since the previous frame
         ;; returns: :floating

@@ -48,6 +48,7 @@
       - [released?](#released)
       - [mouse](#mouse)
       - [mouse?](#mouse)
+      - [gamepads](#gamepads)
       - [wheel](#wheel)
       - [pointer](#pointer)
       - [typed](#typed)
@@ -661,6 +662,28 @@ Is the mouse pointer shown, over the window? (see: `pointer`).
 
 ```arturo
 if pressed? 'p -> pointer not? mouse?
+```
+
+##### gamepads
+
+###### Description
+
+Get how many gamepads are connected.
+
+###### Usage
+
+<pre>
+<b>gamepads</b>
+</pre>
+
+###### Returns
+
+- *:integer*
+
+###### Examples
+
+```arturo
+if zero? gamepads -> label 10 10 "no gamepad? the keyboard, then!"
 ```
 
 ##### wheel

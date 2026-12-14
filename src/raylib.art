@@ -124,6 +124,7 @@ isMouseButtonPressed:   foreign 'IsMouseButtonPressed [button :cint] :logical
 isMouseButtonReleased:  foreign 'IsMouseButtonReleased [button :cint] :logical
 getMousePosition:       foreign 'GetMousePosition [] :vector2
 getMouseWheelMove:      foreign 'GetMouseWheelMove [] :f32
+isGamepadAvailable:     foreign 'IsGamepadAvailable [gamepad :cint] :logical
 showCursor:             foreign 'ShowCursor [] :nothing
 hideCursor:             foreign 'HideCursor [] :nothing
 isCursorHidden:         foreign 'IsCursorHidden [] :logical

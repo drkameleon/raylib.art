@@ -208,6 +208,7 @@ scene.hidden.frames: 1 "input" 100 100 [
     check "the mouse is somewhere" and? key? mouse 'x key? mouse 'y
     check "the wheel hasn't moved" zero? wheel
     check "nothing's been typed" empty? typed
+    check "gamepads: as many as there are" and? integer? gamepads gamepads >= 0
 ]
 
 ; (a font: whichever there is, around here)
