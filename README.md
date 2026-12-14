@@ -47,7 +47,6 @@
       - [mouse](#mouse)
       - [wheel](#wheel)
       - [pointer](#pointer)
-      - [pointer?](#pointer)
       - [typed](#typed)
    - [Drawing](#drawing)
       - [background](#background)
@@ -651,28 +650,6 @@ Show the mouse pointer over the window - or hide it.
 ```arturo
 pointer false                       ; (we'll draw our own)
 circle.stroke: #white mouse\x mouse\y 8
-```
-
-##### pointer?
-
-###### Description
-
-Is the mouse pointer shown, over the window?
-
-###### Usage
-
-<pre>
-<b>pointer?</b>
-</pre>
-
-###### Returns
-
-- *:logical*
-
-###### Examples
-
-```arturo
-if pressed? 'p -> pointer not? pointer?
 ```
 
 ##### typed
