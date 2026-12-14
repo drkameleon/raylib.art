@@ -34,40 +34,38 @@ burst: function [at][
 ]
 
 scene "Particles" 800 450 [
-    forever [
-        waiting: waiting - delta
-        if waiting < 0 [
-            rockets: rockets ++ @[rocket random 100 700]
-            waiting: random 0.3 0.9
-        ]
-        if pressed? 'leftButton [
-            sparks: sparks ++ burst #[x: mouse\x  y: mouse\y  hue: random 0 359]
-        ]
-
-        ; rockets go up, until they slow down - and burst
-        loop rockets 'r [
-            r\dy: r\dy + pull * delta
-            r\y: r\y + r\dy * delta
-            if r\dy > neg 40 -> sparks: sparks ++ burst r
-        ]
-        rockets: select rockets 'r -> r\dy =< neg 40
-
-        loop sparks 's [
-            s\dy: s\dy + drag * delta
-            s\x: s\x + s\dx * delta
-            s\y: s\y + s\dy * delta
-            s\life: s\life - delta
-        ]
-        sparks: select sparks 's -> s\life > 0
-
-        background #black
-        loop rockets 'r ->
-            line.stroke: #wheat.thickness: 2 r\x r\y r\x r\y + 12
-        loop sparks 's [
-            parts: extract s\tint
-            fading: to :integer 255 * min @[1, s\life]
-            circle.fill: to :color @[parts\red parts\green parts\blue fading] s\x s\y 2.5
-        ]
-        label 10 10 ~"|size sparks| sparks · |fps| fps"
+    waiting: waiting - delta
+    if waiting < 0 [
+        rockets: rockets ++ @[rocket random 100 700]
+        waiting: random 0.3 0.9
     ]
+    if pressed? 'leftButton [
+        sparks: sparks ++ burst #[x: mouse\x  y: mouse\y  hue: random 0 359]
+    ]
+
+    ; rockets go up, until they slow down - and burst
+    loop rockets 'r [
+        r\dy: r\dy + pull * delta
+        r\y: r\y + r\dy * delta
+        if r\dy > neg 40 -> sparks: sparks ++ burst r
+    ]
+    rockets: select rockets 'r -> r\dy =< neg 40
+
+    loop sparks 's [
+        s\dy: s\dy + drag * delta
+        s\x: s\x + s\dx * delta
+        s\y: s\y + s\dy * delta
+        s\life: s\life - delta
+    ]
+    sparks: select sparks 's -> s\life > 0
+
+    background #black
+    loop rockets 'r ->
+        line.stroke: #wheat.thickness: 2 r\x r\y r\x r\y + 12
+    loop sparks 's [
+        parts: extract s\tint
+        fading: to :integer 255 * min @[1, s\life]
+        circle.fill: to :color @[parts\red parts\green parts\blue fading] s\x s\y 2.5
+    ]
+    label 10 10 ~"|size sparks| sparks · |fps| fps"
 ]
