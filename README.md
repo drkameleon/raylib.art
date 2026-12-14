@@ -1,0 +1,1164 @@
+<h1 align="center">
+    raylib.art
+</h1>
+
+<p align="center">
+     <i>Windows, shapes, sprites, sounds & 3D: <a href="https://www.raylib.com">raylib</a>, the Arturo way</i>
+     <br><br>
+     <img src="https://img.shields.io/github/license/drkameleon/raylib.art?style=for-the-badge">
+    <a href="https://github.com/arturo-lang/arturo" style="text-decoration: none; display: inline-block;"><img src="https://img.shields.io/badge/language-Arturo-6A156B.svg?style=for-the-badge" alt="Language"/></a>
+    <img src="https://img.shields.io/github/actions/workflow/status/drkameleon/raylib.art/ci.yaml?branch=main&style=for-the-badge">
+</p>
+
+
+<p align="center"><img width="90%" align="center" src="screenshots/examples.png"/></p>
+
+--- 
+ 
+<!--ts-->
+
+* [What does this package do?](#what-does-this-package-do)
+* [How do I use it?](#how-do-i-use-it)
+   - [Get raylib](#get-raylib)
+   - [Your first scene](#your-first-scene)
+   - [Drawing things](#drawing-things)
+   - [Moving things](#moving-things)
+   - [Listening](#listening)
+   - [Textures, fonts & sounds](#textures-fonts--sounds)
+   - [When something goes wrong](#when-something-goes-wrong)
+* [Examples](#examples)
+* [Reference](#reference)
+   - [The scene](#the-scene)
+      - [scene](#scene)
+      - [forever](#forever)
+      - [stop](#stop)
+   - [Time & screen](#time--screen)
+      - [delta](#delta)
+      - [elapsed](#elapsed)
+      - [fps](#fps)
+      - [width](#width)
+      - [height](#height)
+   - [Input](#input)
+      - [down?](#down)
+      - [pressed?](#pressed)
+      - [released?](#released)
+      - [mouse](#mouse)
+      - [wheel](#wheel)
+   - [Drawing](#drawing)
+      - [background](#background)
+      - [circle](#circle)
+      - [box](#box)
+      - [line](#line)
+      - [polygon](#polygon)
+      - [label](#label)
+      - [sprite](#sprite)
+   - [Transformations](#transformations)
+      - [moved](#moved)
+      - [turned](#turned)
+      - [scaled](#scaled)
+   - [3D](#3d)
+      - [camera](#camera)
+      - [cube](#cube)
+      - [sphere](#sphere)
+      - [grid](#grid)
+   - [The screen](#the-screen)
+      - [pixel](#pixel)
+      - [screenshot](#screenshot)
+   - [Resources](#resources)
+      - [texture](#texture)
+      - [paint](#paint)
+      - [font](#font)
+      - [sound](#sound)
+      - [tone](#tone)
+      - [play](#play)
+* [License](#license)   
+
+<!--te-->
+ 
+---
+
+### What does this package do?
+
+It lets you open a window and... draw anything in it: shapes, text, pixel art, images, a 3D world. Move things around, listen to the keyboard & the mouse, play sounds. 
+
+All of it, with [raylib](https://www.raylib.com) - one of the simplest & nicest game libraries out there - doing the hard work underneath. And all of it, in a way that feels like Arturo: no pointers, nothing to free, nothing to remember to close.
+
+```arturo
+import 'raylib!
+
+scene "Hello" 640 360 [
+    forever [
+        background #midnightblue
+        circle.fill: #gold mouse\x mouse\y 30
+    ]
+]
+```
+
+That's it: a window, with a golden circle that follows your mouse. 
+
+### How do I use it?
+
+#### Get raylib
+
+raylib itself is a C library, so you'll need it installed first (version **5.5** or newer):
+
+| OS | How |
+|---|---|
+| macOS | `brew install raylib` |
+| Linux | your distribution's package (e.g. `raylib`, on Arch) - or the `.tar.gz` from [raylib's releases](https://github.com/raysan5/raylib/releases), with its `lib` folder in your `LD_LIBRARY_PATH` |
+| Windows | `raylib.dll`, from the `win64` `.zip` in [raylib's releases](https://github.com/raysan5/raylib/releases) - somewhere in your `PATH` |
+
+> [!TIP]
+> If raylib is not around, the very first `import` will tell you - with the very same hints. ;-)
+
+#### Your first scene
+
+Everything happens inside a `scene`: it opens the window, runs your block, and - once it's over - cleans up after you. All the other words exist only there, inside that block:
+
+```arturo
+import 'raylib!
+
+scene "My first scene" 800 450 [
+    ; anything here runs once - e.g. to load what you'll need
+    
+    forever [
+        ; ...while this one runs once per frame: 
+        ; until the window is closed (or there's a `stop`)
+        background #black
+        label.centered width / 2 height / 2 "Hello, raylib!"
+    ]
+]
+```
+
+> [!NOTE]
+> Every scene can take a few options: `.fps` (frames per second - 60, if you don't say so), `.resizable`, `.smooth` (antialiasing), `.hidden` - and `.frames` with `.screenshot`: to stop after that many frames, and save the last one as an image.
+
+#### Drawing things
+
+Shapes take their colors as options: `.fill`, `.stroke` - and how thick their outline is, with `.thickness`:
+
+```arturo
+circle.fill: #gold 100 100 40
+box.stroke: #white.thickness: 3 200 60 80 80
+polygon.fill: #tomato [[350 140] [400 60] [450 140]]
+line.stroke: #skyblue 0 200 800 200
+label.size: 30.fill: #orange 500 80 "Hi there!"
+```
+
+Colors are Arturo's own (`#red`, `#FF8800`, `#FF880080` - with transparency), and so are points: just numbers. 
+
+#### Moving things
+
+Whatever's inside a `moved`, a `turned` or a `scaled` block is drawn... moved, turned or scaled - and these can be nested, of course:
+
+```arturo
+moved 400 225 [
+    turned 45 * elapsed [
+        box.fill: #gold neg 50 neg 50 100 100      ; (a box, turning around its center)
+    ]
+]
+```
+
+As for things that move on their own, there's `delta`: the time since the previous frame. Multiply any speed by it, and things will move just as fast - no matter how fast the computer is:
+
+```arturo
+x: x + 200 * delta          ; (200 points per second)
+```
+
+In 3D, it's all the same - only, inside a `camera`:
+
+```arturo
+camera [10 10 10] [0 0 0] [
+    grid 10 1
+    cube.fill: #red [0 1 0] 2
+    sphere.stroke: #white [3 1 0] 1
+]
+```
+
+#### Listening
+
+```arturo
+if down? 'right -> x: x + 5                 ; (held down)
+if pressed? 'space -> jump                  ; (just pressed: in this very frame)
+if released? 'leftButton -> drop            ; (just let go)
+
+circle mouse\x mouse\y 10
+zoom: zoom + wheel
+```
+
+Keys are just their names: `'a`, `'space`, `'enter`, `'left`, `'f1`, `'leftShift`, `'kp1`... and the mouse buttons are `'leftButton`, `'rightButton` and `'middleButton`.
+
+#### Textures, fonts & sounds
+
+```arturo
+ship: texture "ship.png"
+title: font.size: 48 "Inter.ttf"
+boom: sound "boom.wav"
+```
+
+Textures don't even need a file - they can be pixel art, right in your code:
+
+```arturo
+ghost: texture.palette: #[o: #white x: #black] [
+    ".ooo."
+    "oxoxo"
+    "ooooo"
+    "o.o.o"
+]
+sprite.scale: 8 ghost 100 100
+```
+
+...and sounds can be made from scratch too:
+
+```arturo
+beep: tone 440 0.2                ; (440 Hz, for 0.2 seconds)
+play beep
+```
+
+> [!IMPORTANT]
+> Whatever you load in a scene belongs to that scene: once it's over, it's all freed - automatically. (Try to use it in another one, and you'll get a nice error telling you so.)
+
+#### When something goes wrong
+
+Every error is one of these - and they're all there, as soon as you `import 'raylib`:
+
+| Error | When |
+|---|---|
+| `raylibMissing` | raylib is not installed (or not where it can be found) |
+| `raylibWindowFailed` | the window could not be opened |
+| `raylibFileFailed` | a file could not be loaded - or saved |
+| `raylibMisused` | a word was used where it can't be: e.g. a `circle` outside `forever`, a `cube` without a `camera`, a key that doesn't exist |
+
+```arturo
+err: try [ scene "x" 100 100 [ texture "nowhere.png" ] ]
+if err\kind = raylibFileFailed -> print "no such picture!"
+```
+
+### Examples
+
+All in the [examples](examples) folder - from the simplest, to... a whole game:
+
+| | Example | What's in it |
+|---|---|---|
+| 01 | [Hello](examples/01-hello.art) | a window, with something in it |
+| 02 | [Shapes](examples/02-shapes.art) | circles, boxes, polygons, lines & labels - and a sun that turns |
+| 03 | [Bouncing](examples/03-bouncing.art) | things that fall & bounce, at the same speed, whatever the frame rate |
+| 04 | [Keyboard](examples/04-keyboard.art) | moving around, with the arrows |
+| 05 | [Paint](examples/05-paint.art) | a tiny pixel-art editor: the mouse, and a texture painted live |
+| 06 | [Sprites](examples/06-sprites.art) | pixel art, written down as strings: marching, waving, turning |
+| 07 | [Particles](examples/07-particles.art) | fireworks: hundreds of sparks, that fall & fade |
+| 08 | [Sorting](examples/08-sorting.art) | bubble sort, one comparison at a time |
+| 09 | [Mandelbrot](examples/09-mandelbrot.art) | Arturo's complex numbers, a texture - and a zoom with no end |
+| 10 | [3D](examples/10-3d.art) | a camera that goes round & round, and a wave of cubes |
+| 11 | [Arcade](examples/11-arcade.art) | catch the stars! a score, lives, levels - and sounds |
+
+To run any of them:
+
+```
+arturo examples/09-mandelbrot.art
+```
+
+<p align="center"><img width="90%" align="center" src="screenshots/09-mandelbrot.png"/></p>
+
+### Reference
+
+All of these words exist only inside a `scene` - except for `scene` itself, of course.
+
+#### The scene
+
+##### scene
+
+###### Description
+
+Open a window with given title & size, and run given block: it's where every other word is.
+
+###### Usage
+
+<pre>
+<b>scene</b> <ins>title</ins> <i>:string</i>
+      <ins>width</ins> <i>:integer</i>
+      <ins>height</ins> <i>:integer</i>
+      <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fps` | *:integer* | frames per second, at most (default: 60) |
+| `.resizable` | *:logical* | let the window be resized |
+| `.smooth` | *:logical* | smoother edges (antialiasing - if the graphics card can) |
+| `.hidden` | *:logical* | don't show the window (e.g. for tests, or no screen around) |
+| `.frames` | *:integer* | stop `forever` after that many frames |
+| `.screenshot` | *:string* | along with .frames: save the last one as an image |
+
+###### Examples
+
+```arturo
+scene "Hello" 400 200 [
+    forever [
+        background #midnightblue
+        label.centered.size: 30 200 100 "Hello, raylib!"
+    ]
+]
+```
+
+##### forever
+
+###### Description
+
+Run given block once per frame, until the window is closed (or there's a `stop`).
+
+###### Usage
+
+<pre>
+<b>forever</b> <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Examples
+
+```arturo
+scene "Hello" 400 200 [
+    forever [
+        background #black
+        label.centered 200 100 "Hello!"
+    ]
+]
+```
+
+##### stop
+
+###### Description
+
+End `forever`, once this frame is drawn.
+
+###### Usage
+
+<pre>
+<b>stop</b>
+</pre>
+
+###### Examples
+
+```arturo
+if pressed? 'q -> stop
+```
+
+#### Time & screen
+
+##### delta
+
+###### Description
+
+Get time since the previous frame, in seconds.
+
+###### Usage
+
+<pre>
+<b>delta</b>
+</pre>
+
+###### Returns
+
+- *:floating*
+
+###### Examples
+
+```arturo
+x: x + speed * delta        ; (the same speed, no matter the frame rate)
+```
+
+##### elapsed
+
+###### Description
+
+Get time since the scene started, in seconds.
+
+###### Usage
+
+<pre>
+<b>elapsed</b>
+</pre>
+
+###### Returns
+
+- *:floating*
+
+###### Examples
+
+```arturo
+y: 100 + 50 * sin elapsed
+```
+
+##### fps
+
+###### Description
+
+Get current number of frames per second.
+
+###### Usage
+
+<pre>
+<b>fps</b>
+</pre>
+
+###### Returns
+
+- *:integer*
+
+###### Examples
+
+```arturo
+label 10 10 ~"fps: |fps|"
+```
+
+##### width
+
+###### Description
+
+Get width of the window.
+
+###### Usage
+
+<pre>
+<b>width</b>
+</pre>
+
+###### Returns
+
+- *:integer*
+
+###### Examples
+
+```arturo
+label.centered width / 2 height / 2 "in the middle"
+```
+
+##### height
+
+###### Description
+
+Get height of the window.
+
+###### Usage
+
+<pre>
+<b>height</b>
+</pre>
+
+###### Returns
+
+- *:integer*
+
+###### Examples
+
+```arturo
+box 0 height - 20 width 20
+```
+
+#### Input
+
+##### down?
+
+###### Description
+
+Is given key (or mouse button) being held down?.
+
+###### Usage
+
+<pre>
+<b>down?</b> <ins>key</ins> <i>:literal</i>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+if down? 'right -> x: x + 5
+if down? 'leftButton -> circle mouse\x mouse\y 3
+```
+
+##### pressed?
+
+###### Description
+
+Has given key (or mouse button) just been pressed - in this very frame?.
+
+###### Usage
+
+<pre>
+<b>pressed?</b> <ins>key</ins> <i>:literal</i>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+if pressed? 'space -> jump
+```
+
+##### released?
+
+###### Description
+
+Has given key (or mouse button) just been released - in this very frame?.
+
+###### Usage
+
+<pre>
+<b>released?</b> <ins>key</ins> <i>:literal</i>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+if released? 'leftButton -> drop item
+```
+
+##### mouse
+
+###### Description
+
+Get position of the mouse.
+
+###### Usage
+
+<pre>
+<b>mouse</b>
+</pre>
+
+###### Returns
+
+- *:dictionary*
+
+###### Examples
+
+```arturo
+circle.fill: #red mouse\x mouse\y 10
+```
+
+##### wheel
+
+###### Description
+
+Get how much the mouse wheel has moved, since the previous frame.
+
+###### Usage
+
+<pre>
+<b>wheel</b>
+</pre>
+
+###### Returns
+
+- *:floating*
+
+###### Examples
+
+```arturo
+zoom: zoom + wheel / 10
+```
+
+#### Drawing
+
+##### background
+
+###### Description
+
+Fill the whole window with given color.
+
+###### Usage
+
+<pre>
+<b>background</b> <ins>tint</ins> <i>:color</i>
+</pre>
+
+###### Examples
+
+```arturo
+background #midnightblue
+```
+
+##### circle
+
+###### Description
+
+Draw a circle, around given point.
+
+###### Usage
+
+<pre>
+<b>circle</b> <ins>x</ins> <i>:integer</i>, <i>:floating</i>
+       <ins>y</ins> <i>:integer</i>, <i>:floating</i>
+       <ins>radius</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
+| `.stroke` | *:color* | draw its outline with given color |
+| `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
+
+###### Examples
+
+```arturo
+circle.fill: #gold.stroke: #orange 100 100 30
+```
+
+##### box
+
+###### Description
+
+Draw a rectangle, with its top-left corner at given point.
+
+###### Usage
+
+<pre>
+<b>box</b> <ins>x</ins> <i>:integer</i>, <i>:floating</i>
+    <ins>y</ins> <i>:integer</i>, <i>:floating</i>
+    <ins>wide</ins> <i>:integer</i>, <i>:floating</i>
+    <ins>tall</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
+| `.stroke` | *:color* | draw its outline with given color |
+| `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
+
+###### Examples
+
+```arturo
+box.fill: #steelblue 20 20 100 50
+```
+
+##### line
+
+###### Description
+
+Draw a line, between given points.
+
+###### Usage
+
+<pre>
+<b>line</b> <ins>x1</ins> <i>:integer</i>, <i>:floating</i>
+     <ins>y1</ins> <i>:integer</i>, <i>:floating</i>
+     <ins>x2</ins> <i>:integer</i>, <i>:floating</i>
+     <ins>y2</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.stroke` | *:color* | draw it with given color (default: #white) |
+| `.thickness` | *:integer*, *:floating* | how thick it is (default: 1) |
+
+###### Examples
+
+```arturo
+line.stroke: #red.thickness: 3 0 0 width height
+```
+
+##### polygon
+
+###### Description
+
+Draw a polygon, with given corners - convex, or a star: as long as its middle sees them all.
+
+###### Usage
+
+<pre>
+<b>polygon</b> <ins>points</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
+| `.stroke` | *:color* | draw its outline with given color |
+| `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
+
+###### Examples
+
+```arturo
+polygon.fill: #gold [[50 10] [90 90] [10 90]]
+polygon.stroke: #white.thickness: 2 [[0 0] [40 0] [40 40] [0 40]]
+```
+
+##### label
+
+###### Description
+
+Write given text, with its top-left corner at given point.
+
+###### Usage
+
+<pre>
+<b>label</b> <ins>x</ins> <i>:integer</i>, <i>:floating</i>
+      <ins>y</ins> <i>:integer</i>, <i>:floating</i>
+      <ins>content</ins> <i>:any</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.size` | *:integer* | size of the letters (default: 20) |
+| `.fill` | *:color* | color of the letters (default: #white) |
+| `.font` | *:loadedFont* | use given font, made with `font` (default: raylib's own) |
+| `.centered` | *:logical* | given point is the center of the text, not its corner |
+
+###### Examples
+
+```arturo
+label.size: 40.fill: #gold.centered width / 2 50 "Game Over"
+```
+
+##### sprite
+
+###### Description
+
+Draw given texture, with its top-left corner at given point.
+
+###### Usage
+
+<pre>
+<b>sprite</b> <ins>picture</ins> <i>:loadedTexture</i>
+       <ins>x</ins> <i>:integer</i>, <i>:floating</i>
+       <ins>y</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.scale` | *:integer*, *:floating* | make it bigger, or smaller (default: 1) |
+| `.turned` | *:integer*, *:floating* | turn it by given degrees, clockwise |
+| `.tint` | *:color* | multiply its colors by given one (default: #white = as it is) |
+| `.centered` | *:logical* | given point is its center, not its corner (also: what it turns around) |
+
+###### Examples
+
+```arturo
+sprite.scale: 4.centered ship x y
+```
+
+#### Transformations
+
+##### moved
+
+###### Description
+
+Draw whatever's in given block, moved by given distance.
+
+###### Usage
+
+<pre>
+<b>moved</b> <ins>x</ins> <i>:integer</i>, <i>:floating</i>
+      <ins>y</ins> <i>:integer</i>, <i>:floating</i>
+      <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Examples
+
+```arturo
+moved 100 50 [ box 0 0 20 20 ]          ; (= box 100 50 20 20)
+```
+
+##### turned
+
+###### Description
+
+Draw whatever's in given block, turned around (0,0) by given degrees, clockwise.
+
+###### Usage
+
+<pre>
+<b>turned</b> <ins>degrees</ins> <i>:integer</i>, <i>:floating</i>
+       <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Examples
+
+```arturo
+moved 100 100 [
+    turned 45 [ box 0 0 20 20 ]         ; (turned around its corner)
+]
+```
+
+##### scaled
+
+###### Description
+
+Draw whatever's in given block, bigger or smaller by given factor.
+
+###### Usage
+
+<pre>
+<b>scaled</b> <ins>factor</ins> <i>:integer</i>, <i>:floating</i>
+       <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Examples
+
+```arturo
+scaled 2 [ circle 10 10 5 ]             ; (= circle 20 20 10)
+```
+
+#### 3D
+
+##### camera
+
+###### Description
+
+Draw whatever's in given block in 3D, as seen from given point, looking at the other one.
+
+###### Usage
+
+<pre>
+<b>camera</b> <ins>eye</ins> <i>:block</i>
+       <ins>target</ins> <i>:block</i>
+       <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fov` | *:integer*, *:floating* | field of view, in degrees (default: 45) |
+| `.orthographic` | *:logical* | no perspective: far is as big as near |
+
+###### Examples
+
+```arturo
+camera [10 10 10] [0 0 0] [
+    grid 10 1
+    cube.fill: #tomato [0 1 0] 2
+]
+```
+
+##### cube
+
+###### Description
+
+Draw a cube (or any box) in 3D, around given point - inside a `camera`.
+
+###### Usage
+
+<pre>
+<b>cube</b> <ins>position</ins> <i>:block</i>
+     <ins>side</ins> <i>:integer</i>, <i>:floating</i>, <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
+| `.stroke` | *:color* | draw its edges with given color |
+
+###### Examples
+
+```arturo
+cube.fill: #tomato.stroke: #maroon [0 1 0] 2
+cube.fill: #steelblue [3 0.5 0] [1 1 4]       ; (width, height, length)
+```
+
+##### sphere
+
+###### Description
+
+Draw a sphere in 3D, around given point - inside a `camera`.
+
+###### Usage
+
+<pre>
+<b>sphere</b> <ins>position</ins> <i>:block</i>
+       <ins>radius</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
+| `.stroke` | *:color* | draw its wires with given color |
+
+###### Examples
+
+```arturo
+sphere.fill: #gold [0 2 0] 1
+```
+
+##### grid
+
+###### Description
+
+Draw a grid on the ground, with given number of squares & their size - inside a `camera`.
+
+###### Usage
+
+<pre>
+<b>grid</b> <ins>slices</ins> <i>:integer</i>
+     <ins>spacing</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Examples
+
+```arturo
+grid 10 1
+```
+
+#### The screen
+
+##### pixel
+
+###### Description
+
+Get color at given point of the window, as drawn so far.
+
+###### Usage
+
+<pre>
+<b>pixel</b> <ins>x</ins> <i>:integer</i>, <i>:floating</i>
+      <ins>y</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Returns
+
+- *:color*
+
+###### Examples
+
+```arturo
+under: pixel mouse\x mouse\y
+```
+
+##### screenshot
+
+###### Description
+
+Save the window, as drawn so far, as an image (.png, .bmp, .qoi...).
+
+###### Usage
+
+<pre>
+<b>screenshot</b> <ins>file</ins> <i>:string</i>
+</pre>
+
+###### Examples
+
+```arturo
+if pressed? 'p -> screenshot "shot.png"
+```
+
+#### Resources
+
+##### texture
+
+###### Description
+
+Load an image file as a texture - or make one from given rows of colors.
+
+###### Usage
+
+<pre>
+<b>texture</b> <ins>source</ins> <i>:string</i>, <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.palette` | *:dictionary* | rows are strings: each character is a color (anything else: transparent) |
+
+###### Returns
+
+- *:loadedTexture*
+
+###### Examples
+
+```arturo
+ship: texture "ship.png"
+flag: texture [[#blue #white #red]]
+ghost: texture.palette: #[o: #white x: #black] [
+    ".ooo."
+    "oxoxo"
+    "ooooo"
+    "o.o.o"
+]
+```
+
+##### paint
+
+###### Description
+
+Replace every pixel of given texture, with given rows of colors.
+
+###### Usage
+
+<pre>
+<b>paint</b> <ins>picture</ins> <i>:loadedTexture</i>
+      <ins>source</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.palette` | *:dictionary* | rows are strings: each character is a color (anything else: transparent) |
+
+###### Examples
+
+```arturo
+board: texture [[#black #black] [#black #black]]
+paint board [[#white #black] [#black #white]]
+```
+
+##### font
+
+###### Description
+
+Load a font file (.ttf, .otf...) - to be used with `label`.
+
+###### Usage
+
+<pre>
+<b>font</b> <ins>file</ins> <i>:string</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.size` | *:integer* | the size it'll look best at (default: 32) |
+
+###### Returns
+
+- *:loadedFont*
+
+###### Examples
+
+```arturo
+title: font.size: 64 "Pacifico.ttf"
+label.font: title.size: 64 10 10 "Hello!"
+```
+
+##### sound
+
+###### Description
+
+Load a sound file (.wav, .ogg, .mp3...) - or a .wav, from its bytes.
+
+###### Usage
+
+<pre>
+<b>sound</b> <ins>source</ins> <i>:string</i>, <i>:binary</i>
+</pre>
+
+###### Returns
+
+- *:loadedSound*
+
+###### Examples
+
+```arturo
+jump: sound "jump.wav"
+play jump
+```
+
+##### tone
+
+###### Description
+
+Make a sound: a tone of given frequency (in Hz) & duration (in seconds).
+
+###### Usage
+
+<pre>
+<b>tone</b> <ins>frequency</ins> <i>:integer</i>, <i>:floating</i>
+     <ins>seconds</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.square` | *:logical* | a square wave, instead of a sine: like an old video game |
+
+###### Returns
+
+- *:loadedSound*
+
+###### Examples
+
+```arturo
+beep: tone 880 0.1
+blip: tone.square 220 0.05
+```
+
+##### play
+
+###### Description
+
+Play given sound (made with `sound` or `tone`).
+
+###### Usage
+
+<pre>
+<b>play</b> <ins>noise</ins> <i>:loadedSound</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.volume` | *:floating* | from 0.0 (silence) to 1.0 (as loud as it gets - the default) |
+| `.pitch` | *:floating* | play it higher, or lower (default: 1.0 = as it is) |
+
+###### Examples
+
+```arturo
+play.volume: 0.5 boing
+play.pitch: 1.5 boing                   ; (a bit higher)
+```
+
+### License
+
+MIT License
+
+Copyright (c) 2026 Yanis Zafirópulos
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
