@@ -226,6 +226,17 @@ zoom: zoom + wheel
 
 Keys are just their names: `'a`, `'space`, `'enter`, `'left`, `'f1`, `'leftShift`, `'kp1`... and the mouse buttons are `'leftButton`, `'rightButton` and `'middleButton`.
 
+Gamepads too - their buttons, named as on an Xbox one: `'padA`, `'padB`, `'padX`, `'padY`, `'padUp` (& the rest of the d-pad), `'padL1`, `'padR2`, `'padStart`... and their sticks, from -1 to 1:
+
+```arturo
+if pressed? 'padA -> jump
+aim: stick 'left
+x: x + aim\x * 200 * delta
+```
+
+> [!TIP]
+> More than one gamepad? `gamepads` tells you how many there are - and `.gamepad: 1` (or 2, or 3) picks another one: e.g. `pressed?.gamepad: 1 'padA`.
+
 #### Touching things
 
 Did the ball hit the paddle? Is the mouse over the button? Shapes are just blocks - a point `[x y]`, a circle `[x y radius]`, a box `[x y width height]` - and `touching?` takes any two of them:
