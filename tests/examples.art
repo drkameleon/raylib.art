@@ -31,7 +31,12 @@ loop examples 'file [
     if code = source ->
         panic.unstyled ~"|name|: there's no `scene` at the start of a line - so, it wouldn't stop"
 
-    err: try [ do code ]
+    ; (as a file - with the same name & lines: so that, if
+    ; anything goes wrong, we know where exactly)
+    runnable: ~"|path\temp||name|.art"
+    write code runnable
+    err: try [ do runnable ]
+    delete runnable
     (error? err)? [
         print [color #red "✘" name]
         print err
