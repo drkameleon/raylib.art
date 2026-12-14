@@ -599,6 +599,28 @@ define :scene [
             \raylib\drawSphereWires center radius 16 16 \rgba style\stroke
     ]
 
+    cylinder: method.public [position :block radius tall][
+        ;; description: « draw a cylinder in 3D, standing on given point - inside a `camera`
+        ;; options: [
+        ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+        ;;      stroke: :color « draw its wires with given color
+        ;;      top: :integer :floating « a different radius at the top (e.g. 0: a cone)
+        ;; ]
+        ;; example: {
+        ;;      cylinder.fill: #sienna [0 0 0] 0.3 2
+        ;;      cylinder.fill: #forestgreen.top: 0 [0 2 0] 1.5 3     ; (a cone, on top: a tree!)
+        ;; }
+        top: (attr 'top) ?? radius
+        style: \styleFrom attrs
+        \needs3D "cylinder"
+
+        base: \vector3 position
+        unless null? style\fill ->
+            \raylib\drawCylinder base top radius tall 24 \rgba style\fill
+        unless null? style\stroke ->
+            \raylib\drawCylinderWires base top radius tall 24 \rgba style\stroke
+    ]
+
     grid: method.public [slices :integer spacing][
         ;; description: « draw a grid on the ground, with given number of squares & their size - inside a `camera`
         ;; example: {

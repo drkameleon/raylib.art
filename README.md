@@ -63,6 +63,7 @@
       - [camera](#camera)
       - [cube](#cube)
       - [sphere](#sphere)
+      - [cylinder](#cylinder)
       - [grid](#grid)
    - [The screen](#the-screen)
       - [pixel](#pixel)
@@ -994,6 +995,35 @@ Draw a sphere in 3D, around given point - inside a `camera`.
 
 ```arturo
 sphere.fill: #gold [0 2 0] 1
+```
+
+##### cylinder
+
+###### Description
+
+Draw a cylinder in 3D, standing on given point - inside a `camera`.
+
+###### Usage
+
+<pre>
+<b>cylinder</b> <ins>position</ins> <i>:block</i>
+         <ins>radius</ins> <i>:integer</i>, <i>:floating</i>
+         <ins>tall</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
+| `.stroke` | *:color* | draw its wires with given color |
+| `.top` | *:integer*, *:floating* | a different radius at the top (e.g. 0: a cone) |
+
+###### Examples
+
+```arturo
+cylinder.fill: #sienna [0 0 0] 0.3 2
+cylinder.fill: #forestgreen.top: 0 [0 2 0] 1.5 3     ; (a cone, on top: a tree!)
 ```
 
 ##### grid

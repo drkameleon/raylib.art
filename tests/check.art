@@ -137,6 +137,18 @@ scene.hidden.frames: 2 "3D" 200 200 [
 unless middle = #red -> print ["  (what's there instead:" middle ")"]
 check "camera & cube" middle = #red
 
+column: null
+scene.hidden.frames: 2 "cylinder" 200 200 [
+    forever [
+        background #black
+        camera [0 3 10] [0 1 0] [
+            cylinder.fill: #blue [0 0 0] 1 3
+        ]
+        column: pixel 100 100
+    ]
+]
+check "cylinder" column = #blue
+
 ; (more than one `forever`: one after the other)
 phases: []
 scene.hidden "phases" 100 100 [

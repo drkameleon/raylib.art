@@ -173,6 +173,8 @@ drawCube:               foreign 'DrawCube [position :vector3 width :f32 height :
 drawCubeWires:          foreign 'DrawCubeWires [position :vector3 width :f32 height :f32 length :f32 color :rgba] :nothing
 drawSphere:             foreign 'DrawSphere [centerPos :vector3 radius :f32 color :rgba] :nothing
 drawSphereWires:        foreign 'DrawSphereWires [centerPos :vector3 radius :f32 rings :cint slices :cint color :rgba] :nothing
+drawCylinder:           foreign 'DrawCylinder [position :vector3 radiusTop :f32 radiusBottom :f32 height :f32 slices :cint color :rgba] :nothing
+drawCylinderWires:      foreign 'DrawCylinderWires [position :vector3 radiusTop :f32 radiusBottom :f32 height :f32 slices :cint color :rgba] :nothing
 drawGrid:               foreign 'DrawGrid [slices :cint spacing :f32] :nothing
 
 ;---------------------------
