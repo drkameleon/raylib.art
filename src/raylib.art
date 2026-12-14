@@ -13,6 +13,7 @@
 ; (needs: raylib - https://www.raylib.com)
 ;
 ;   native.art      raylib, as it is: its C side
+;   types.art       what a scene loads
 ;   scene.art       a scene: & what can be said inside one
 ;   raylib.art      ...and what puts it all together: `scene` itself
 
@@ -36,6 +37,7 @@ export module [
         }
 
     raylib: import.lean ./"native.art"
+    import ./"types.art"
     import ./"scene.art"
 
     ; the scene that's running right now - there's only one window

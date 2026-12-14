@@ -15,66 +15,6 @@
 ; people use, and they're there only for as long as it runs
 
 ;---------------------------
-; What a scene loads
-;---------------------------
-
-; (they're unloaded along with their scene: so,
-; the only thing we have to know is if it's over)
-
-define :loadedTexture [
-    init: method [raw][
-        \kind: 'texture
-        \raw: raw
-        \width: raw\width
-        \height: raw\height
-        \over?: false
-    ]
-    string: method [][
-        (\over?)? -> "<texture: unloaded>"
-                  -> ~"<texture: |\width|x|\height|>"
-    ]
-]
-
-define :loadedFont [
-    init: method [raw fontSize][
-        \kind: 'font
-        \raw: raw
-        \size: fontSize
-        \over?: false
-    ]
-    string: method [][
-        (\over?)? -> "<font: unloaded>"
-                  -> ~"<font: |\size|px>"
-    ]
-]
-
-define :loadedModel [
-    init: method [raw][
-        \kind: 'model
-        \raw: raw
-        \meshes: raw\meshCount
-        \over?: false
-    ]
-    string: method [][
-        (\over?)? -> "<model: unloaded>"
-                  -> ~"<model: |\meshes| meshes>"
-    ]
-]
-
-; (`raw` is null, if there's nothing to play it with)
-define :loadedSound [
-    init: method [raw][
-        \kind: 'sound
-        \raw: raw
-        \over?: false
-    ]
-    string: method [][
-        (\over?)? -> "<sound: unloaded>"
-                  -> "<sound>"
-    ]
-]
-
-;---------------------------
 ; The scene
 ;---------------------------
 
