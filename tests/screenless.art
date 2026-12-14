@@ -19,9 +19,11 @@ check "it's imported: `scene` is there" set? 'scene
 
 ; (every `foreign` finds its function right when it's declared:
 ; so, if they're all there, raylib has every one of them)
-raylib: import.lean relative "../src/raylib.art"
+source: relative "../src/raylib.art"
+declared: select split.lines read source 'line -> match? line {/^\w+:\s+foreign /}
+raylib: import.lean source
 found: select keys raylib 'name -> function? raylib\[name]
-check ~"every function is in raylib (|size found|)" 72 = size found
+check ~"every function is in raylib (|size found|)" (size declared) = size found
 
 ; no screen: not a crash - an error that says so
 unless key? args "no-window" [
