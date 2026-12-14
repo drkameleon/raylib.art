@@ -1,0 +1,802 @@
+;===============================================
+; What can be said inside a scene
+;
+; Every `scene` gets a :scene of its own: its
+; public methods are the words people use - and
+; they're there only for as long as it runs
+;===============================================
+
+;---------------------------
+; What a scene loads
+;---------------------------
+
+; (they're unloaded along with their scene: so,
+; the only thing we have to know is if it's over)
+
+define :loadedTexture [
+    init: method [raw][
+        \kind: 'texture
+        \raw: raw
+        \width: raw\width
+        \height: raw\height
+        \over?: false
+    ]
+    string: method [][
+        (\over?)? -> "<texture: unloaded>"
+                  -> ~"<texture: |\width|x|\height|>"
+    ]
+]
+
+define :loadedFont [
+    init: method [raw fontSize][
+        \kind: 'font
+        \raw: raw
+        \size: fontSize
+        \over?: false
+    ]
+    string: method [][
+        (\over?)? -> "<font: unloaded>"
+                  -> ~"<font: |\size|px>"
+    ]
+]
+
+; (`raw` is null, if there's nothing to play it with)
+define :loadedSound [
+    init: method [raw][
+        \kind: 'sound
+        \raw: raw
+        \over?: false
+    ]
+    string: method [][
+        (\over?)? -> "<sound: unloaded>"
+                  -> "<sound>"
+    ]
+]
+
+;---------------------------
+; The scene
+;---------------------------
+
+define :scene [
+    init: method [raylib limit shot][
+        \raylib: raylib
+        \limit: limit                   ; stop after that many frames (or: null)
+        \shot: shot                     ; ...and save the last one there (or: null)
+
+        \start: raylib\getTime
+        \frames: 0
+        \looping?: false
+        \drawing?: false
+        \in3D?: false
+        \stopped?: false
+
+        \defaultFont: raylib\getFontDefault
+        \audio?: null                   ; (we don't know yet)
+        \loaded: []
+    ]
+
+    string: method [][ "<scene>" ]
+
+    ;-----------------------------------
+    ; The loop
+    ;-----------------------------------
+
+    forever: method.public.inline [_action :block][
+        ;; description: « run given block once per frame, until the window is closed (or there's a `stop`)
+        ;; example: {
+        ;;      scene "Hello" 400 200 [
+        ;;          forever [
+        ;;              background #black
+        ;;              label.centered 200 100 "Hello!"
+        ;;          ]
+        ;;      ]
+        ;; }
+        if \looping? ->
+            throw.as: raylibMisused "`forever` inside `forever`? One is more than enough!"
+
+        \looping?: true
+        \stopped?: false
+
+        while [not? or? \stopped? \raylib\windowShouldClose][
+            \frames: \frames + 1
+            \raylib\beginDrawing
+            \drawing?: true
+
+            do _action
+
+            if \frames = \limit [
+                unless null? \shot -> \screenshot \shot
+                \stopped?: true
+            ]
+            \drawing?: false
+            \raylib\endDrawing
+        ]
+        \looping?: false
+    ]
+
+    stop: method.public [][
+        ;; description: « end `forever`, once this frame is drawn
+        ;; example: {
+        ;;      if pressed? 'q -> stop
+        ;; }
+        \stopped?: true
+    ]
+
+    ;-----------------------------------
+    ; Time & screen
+    ;-----------------------------------
+
+    delta: method.public [][
+        ;; description: « get time since the previous frame, in seconds
+        ;; returns: :floating
+        ;; example: {
+        ;;      x: x + speed * delta        ; (the same speed, no matter the frame rate)
+        ;; }
+        \raylib\getFrameTime
+    ]
+
+    elapsed: method.public [][
+        ;; description: « get time since the scene started, in seconds
+        ;; returns: :floating
+        ;; example: {
+        ;;      y: 100 + 50 * sin elapsed
+        ;; }
+        \raylib\getTime - \start
+    ]
+
+    fps: method.public [][
+        ;; description: « get current number of frames per second
+        ;; returns: :integer
+        ;; example: {
+        ;;      label 10 10 ~"fps: |fps|"
+        ;; }
+        \raylib\getFPS
+    ]
+
+    width: method.public [][
+        ;; description: « get width of the window
+        ;; returns: :integer
+        ;; example: {
+        ;;      label.centered width / 2 height / 2 "in the middle"
+        ;; }
+        \raylib\getScreenWidth
+    ]
+
+    height: method.public [][
+        ;; description: « get height of the window
+        ;; returns: :integer
+        ;; example: {
+        ;;      box 0 height - 20 width 20
+        ;; }
+        \raylib\getScreenHeight
+    ]
+
+    ;-----------------------------------
+    ; Input
+    ;-----------------------------------
+
+    down?: method.public [key :literal][
+        ;; description: « is given key (or mouse button) being held down?
+        ;; returns: :logical
+        ;; example: {
+        ;;      if down? 'right -> x: x + 5
+        ;;      if down? 'leftButton -> circle mouse\x mouse\y 3
+        ;; }
+        button: \buttonFor key
+        (null? button)? -> \raylib\isKeyDown \keyFor key
+                        -> \raylib\isMouseButtonDown button
+    ]
+
+    pressed?: method.public [key :literal][
+        ;; description: « has given key (or mouse button) just been pressed - in this very frame?
+        ;; returns: :logical
+        ;; example: {
+        ;;      if pressed? 'space -> jump
+        ;; }
+        button: \buttonFor key
+        (null? button)? -> \raylib\isKeyPressed \keyFor key
+                        -> \raylib\isMouseButtonPressed button
+    ]
+
+    released?: method.public [key :literal][
+        ;; description: « has given key (or mouse button) just been released - in this very frame?
+        ;; returns: :logical
+        ;; example: {
+        ;;      if released? 'leftButton -> drop item
+        ;; }
+        button: \buttonFor key
+        (null? button)? -> \raylib\isKeyReleased \keyFor key
+                        -> \raylib\isMouseButtonReleased button
+    ]
+
+    mouse: method.public [][
+        ;; description: « get position of the mouse
+        ;; returns: :dictionary
+        ;; example: {
+        ;;      circle.fill: #red mouse\x mouse\y 10
+        ;; }
+        position: \raylib\getMousePosition
+        #[x: position\x y: position\y]
+    ]
+
+    wheel: method.public [][
+        ;; description: « get how much the mouse wheel has moved, since the previous frame
+        ;; returns: :floating
+        ;; example: {
+        ;;      zoom: zoom + wheel / 10
+        ;; }
+        \raylib\getMouseWheelMove
+    ]
+
+    ;-----------------------------------
+    ; Drawing
+    ;-----------------------------------
+
+    background: method.public [tint :color][
+        ;; description: « fill the whole window with given color
+        ;; example: {
+        ;;      background #midnightblue
+        ;; }
+        \needsFrame "background"
+        \raylib\clearBackground \rgba tint
+    ]
+
+    circle: method.public [x y radius][
+        ;; description: « draw a circle, around given point
+        ;; options: [
+        ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+        ;;      stroke: :color « draw its outline with given color
+        ;;      thickness: :integer :floating « thickness of the outline (default: 1)
+        ;; ]
+        ;; example: {
+        ;;      circle.fill: #gold.stroke: #orange 100 100 30
+        ;; }
+        style: \styleFrom attrs
+        \needsFrame "circle"
+
+        center: \point x y
+        unless null? style\fill ->
+            \raylib\drawCircleV center radius \rgba style\fill
+        unless null? style\stroke [
+            half: style\thickness // 2
+            \raylib\drawRing center (radius - half) (radius + half) 0 360 0 \rgba style\stroke
+        ]
+    ]
+
+    box: method.public [x y wide tall][
+        ;; description: « draw a rectangle, with its top-left corner at given point
+        ;; options: [
+        ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+        ;;      stroke: :color « draw its outline with given color
+        ;;      thickness: :integer :floating « thickness of the outline (default: 1)
+        ;; ]
+        ;; example: {
+        ;;      box.fill: #steelblue 20 20 100 50
+        ;; }
+        style: \styleFrom attrs
+        \needsFrame "box"
+
+        area: to :rectangle @[x y wide tall]
+        unless null? style\fill ->
+            \raylib\drawRectangleRec area \rgba style\fill
+        unless null? style\stroke ->
+            \raylib\drawRectangleLinesEx area style\thickness \rgba style\stroke
+    ]
+
+    line: method.public [x1 y1 x2 y2][
+        ;; description: « draw a line, between given points
+        ;; options: [
+        ;;      stroke: :color « draw it with given color (default: #white)
+        ;;      thickness: :integer :floating « how thick it is (default: 1)
+        ;; ]
+        ;; example: {
+        ;;      line.stroke: #red.thickness: 3 0 0 width height
+        ;; }
+        tint: (attr 'stroke) ?? #white
+        thickness: (attr 'thickness) ?? 1
+        \needsFrame "line"
+
+        \raylib\drawLineEx \point x1 y1 \point x2 y2 thickness \rgba tint
+    ]
+
+    polygon: method.public [points :block][
+        ;; description: « draw a (convex) polygon, with given corners
+        ;; options: [
+        ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+        ;;      stroke: :color « draw its outline with given color
+        ;;      thickness: :integer :floating « thickness of the outline (default: 1)
+        ;; ]
+        ;; example: {
+        ;;      polygon.fill: #gold [[50 10] [90 90] [10 90]]
+        ;; }
+        style: \styleFrom attrs
+        \needsFrame "polygon"
+
+        corners: map points 'p -> \point p\0 p\1
+
+        ; (raylib wants them counter-clockwise, as seen on the screen:
+        ; so, if they're the other way round, we turn them around)
+        unless null? style\fill [
+            if positive? \signedArea corners -> corners: reverse corners
+            \raylib\drawTriangleFan corners size corners \rgba style\fill
+        ]
+        unless null? style\stroke [
+            closed: corners ++ @[first corners]
+            \raylib\drawSplineLinear closed size closed style\thickness \rgba style\stroke
+        ]
+    ]
+
+    label: method.public [x y content][
+        ;; description: « write given text, with its top-left corner at given point
+        ;; options: [
+        ;;      size: :integer « size of the letters (default: 20)
+        ;;      fill: :color « color of the letters (default: #white)
+        ;;      font: :loadedFont « use given font, made with `font` (default: raylib's own)
+        ;;      centered: :logical « given point is the center of the text, not its corner
+        ;; ]
+        ;; example: {
+        ;;      label.size: 40.fill: #gold.centered width / 2 50 "Game Over"
+        ;; }
+        fontSize: (attr 'size) ?? 20
+        tint: (attr 'fill) ?? #white
+        face: attr 'font
+        centered: attr 'centered
+        \needsFrame "label"
+
+        text: to :string content
+        typeface: (null? face)? -> \defaultFont -> \usable face
+        spacing: (null? face)? -> fontSize // 10 -> 0
+
+        if centered [
+            measured: \raylib\measureTextEx typeface text fontSize spacing
+            x: x - measured\x // 2
+            y: y - measured\y // 2
+        ]
+        \raylib\drawTextEx typeface text (\point x y) fontSize spacing \rgba tint
+    ]
+
+    sprite: method.public [picture :loadedTexture x y][
+        ;; description: « draw given texture, with its top-left corner at given point
+        ;; options: [
+        ;;      scale: :integer :floating « make it bigger, or smaller (default: 1)
+        ;;      turned: :integer :floating « turn it by given degrees, clockwise
+        ;;      tint: :color « multiply its colors by given one (default: #white = as it is)
+        ;;      centered: :logical « given point is its center, not its corner (also: what it turns around)
+        ;; ]
+        ;; example: {
+        ;;      sprite.scale: 4.centered ship x y
+        ;; }
+        scale: (attr 'scale) ?? 1
+        degrees: (attr 'turned) ?? 0
+        tint: (attr 'tint) ?? #white
+        centered: attr 'centered
+        \needsFrame "sprite"
+
+        raw: \usable picture
+        wide: picture\width * scale
+        tall: picture\height * scale
+        origin: (centered)? -> \point wide // 2 tall // 2 -> \point 0 0
+
+        \raylib\drawTexturePro raw
+            to :rectangle @[0 0 picture\width picture\height]
+            to :rectangle @[x y wide tall]
+            origin degrees \rgba tint
+    ]
+
+    ;-----------------------------------
+    ; Transformations
+    ;-----------------------------------
+
+    ; (whatever's drawn in their block, that is - and only that)
+
+    moved: method.public.inline [_x _y _action :block][
+        ;; description: « draw whatever's in given block, moved by given distance
+        ;; example: {
+        ;;      moved 100 50 [ box 0 0 20 20 ]          ; (= box 100 50 20 20)
+        ;; }
+        \needsFrame "moved"
+        \raylib\rlPushMatrix
+        \raylib\rlTranslatef _x _y 0
+        do _action
+        \raylib\rlPopMatrix
+    ]
+
+    turned: method.public.inline [_degrees _action :block][
+        ;; description: « draw whatever's in given block, turned around (0,0) by given degrees, clockwise
+        ;; example: {
+        ;;      moved 100 100 [
+        ;;          turned 45 [ box 0 0 20 20 ]         ; (turned around its corner)
+        ;;      ]
+        ;; }
+        \needsFrame "turned"
+        \raylib\rlPushMatrix
+        \raylib\rlRotatef _degrees 0 0 1
+        do _action
+        \raylib\rlPopMatrix
+    ]
+
+    scaled: method.public.inline [_factor _action :block][
+        ;; description: « draw whatever's in given block, bigger or smaller by given factor
+        ;; example: {
+        ;;      scaled 2 [ circle 10 10 5 ]             ; (= circle 20 20 10)
+        ;; }
+        \needsFrame "scaled"
+        \raylib\rlPushMatrix
+        \raylib\rlScalef _factor _factor 1
+        do _action
+        \raylib\rlPopMatrix
+    ]
+
+    ;-----------------------------------
+    ; 3D
+    ;-----------------------------------
+
+    camera: method.public.inline [_eye :block _target :block _action :block][
+        ;; description: « draw whatever's in given block in 3D, as seen from given point, looking at the other one
+        ;; options: [
+        ;;      fov: :integer :floating « field of view, in degrees (default: 45)
+        ;;      orthographic: :logical « no perspective: far is as big as near
+        ;; ]
+        ;; example: {
+        ;;      camera [10 10 10] [0 0 0] [
+        ;;          grid 10 1
+        ;;          cube.fill: #tomato [0 1 0] 2
+        ;;      ]
+        ;; }
+        \fov: (attr 'fov) ?? 45
+        \projection: (attr 'orthographic)? -> 'orthographic -> 'perspective
+        \needsFrame "camera"
+
+        \view: to :camera3D @[
+            \vector3 _eye
+            \vector3 _target
+            \vector3 [0 1 0]
+            \fov
+            \raylib\cameraProjection\[\projection]
+        ]
+
+        \raylib\beginMode3D \view
+        \in3D?: true
+        do _action
+        \in3D?: false
+        \raylib\endMode3D
+    ]
+
+    cube: method.public [position :block side][
+        ;; description: « draw a cube (or any box) in 3D, around given point - inside a `camera`
+        ;; options: [
+        ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+        ;;      stroke: :color « draw its edges with given color
+        ;; ]
+        ;; example: {
+        ;;      cube.fill: #tomato.stroke: #maroon [0 1 0] 2
+        ;;      cube.fill: #steelblue [3 0.5 0] [1 1 4]       ; (width, height, length)
+        ;; }
+        style: \styleFrom attrs
+        \needs3D "cube"
+
+        center: \vector3 position
+        [w h l]: (block? side)? -> side -> @[side side side]
+        unless null? style\fill ->
+            \raylib\drawCube center w h l \rgba style\fill
+        unless null? style\stroke ->
+            \raylib\drawCubeWires center w h l \rgba style\stroke
+    ]
+
+    sphere: method.public [position :block radius][
+        ;; description: « draw a sphere in 3D, around given point - inside a `camera`
+        ;; options: [
+        ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+        ;;      stroke: :color « draw its wires with given color
+        ;; ]
+        ;; example: {
+        ;;      sphere.fill: #gold [0 2 0] 1
+        ;; }
+        style: \styleFrom attrs
+        \needs3D "sphere"
+
+        center: \vector3 position
+        unless null? style\fill ->
+            \raylib\drawSphere center radius \rgba style\fill
+        unless null? style\stroke ->
+            \raylib\drawSphereWires center radius 16 16 \rgba style\stroke
+    ]
+
+    grid: method.public [slices :integer spacing][
+        ;; description: « draw a grid on the ground, with given number of squares & their size - inside a `camera`
+        ;; example: {
+        ;;      grid 10 1
+        ;; }
+        \needs3D "grid"
+        \raylib\drawGrid slices spacing
+    ]
+
+    ;-----------------------------------
+    ; The screen
+    ;-----------------------------------
+
+    pixel: method.public [x :integer y :integer][
+        ;; description: « get color at given point of the window, as drawn so far
+        ;; returns: :color
+        ;; example: {
+        ;;      under: pixel mouse\x mouse\y
+        ;; }
+        \needsFrame "pixel"
+        screen: \screenImage
+        c: \raylib\getImageColor screen x y
+        \raylib\unloadImage screen
+        to :color @[c\r c\g c\b c\a]
+    ]
+
+    screenshot: method.public [file :string][
+        ;; description: « save the window, as drawn so far, as an image (.png, .bmp, .qoi...)
+        ;; example: {
+        ;;      if pressed? 'p -> screenshot "shot.png"
+        ;; }
+        \needsFrame "screenshot"
+        screen: \screenImage
+        saved?: \raylib\exportImage screen file
+        \raylib\unloadImage screen
+        unless saved? ->
+            throw.as: raylibFileFailed ~"couldn't save the screen as: |file|"
+    ]
+
+    ;-----------------------------------
+    ; Resources
+    ;-----------------------------------
+
+    texture: method.public [source :string :block][
+        ;; description: « load an image file as a texture - or make one from given rows of colors
+        ;; options: [
+        ;;      palette: :dictionary « rows are strings: each character is a color (anything else: transparent)
+        ;; ]
+        ;; returns: :loadedTexture
+        ;; example: {
+        ;;      ship: texture "ship.png"
+        ;;      flag: texture [[#blue #white #red]]
+        ;;      ghost: texture.palette: #[o: #white x: #black] [
+        ;;          ".ooo."
+        ;;          "oxoxo"
+        ;;          "ooooo"
+        ;;          "o.o.o"
+        ;;      ]
+        ;; }
+        palette: attr 'palette
+
+        if string? source [
+            \existing source
+            raw: \raylib\loadTexture source
+            unless \raylib\isTextureValid raw ->
+                throw.as: raylibFileFailed ~"couldn't load a texture from: |source|"
+            return \keep to :loadedTexture @[raw]
+        ]
+
+        rows: (null? palette)? -> source -> \painted source palette
+        wide: size first rows
+        if some? rows 'row [wide <> size row] ->
+            throw.as: raylibMisused "a texture is a rectangle: all of its rows must be equally long"
+
+        ; (raylib makes it, we fill it: 4 bytes per pixel)
+        image: \raylib\genImageColor wide size rows \rgba #black
+        raw: \raylib\loadTextureFromImage image
+        \raylib\unloadImage image
+        \raylib\updateTexture raw to :binary flatten map flatten rows 'c [
+            parts: extract c
+            @[parts\red parts\green parts\blue parts\alpha]
+        ]
+        \keep to :loadedTexture @[raw]
+    ]
+
+    font: method.public [file :string][
+        ;; description: « load a font file (.ttf, .otf...) - to be used with `label`
+        ;; options: [
+        ;;      size: :integer « the size it'll look best at (default: 32)
+        ;; ]
+        ;; returns: :loadedFont
+        ;; example: {
+        ;;      title: font.size: 64 "Pacifico.ttf"
+        ;;      label.font: title.size: 64 10 10 "Hello!"
+        ;; }
+        fontSize: (attr 'size) ?? 32
+
+        \existing file
+        raw: \raylib\loadFontEx file fontSize null 0
+        unless \raylib\isFontValid raw ->
+            throw.as: raylibFileFailed ~"couldn't load a font from: |file|"
+        \keep to :loadedFont @[raw fontSize]
+    ]
+
+    sound: method.public [source :string :binary][
+        ;; description: « load a sound file (.wav, .ogg, .mp3...) - or a .wav, from its bytes
+        ;; returns: :loadedSound
+        ;; example: {
+        ;;      jump: sound "jump.wav"
+        ;;      play jump
+        ;; }
+        if string? source -> \existing source
+        unless \audible? -> return \keep to :loadedSound @[null]
+
+        if string? source [
+            raw: \raylib\loadSound source
+            unless \raylib\isSoundValid raw ->
+                throw.as: raylibFileFailed ~"couldn't load a sound from: |source|"
+            return \keep to :loadedSound @[raw]
+        ]
+
+        wave: \raylib\loadWaveFromMemory ".wav" source size source
+        raw: \raylib\loadSoundFromWave wave
+        \raylib\unloadWave wave
+        unless \raylib\isSoundValid raw ->
+            throw.as: raylibFileFailed "couldn't make a sound out of these bytes (are they a .wav?)"
+        \keep to :loadedSound @[raw]
+    ]
+
+    tone: method.public [frequency seconds][
+        ;; description: « make a sound: a tone of given frequency (in Hz) & duration (in seconds)
+        ;; options: [
+        ;;      square: :logical « a square wave, instead of a sine: like an old video game
+        ;; ]
+        ;; returns: :loadedSound
+        ;; example: {
+        ;;      beep: tone 880 0.1
+        ;;      blip: tone.square 220 0.05
+        ;; }
+        square: attr 'square
+
+        rate: 22050
+        count: to :integer rate * seconds
+        fade: rate // 200                          ; (5ms in & out: so that it doesn't click)
+
+        samples: map 0..(count - 1) 'i [
+            wave: sin (2 * pi) * frequency * i // rate
+            if square -> wave: (wave < 0)? -> neg 1 -> 1
+            loudness: min @[1, i // fade, (count - i) // fade]
+            to :integer (12000 * wave) * loudness
+        ]
+        \sound \wavFile rate samples
+    ]
+
+    play: method.public [noise :loadedSound][
+        ;; description: « play given sound (made with `sound` or `tone`)
+        ;; options: [
+        ;;      volume: :floating « from 0.0 (silence) to 1.0 (as loud as it gets - the default)
+        ;;      pitch: :floating « play it higher, or lower (default: 1.0 = as it is)
+        ;; ]
+        ;; example: {
+        ;;      play.volume: 0.5 jump
+        ;;      play.pitch: 1.5 jump                    ; (a bit higher)
+        ;; }
+        loudness: (attr 'volume) ?? 1.0
+        pitch: (attr 'pitch) ?? 1.0
+
+        raw: \usable noise
+        if null? raw -> return ø                    ; (nothing to play it with)
+
+        \raylib\setSoundVolume raw loudness
+        \raylib\setSoundPitch raw pitch
+        \raylib\playSound raw
+    ]
+
+    ;-----------------------------------
+    ; Private
+    ;-----------------------------------
+
+    ; Arturo has its own types for colors & points:
+    ; raylib wants its structs
+    rgba: method [tint][
+        parts: extract tint
+        to :rgba @[parts\red parts\green parts\blue parts\alpha]
+    ]
+
+    point: method [x y][ to :vector2 @[x y] ]
+
+    vector3: method [xyz][ to :vector3 @[xyz\0 xyz\1 xyz\2] ]
+
+    ; options for shapes: if neither .fill nor .stroke
+    ; is there, it's filled - with white
+    styleFrom: method [options][
+        style: extend #[fill: null stroke: null thickness: 1] options
+        if and? null? style\fill null? style\stroke ->
+            style\fill: #white
+        style
+    ]
+
+    signedArea: method [corners][
+        total: 0
+        loop.with:'i corners 'a [
+            b: corners\[(i + 1) % size corners]
+            total: total + (a\x * b\y) - b\x * a\y
+        ]
+        total
+    ]
+
+    ; (one character, one color - or transparent)
+    painted: method [rows palette][
+        map rows 'row [
+            map split row 'character [
+                (key? palette character)? -> palette\[character] -> #00000000
+            ]
+        ]
+    ]
+
+    keyFor: method [key][
+        unless key? \raylib\keyboardKey key ->
+            throw.as: raylibMisused ~"there's no key called '|key| (try: 'a, 'space, 'left, 'enter, 'f1, 'leftShift...)"
+        \raylib\keyboardKey\[key]
+    ]
+
+    ; (anything else is a key)
+    buttonFor: method [key][
+        buttons: #[
+            leftButton:   \raylib\mouseButton\left
+            rightButton:  \raylib\mouseButton\right
+            middleButton: \raylib\mouseButton\middle
+        ]
+        (key? buttons key)? -> buttons\[key] -> null
+    ]
+
+    needsFrame: method [word][
+        unless \drawing? ->
+            throw.as: raylibMisused ~"`|word|` draws: inside `forever`, please"
+    ]
+
+    needs3D: method [word][
+        unless \in3D? ->
+            throw.as: raylibMisused ~"`|word|` is 3D: inside a `camera`, please"
+    ]
+
+    ; (whatever's waiting to be drawn, gets drawn first)
+    screenImage: method [][
+        \raylib\rlDrawRenderBatchActive
+        \raylib\loadImageFromScreen
+    ]
+
+    existing: method [file][
+        unless exists? file ->
+            throw.as: raylibFileFailed ~"there's no such file: |file|"
+    ]
+
+    keep: method [resource][
+        \loaded: \loaded ++ @[resource]
+        resource
+    ]
+
+    usable: method [resource][
+        if resource\over? ->
+            throw.as: raylibMisused ~"this |resource\kind| belonged to a scene that's over: load it again, in this one"
+        resource\raw
+    ]
+
+    ; the first time there's something to play, we look
+    ; for something to play it with: no sound card? No sound!
+    audible?: method [][
+        if null? \audio? [
+            \raylib\initAudioDevice
+            \audio?: \raylib\isAudioDeviceReady
+        ]
+        \audio?
+    ]
+
+    ; a .wav file: 16-bit mono samples, with a header that says so
+    wavFile: method [rate samples][
+        data: to :binary flatten map samples 's [
+            unsigned: (s < 0)? -> s + 65536 -> s
+            @[unsigned % 256, unsigned / 256]
+        ]
+        header: @[
+            to :binary "RIFF"   \bytes (36 + size data) 4
+            to :binary "WAVE"
+            to :binary "fmt "   \bytes 16 4            ; (what follows: 16 bytes)
+            \bytes 1 2          \bytes 1 2             ; (PCM, mono)
+            \bytes rate 4       \bytes (rate * 2) 4    ; (samples & bytes per second)
+            \bytes 2 2          \bytes 16 2            ; (bytes per sample, bits per sample)
+            to :binary "data"   \bytes (size data) 4
+        ]
+        (fold.seed: to :binary [] header [a b] -> a ++ b) ++ data
+    ]
+
+    ; (little-endian)
+    bytes: method [number count][
+        to :binary map 0..(count - 1) 'i -> (number / 256 ^ i) % 256
+    ]
+]
