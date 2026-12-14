@@ -1,0 +1,4 @@
+.DS_Store
+*.png
+!screenshots/*.png
+!examples/assets/*.png
