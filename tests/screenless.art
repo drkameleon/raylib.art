@@ -1,0 +1,33 @@
+;===============================================
+; Where there's raylib - but no screen to show
+; anything on (e.g. a CI runner, without a
+; graphics card): whatever can be checked
+;
+;   arturo tests/screenless.art
+;   arturo tests/screenless.art --no-window     (raylib 5.5: with no screen,
+;                                                it aborts - all by itself)
+;===============================================
+
+import 'raylib!
+
+check: function [what :string ok :logical][
+    unless ok -> panic.unstyled ~"✘ |what|"
+    print ~"✔ |what|"
+]
+
+check "it's imported: `scene` is there" set? 'scene
+
+; (every `foreign` finds its function right when it's declared:
+; so, if they're all there, raylib has every one of them)
+raylib: import.lean relative "../src/raylib.art"
+found: select keys raylib 'name -> function? raylib\[name]
+check ~"every function is in raylib (|size found|)" 72 = size found
+
+; no screen: not a crash - an error that says so
+unless key? args "no-window" [
+    err: try [ scene.hidden "x" 100 100 [] ]
+    if error? err ->
+        check ~"no screen: |err\message|" err\kind = raylibWindowFailed
+]
+
+print "\nEverything's fine!"
