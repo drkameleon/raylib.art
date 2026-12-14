@@ -24,32 +24,30 @@ ball: function [x y][
 balls: map 1..10 'i -> ball random 100 700 random 50 200
 
 scene "Bouncing" 800 450 [
-    forever [
-        if pressed? 'leftButton ->
-            balls: balls ++ @[ball mouse\x mouse\y]
+    if pressed? 'leftButton ->
+        balls: balls ++ @[ball mouse\x mouse\y]
 
-        loop balls 'b [
-            b\dy: b\dy + gravity * delta
-            b\x: b\x + b\dx * delta
-            b\y: b\y + b\dy * delta
+    loop balls 'b [
+        b\dy: b\dy + gravity * delta
+        b\x: b\x + b\dx * delta
+        b\y: b\y + b\dy * delta
 
-            ; the floor: a bounce - a bit lower every time
-            if b\y > height - b\radius [
-                b\y: height - b\radius
-                b\dy: neg b\dy * 0.8
-            ]
-
-            ; the walls
-            if or? b\x < b\radius
-                   b\x > width - b\radius [
-                b\x: clamp b\x b\radius..width - b\radius
-                b\dx: neg b\dx
-            ]
+        ; the floor: a bounce - a bit lower every time
+        if b\y > height - b\radius [
+            b\y: height - b\radius
+            b\dy: neg b\dy * 0.8
         ]
 
-        background #darkslategray
-        loop balls 'b ->
-            circle.fill: b\tint b\x b\y b\radius
-        label 10 10 ~"|size balls| balls · click for more"
+        ; the walls
+        if or? b\x < b\radius
+               b\x > width - b\radius [
+            b\x: clamp b\x b\radius..width - b\radius
+            b\dx: neg b\dx
+        ]
     ]
+
+    background #darkslategray
+    loop balls 'b ->
+        circle.fill: b\tint b\x b\y b\radius
+    label 10 10 ~"|size balls| balls · click for more"
 ]
