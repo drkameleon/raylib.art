@@ -69,6 +69,8 @@
       - [sphere](#sphere)
       - [cylinder](#cylinder)
       - [grid](#grid)
+   - [Collisions](#collisions)
+      - [touching?](#touching)
    - [The screen](#the-screen)
       - [pixel](#pixel)
       - [screenshot](#screenshot)
@@ -1150,6 +1152,32 @@ Draw a grid on the ground, with given number of squares & their size - inside a 
 
 ```arturo
 grid 10 1
+```
+
+#### Collisions
+
+##### touching?
+
+###### Description
+
+Do given shapes touch? each one: a point [x y] - or a box [x y width height].
+
+###### Usage
+
+<pre>
+<b>touching?</b> <ins>one</ins> <i>:block</i>
+          <ins>other</ins> <i>:block</i>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+if touching? @[mouse\x mouse\y] @[x y 40 40] -> print "got it!"
+if touching? @[x y 40 40] @[enemy\x enemy\y 30 30] -> lives: lives - 1
 ```
 
 #### The screen

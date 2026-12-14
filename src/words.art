@@ -695,6 +695,29 @@ define :scene [
     ]
 
     ;-----------------------------------
+    ; Collisions
+    ;-----------------------------------
+
+    touching?: method.public [one :block other :block][
+        ;; description: « do given shapes touch? each one: a point [x y] - or a box [x y width height]
+        ;; returns: :logical
+        ;; example: {
+        ;;      if touching? @[mouse\x mouse\y] @[x y 40 40] -> print "got it!"
+        ;;      if touching? @[x y 40 40] @[enemy\x enemy\y 30 30] -> lives: lives - 1
+        ;; }
+        \shapely one
+        \shapely other
+        if (size one) > size other ->                  ; (the smaller one first)
+            [one other]: @[other one]
+
+        if 2 = size other ->
+            return and? one\0 = other\0 one\1 = other\1
+        if 2 = size one ->
+            return \raylib\checkCollisionPointRec \point one\0 one\1 to :rectangle other
+        \raylib\checkCollisionRecs to :rectangle one to :rectangle other
+    ]
+
+    ;-----------------------------------
     ; The screen
     ;-----------------------------------
 
@@ -938,6 +961,13 @@ define :scene [
     point: method [x y][ to :vector2 @[x y] ]
 
     vector3: method [xyz][ to :vector3 @[xyz\0 xyz\1 xyz\2] ]
+
+    ; a shape: a point [x y] - or a box [x y width height]
+    shapely: method [shape][
+        unless and? contains? [2 4] size shape
+                    every? shape 'n -> or? integer? n floating? n ->
+            throw.as: raylibMisused ~"|shape| isn't a shape: a point [x y] - or a box [x y width height] (made of numbers: e.g. @[x y], with variables)"
+    ]
 
     ; options for shapes: if neither .fill nor .stroke
     ; is there, it's filled - with white

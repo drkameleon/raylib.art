@@ -336,6 +336,22 @@ scene.hidden.frames: 1 "music" 100 100 [
 check "...& hushed" quietened
 delete silence
 
+touches: []
+scene.hidden.frames: 1 "touching" 100 100 [
+    touches: @[
+        touching? [0 0 10 10] [5 5 10 10]
+        touching? [0 0 10 10] [20 20 10 10]
+        touching? [5 5] [0 0 10 10]
+        touching? [0 0 10 10] [15 5]
+        touching? [3 4] [3 4]
+        touching? [3 4] [4 3]
+    ]
+]
+check "touching? - two boxes" touches\0
+check "...that don't" not? touches\1
+check "...a point & a box - either way" and? touches\2 not? touches\3
+check "...two points" and? touches\4 not? touches\5
+
 ;---------------------------
 ; Errors
 ;---------------------------
@@ -364,6 +380,9 @@ misused "a box with a gradient, and rounded" [
 ]
 misused "streamed - but from bytes" [
     scene.hidden.frames: 1 "x" 100 100 [ sound.streamed to :binary [0 0] ]
+]
+misused "touching? - something that isn't a shape" [
+    scene.hidden.frames: 1 "x" 100 100 [ touching? [x y] [0 0 10 10] ]
 ]
 misused "a texture that isn't a rectangle" [
     scene.hidden.frames: 1 "x" 100 100 [ texture [[#red #red] [#red]] ]

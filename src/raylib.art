@@ -147,6 +147,13 @@ drawRing:               foreign 'DrawRing [center :vector2 innerRadius :f32 oute
 drawEllipse:            foreign 'DrawEllipse [centerX :cint centerY :cint radiusH :f32 radiusV :f32 color :rgba] :nothing
 
 ;---------------------------
+; Collisions
+;---------------------------
+
+checkCollisionRecs:     foreign 'CheckCollisionRecs [rec1 :rectangle rec2 :rectangle] :logical
+checkCollisionPointRec: foreign 'CheckCollisionPointRec [point :vector2 rec :rectangle] :logical
+
+;---------------------------
 ; Text
 ;---------------------------
 
