@@ -24,6 +24,7 @@
    - [Drawing things](#drawing-things)
    - [Moving things](#moving-things)
    - [Listening](#listening)
+   - [Touching things](#touching-things)
    - [Textures, fonts & sounds](#textures-fonts--sounds)
    - [When something goes wrong](#when-something-goes-wrong)
 * [Examples](#examples)
@@ -69,6 +70,8 @@
       - [sphere](#sphere)
       - [cylinder](#cylinder)
       - [grid](#grid)
+   - [Collisions](#collisions)
+      - [touching?](#touching)
    - [The screen](#the-screen)
       - [pixel](#pixel)
       - [screenshot](#screenshot)
@@ -205,6 +208,15 @@ zoom: zoom + wheel
 ```
 
 Keys are just their names: `'a`, `'space`, `'enter`, `'left`, `'f1`, `'leftShift`, `'kp1`... and the mouse buttons are `'leftButton`, `'rightButton` and `'middleButton`.
+
+#### Touching things
+
+Did the ball hit the paddle? Is the mouse over the button? Shapes are just blocks - a point `[x y]`, a circle `[x y radius]`, a box `[x y width height]` - and `touching?` takes any two of them:
+
+```arturo
+if touching? @[mouse\x mouse\y] @[20 20 120 40] -> label 30 30 "click me!"
+if touching? @[ball\x ball\y 10] @[paddle 420 80 10] -> ball\dy: neg ball\dy
+```
 
 #### Textures, fonts & sounds
 
@@ -1150,6 +1162,33 @@ Draw a grid on the ground, with given number of squares & their size - inside a 
 
 ```arturo
 grid 10 1
+```
+
+#### Collisions
+
+##### touching?
+
+###### Description
+
+Do given shapes touch? each one: a point [x y], a circle [x y radius] - or a box [x y width height].
+
+###### Usage
+
+<pre>
+<b>touching?</b> <ins>one</ins> <i>:block</i>
+          <ins>other</ins> <i>:block</i>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+if touching? @[mouse\x mouse\y] @[x y 40 40] -> print "got it!"
+if touching? @[x y 40 40] @[enemy\x enemy\y 30 30] -> lives: lives - 1
+if touching? @[ball\x ball\y 10] @[paddle 420 80 10] -> bounce
 ```
 
 #### The screen
