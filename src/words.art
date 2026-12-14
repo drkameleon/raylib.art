@@ -324,16 +324,31 @@ define :scene [
         ;;      stroke: :color « draw its outline with given color
         ;;      thickness: :integer :floating « thickness of the outline (default: 1)
         ;;      rounded: :integer :floating « round its corners, with given radius
+        ;;      gradient: :block « fill it with two colors, fading from one to the other: from top to bottom
+        ;;      across: :logical « ...or from left to right
         ;; ]
         ;; example: {
         ;;      box.fill: #steelblue 20 20 100 50
         ;;      box.fill: #gold.rounded: 10 20 100 100 50
+        ;;      box.gradient: [#midnightblue #orchid] 0 0 width height
         ;; }
         corner: attr 'rounded
+        gradient: attr 'gradient
+        across: attr 'across
         style: \styleFrom attrs
         \needsFrame "box"
 
         area: to :rectangle @[x y wide tall]
+
+        unless null? gradient [
+            unless null? corner ->
+                throw.as: raylibMisused "a box can have a .gradient, or .rounded corners - not both"
+            [start finish]: gradient
+            [left top broad high]: map @[x y wide tall] 'n -> to :integer round n
+            (across)? -> \raylib\drawRectangleGradientH left top broad high \rgba start \rgba finish
+                      -> \raylib\drawRectangleGradientV left top broad high \rgba start \rgba finish
+            style\fill: null                           ; (it's filled already)
+        ]
 
         unless null? corner [
             ; (raylib wants a "roundness": from 0 - square,

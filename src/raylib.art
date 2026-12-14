@@ -131,6 +131,8 @@ drawTriangleFan:        foreign 'DrawTriangleFan [points [:vector2] pointCount :
 drawSplineLinear:       foreign 'DrawSplineLinear [points [:vector2] pointCount :cint thick :f32 color :rgba] :nothing
 drawRectangleRec:       foreign 'DrawRectangleRec [rec :rectangle color :rgba] :nothing
 drawRectangleLinesEx:   foreign 'DrawRectangleLinesEx [rec :rectangle lineThick :f32 color :rgba] :nothing
+drawRectangleGradientV: foreign 'DrawRectangleGradientV [posX :cint posY :cint width :cint height :cint top :rgba bottom :rgba] :nothing
+drawRectangleGradientH: foreign 'DrawRectangleGradientH [posX :cint posY :cint width :cint height :cint left :rgba right :rgba] :nothing
 drawRectangleRounded:   foreign 'DrawRectangleRounded [rec :rectangle roundness :f32 segments :cint color :rgba] :nothing
 drawRectangleRoundedLinesEx: foreign 'DrawRectangleRoundedLinesEx [rec :rectangle roundness :f32 segments :cint lineThick :f32 color :rgba] :nothing
 drawCircleV:            foreign 'DrawCircleV [center :vector2 radius :f32 color :rgba] :nothing
