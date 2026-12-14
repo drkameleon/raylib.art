@@ -15,25 +15,23 @@ tints: [#tomato #gold #limegreen #deepskyblue #orchid]
 current: 0
 
 scene "Keyboard" 800 450 [
-    forever [
-        pace: speed * delta
-        if down? 'leftShift -> pace: pace * 2
+    pace: speed * delta
+    if down? 'leftShift -> pace: pace * 2
 
-        if or? down? 'left  down? 'a -> x: x - pace
-        if or? down? 'right down? 'd -> x: x + pace
-        if or? down? 'up    down? 'w -> y: y - pace
-        if or? down? 'down  down? 's -> y: y + pace
+    if or? down? 'left  down? 'a -> x: x - pace
+    if or? down? 'right down? 'd -> x: x + pace
+    if or? down? 'up    down? 'w -> y: y - pace
+    if or? down? 'down  down? 's -> y: y + pace
 
-        ; (but not out of the window)
-        x: clamp x 20..width - 20
-        y: clamp y 20..height - 20
+    ; (but not out of the window)
+    x: clamp x 20..width - 20
+    y: clamp y 20..height - 20
 
-        if pressed? 'space ->
-            current: (current + 1) % size tints
+    if pressed? 'space ->
+        current: (current + 1) % size tints
 
-        background #slategray
-        box.fill: tints\[current].stroke: #white.thickness: 2 x - 20 y - 20 40 40
-        label 10 10 "arrows (or WASD): move · shift: faster · space: another color"
-        label.fill: #lightgray 10 height - 30 ~"x: |to :integer x| · y: |to :integer y|"
-    ]
+    background #slategray
+    box.fill: tints\[current].stroke: #white.thickness: 2 x - 20 y - 20 40 40
+    label 10 10 "arrows (or WASD): move · shift: faster · space: another color"
+    label.fill: #lightgray 10 height - 30 ~"x: |to :integer x| · y: |to :integer y|"
 ]
