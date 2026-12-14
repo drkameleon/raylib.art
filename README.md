@@ -23,6 +23,7 @@
    - [Your first scene](#your-first-scene)
    - [Drawing things](#drawing-things)
    - [Moving things](#moving-things)
+   - [Big pixels](#big-pixels)
    - [Listening](#listening)
    - [Touching things](#touching-things)
    - [Textures, fonts & sounds](#textures-fonts--sounds)
@@ -152,7 +153,7 @@ scene "Moving" 800 450 .setup: [
 > The scene's block runs *every* frame: an `x: 0` in there would put the ship back at the start, every single time. Where things start goes in `.setup` - or before the `scene`, if it's not something raylib has to load.
 
 > [!NOTE]
-> Every scene can take a few options: `.fps` (frames per second - 60, if you don't say so), `.resizable`, `.smooth` (antialiasing), `.hidden` - and `.frames` with `.screenshot`: to stop after that many frames, and save the last one as an image.
+> Every scene can take a few options: `.fps` (frames per second - 60, if you don't say so), `.resizable`, `.smooth` (antialiasing), `.hidden`, `.pixelated` (see below) - and `.frames` with `.screenshot`: to stop after that many frames, and save the last one as an image.
 
 #### Drawing things
 
@@ -195,6 +196,20 @@ camera [10 10 10] [0 0 0] [
     sphere.stroke: #white [3 1 0] 1
 ]
 ```
+
+#### Big pixels
+
+For that retro look, a scene can be `.pixelated`: everything's drawn on a smaller canvas - and then shown, that many times bigger, with every pixel sharp:
+
+```arturo
+scene "Retro" 640 360 .pixelated: 4 [         ; (a canvas of 160x90 pixels: 4 times bigger)
+    background #black
+    circle.fill: #gold mouse\x mouse\y 6        ; (the mouse too: in its pixels)
+    label.size: 10 4 4 "SCORE 100"
+]
+```
+
+`width`, `height`, the `mouse` - and `pixel`: they're all in the canvas' pixels, so nothing else has to change.
 
 #### Listening
 
@@ -328,6 +343,7 @@ Open a window with given title & size, and run given block - once per frame, unt
 | `.resizable` | *:logical* | let the window be resized |
 | `.smooth` | *:logical* | smoother edges (antialiasing - if the graphics card can) |
 | `.hidden` | *:logical* | don't show the window (e.g. for tests, or no screen around) |
+| `.pixelated` | *:integer* | draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels) |
 | `.frames` | *:integer* | stop after that many frames |
 | `.screenshot` | *:string* | along with .frames: save the last one as an image |
 

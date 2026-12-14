@@ -61,7 +61,17 @@ export module [
             \raylib
             (key? options 'frames)? -> options\frames -> null
             (key? options 'screenshot)? -> options\screenshot -> null
+            \dotsOf options
         ]
+    ]
+
+    ; .pixelated: how many dots, for every pixel (or: null - every pixel's a dot)
+    dotsOf: method [options][
+        unless key? options 'pixelated -> return null
+        dots: options\pixelated
+        unless and? integer? dots dots > 0 ->
+            throw.as: raylibMisused ~".pixelated takes how many dots, for every pixel: a whole number - not |dots|"
+        dots
     ]
 
     ; what's done once, before the first frame (or: nothing)
@@ -85,6 +95,8 @@ export module [
             resource\over?: true
         ]
 
+        unless null? \current\canvas ->
+            \raylib\unloadRenderTexture \current\canvas
         if \current\audio? -> \raylib\closeAudioDevice
         \raylib\closeWindow
         \current: null
@@ -102,6 +114,7 @@ export module [
         ;;      resizable: :logical « let the window be resized
         ;;      smooth: :logical « smoother edges (antialiasing - if the graphics card can)
         ;;      hidden: :logical « don't show the window (e.g. for tests, or no screen around)
+        ;;      pixelated: :integer « draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels)
         ;;      frames: :integer « stop after that many frames
         ;;      screenshot: :string « along with .frames: save the last one as an image
         ;; ]

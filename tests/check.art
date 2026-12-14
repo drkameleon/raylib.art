@@ -161,6 +161,22 @@ scene.hidden.frames: 2.setup: [ pause 300 ] "delta" 100 100 [
     deltas: deltas ++ delta
 ]
 check "delta - never the .setup's time" and? deltas\0 < 0.1 deltas\1 < 0.1
+; (.pixelated: 20x10 pixels, 10 times bigger)
+chunky: #[]
+chunkyShot: path\temp ++ "raylib-pixelated.png"
+if exists? chunkyShot -> delete chunkyShot
+scene.hidden.frames: 2.pixelated: 10 "pixelated" 200 100 [
+    chunky\size: @[width height]
+    background #navy
+    box.fill: #gold 0 0 1 1
+    box.fill: #red 19 9 1 1
+    chunky\corners: @[pixel 0 0 pixel 19 9 pixel 10 5]
+    screenshot chunkyShot
+]
+check ".pixelated: width & height, in its pixels" chunky\size = [20 10]
+check "...& what's drawn on them" chunky\corners = @[#gold #red #navy]
+check "...& a screenshot, as shown" exists? chunkyShot
+delete chunkyShot
 
 ; (raylib can't tell us the title: so, that it's fine - that's all)
 renamed: failure [ scene.hidden.frames: 1 "before" 100 100 [ title "after" ] ]
@@ -398,6 +414,9 @@ misused "streamed - but from bytes" [
 ]
 misused "touching? - something that isn't a shape" [
     scene.hidden.frames: 1 "x" 100 100 [ touching? [x y] [0 0 10 10] ]
+]
+misused ".pixelated, but not by a whole number" [
+    scene.hidden.frames: 1.pixelated: 0 "x" 100 100 []
 ]
 misused "a texture that isn't a rectangle" [
     scene.hidden.frames: 1 "x" 100 100 [ texture [[#red #red] [#red]] ]

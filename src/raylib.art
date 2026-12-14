@@ -34,6 +34,7 @@ define :vector3         [x :f32 y :f32 z :f32]
 define :rectangle       [x :f32 y :f32 width :f32 height :f32]
 define :image           [data :csize width :cint height :cint mipmaps :cint format :cint]
 define :texture         [id :cuint width :cint height :cint mipmaps :cint format :cint]
+define :renderTexture   [id :cuint texture :texture depth :texture]
 define :font            [baseSize :cint glyphCount :cint glyphPadding :cint texture :texture recs :csize glyphs :csize]
 define :camera3D        [position :vector3 target :vector3 up :vector3 fovy :f32 projection :cint]
 define :wave            [frameCount :cuint sampleRate :cuint sampleSize :cuint channels :cuint data :csize]
@@ -172,11 +173,17 @@ measureTextEx:          foreign 'MeasureTextEx [font :font text :string fontSize
 
 genImageColor:          foreign 'GenImageColor [width :cint height :cint color :rgba] :image
 loadImageFromScreen:    foreign 'LoadImageFromScreen [] :image
+loadImageFromTexture:   foreign 'LoadImageFromTexture [texture :texture] :image
 getImageColor:          foreign 'GetImageColor [image :image x :cint y :cint] :rgba
 exportImage:            foreign 'ExportImage [image :image fileName :string] :logical
 unloadImage:            foreign 'UnloadImage [image :image] :nothing
 
 loadTexture:            foreign 'LoadTexture [fileName :string] :texture
+loadRenderTexture:      foreign 'LoadRenderTexture [width :cint height :cint] :renderTexture
+isRenderTextureValid:   foreign 'IsRenderTextureValid [target :renderTexture] :logical
+unloadRenderTexture:    foreign 'UnloadRenderTexture [target :renderTexture] :nothing
+beginTextureMode:       foreign 'BeginTextureMode [target :renderTexture] :nothing
+endTextureMode:         foreign 'EndTextureMode [] :nothing
 loadTextureFromImage:   foreign 'LoadTextureFromImage [image :image] :texture
 isTextureValid:         foreign 'IsTextureValid [texture :texture] :logical
 updateTexture:          foreign 'UpdateTexture [texture :texture pixels :binary] :nothing
