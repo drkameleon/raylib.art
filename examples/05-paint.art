@@ -1,0 +1,104 @@
+;===============================================
+; 05 · Paint
+;
+; A tiny pixel-art editor: paint with the left
+; button, erase with the right one - and see it
+; on the side, as a real texture
+; (1 to 8 - or a click on the palette: another color)
+;===============================================
+
+import 'raylib!
+
+cell: 22
+side: 16
+edge: side - 1
+corner: [30 30]
+
+colors: [#black #white #crimson #orange #gold #limegreen #deepskyblue #mediumpurple]
+numbers: ['one 'two 'three 'four 'five 'six 'seven 'eight]
+transparent: #00000000
+chosen: 2
+
+; (something to start with)
+ink: #[x: #crimson o: #white]
+canvas: map [
+    "................"
+    "................"
+    "...xxx....xxx..."
+    "..xxxxx..xxxxx.."
+    ".xxoxxxxxxxxxxx."
+    ".xooxxxxxxxxxxx."
+    ".xxxxxxxxxxxxxx."
+    "..xxxxxxxxxxxx.."
+    "...xxxxxxxxxx..."
+    "....xxxxxxxx...."
+    ".....xxxxxx....."
+    "......xxxx......"
+    ".......xx......."
+    "................"
+    "................"
+    "................"
+] 'row [
+    map split row 'c ->
+        (key? ink c)? -> ink\[c] -> transparent
+]
+
+scene "Paint" 800 450 [
+    picture: texture canvas
+
+    forever [
+        ; which cell is the mouse over? (if any)
+        x: floor (mouse\x - corner\0) / cell
+        y: floor (mouse\y - corner\1) / cell
+        over?: and? between? x 0 edge
+                    between? y 0 edge
+
+        if over? [
+            brush: null
+            if down? 'leftButton  -> brush: colors\[chosen]
+            if down? 'rightButton -> brush: transparent
+            if and? -> not? null? brush
+                    -> brush <> canvas\[y]\[x] [
+                set canvas\[y] x brush
+                paint picture canvas
+            ]
+        ]
+
+        ; another color
+        loop.with:'i numbers 'number ->
+            if pressed? number -> chosen: i
+        if and? pressed? 'leftButton
+                mouse\y > 400 ->
+            loop.with:'i colors 'tint ->
+                if between? mouse\x 30 + i * 50, 70 + i * 50 -> chosen: i
+
+        background #dimgray
+
+        ; the canvas: a checkerboard, where there's nothing
+        loop 0..edge 'row [
+            loop 0..edge 'column [
+                tint: canvas\[row]\[column]
+                if tint = transparent ->
+                    tint: (even? row + column)? -> #darkgray -> #silver
+                box.fill: tint corner\0 + column * cell, corner\1 + row * cell, cell - 1, cell - 1
+            ]
+        ]
+        if over? ->
+            box.stroke: #white.thickness: 2 corner\0 + x * cell, corner\1 + y * cell, cell - 1, cell - 1
+
+        ; the palette
+        loop.with:'i colors 'tint [
+            box.fill: tint 30 + i * 50, 405, 40, 30
+            if i = chosen ->
+                box.stroke: #white.thickness: 3 27 + i * 50, 402, 46, 36
+        ]
+
+        ; ...and what it looks like, for real
+        label 430 30 "as a texture:"
+        sprite.scale: 1 picture 430 60
+        sprite.scale: 2 picture 460 60
+        sprite.scale: 8 picture 430 110
+        label.size: 16.fill: #lightgray 430 405 "left: paint · right: erase"
+        label.size: 16.fill: #lightgray 430 425 "1-8: color"
+    ]
+]
