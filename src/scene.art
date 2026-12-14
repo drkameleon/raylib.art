@@ -110,7 +110,7 @@ export module [
         ;;          label.centered.size: 30 200 100 "Hello, raylib!"
         ;;      ]
         ;;
-        ;;      scene.setup: [ x: 0 ] "Moving" 400 200 [
+        ;;      scene "Moving" 400 200 .setup: [ x: 0 ] [
         ;;          background #black
         ;;          circle x 100 20
         ;;          x: (x + 2) % 400
