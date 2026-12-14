@@ -24,6 +24,7 @@
    - [Drawing things](#drawing-things)
    - [Moving things](#moving-things)
    - [Listening](#listening)
+   - [Touching things](#touching-things)
    - [Textures, fonts & sounds](#textures-fonts--sounds)
    - [When something goes wrong](#when-something-goes-wrong)
 * [Examples](#examples)
@@ -207,6 +208,15 @@ zoom: zoom + wheel
 ```
 
 Keys are just their names: `'a`, `'space`, `'enter`, `'left`, `'f1`, `'leftShift`, `'kp1`... and the mouse buttons are `'leftButton`, `'rightButton` and `'middleButton`.
+
+#### Touching things
+
+Did the ball hit the paddle? Is the mouse over the button? Shapes are just blocks - a point `[x y]`, a circle `[x y radius]`, a box `[x y width height]` - and `touching?` takes any two of them:
+
+```arturo
+if touching? @[mouse\x mouse\y] @[20 20 120 40] -> label 30 30 "click me!"
+if touching? @[ball\x ball\y 10] @[paddle 420 80 10] -> ball\dy: neg ball\dy
+```
 
 #### Textures, fonts & sounds
 
