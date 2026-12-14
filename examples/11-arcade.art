@@ -1,0 +1,94 @@
+;===============================================
+; 11 · Arcade
+;
+; Catch the stars! A tiny game, with all
+; the trimmings: a score, lives, levels -
+; and sounds, made right here, out of thin air
+; (left & right: move · enter: play again)
+;===============================================
+
+import 'raylib!
+
+; a star, with given center & size: 10 corners, in & out
+star: function [x y r][
+    map 0..9 'i [
+        a: pi * ((36 * i) - 90) // 180
+        d: (even? i)? -> r -> r // 2.5
+        @[x + d * cos a, y + d * sin a]
+    ]
+]
+
+newGame: function [] -> #[
+    x: 400  score: 0  lives: 3
+    falling: []  waiting: 0
+    over?: false
+]
+
+scene "Arcade" 800 450 [
+    ding: tone 880 0.08
+    ding2: tone 1320 0.12
+    oops: tone.square 110 0.3
+    sky: map 1..60 'i -> @[random 0 800, random 0 380]
+
+    game: newGame
+
+    forever [
+        speed: 120 + 12 * game\score
+
+        unless game\over? [
+            if down? 'left  -> game\x: max @[50, game\x - 420 * delta]
+            if down? 'right -> game\x: min @[width - 50, game\x + 420 * delta]
+
+            ; (another one, now & then: faster & faster)
+            game\waiting: game\waiting - delta
+            if game\waiting < 0 [
+                game\falling: game\falling ++ @[#[x: random 30 770  y: neg 20  spin: random 0 359]]
+                game\waiting: max @[0.35, 1.2 - game\score // 40]
+            ]
+
+            loop game\falling 's [
+                s\y: s\y + speed * delta
+                s\spin: s\spin + 90 * delta
+                if and? s\y > 395 s\y < 415 [
+                    if 50 > abs s\x - game\x [
+                        game\score: game\score + 1
+                        play (zero? game\score % 10)? -> ding2 -> ding
+                        s\y: 1000           ; (it's ours, now)
+                    ]
+                ]
+                if and? s\y > 450 s\y < 1000 [
+                    game\lives: game\lives - 1
+                    play oops
+                    s\y: 1000
+                    if zero? game\lives -> game\over?: true
+                ]
+            ]
+            game\falling: select game\falling 's -> s\y < 1000
+        ]
+        if and? game\over? pressed? 'enter -> game: newGame
+
+        background #midnightblue
+        loop sky 'p -> box.fill: #slategray p\0 p\1 2 2
+        box.fill: #darkslategray 0 420 width 30
+
+        loop game\falling 's ->
+            moved s\x s\y ->
+                turned s\spin ->
+                    polygon.fill: #gold.stroke: #orange.thickness: 2 star 0 0 16
+
+        ; the basket
+        polygon.fill: #tomato.stroke: #maroon.thickness: 3
+            @[@[game\x - 50, 400] @[game\x + 50, 400] @[game\x + 38, 425] @[game\x - 38, 425]]
+
+        polygon.fill: #gold star 35 30 16
+        label.size: 30 60 16 to :string game\score
+        loop 1..game\lives 'i ->
+            circle.fill: #crimson width - 30 * i 30 10
+
+        if game\over? [
+            box.fill: #000000AA 0 0 width height
+            label.centered.size: 60.fill: #gold width / 2, (height / 2) - 30, "GAME OVER"
+            label.centered.size: 20 width / 2, (height / 2) + 30, "press enter, to play again"
+        ]
+    ]
+]
