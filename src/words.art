@@ -521,7 +521,7 @@ define :scene [
     ; The screen
     ;-----------------------------------
 
-    pixel: method.public [x :integer y :integer][
+    pixel: method.public [x y][
         ;; description: « get color at given point of the window, as drawn so far
         ;; returns: :color
         ;; example: {
@@ -529,7 +529,11 @@ define :scene [
         ;; }
         \needsFrame "pixel"
         screen: \screenImage
-        c: \raylib\getImageColor screen x y
+
+        ; (on a high-density screen, there may be more pixels than points)
+        ratio: screen\width // \width
+        c: \raylib\getImageColor screen floor x * ratio
+                                         floor y * ratio
         \raylib\unloadImage screen
         to :color @[c\r c\g c\b c\a]
     ]
