@@ -1,0 +1,179 @@
+;===============================================
+; raylib, as it is
+; (https://www.raylib.com/cheatsheet/cheatsheet.html)
+;
+; Every function: the same name, the same
+; arguments - in the same order - as in raylib.h
+; (just in camelCase). Only what we use.
+;===============================================
+
+import.library "raylib"
+
+;---------------------------
+; Structs
+;---------------------------
+
+; (`Color` is `:rgba` here: Arturo has a `:color` of its own)
+;
+; (pointers that C may leave NULL - and we never look at: they're
+; just as wide as a `:csize`, so they're one - until a struct can
+; come back from C with a `:pointer` that's null)
+define :rgba            [r :u8 g :u8 b :u8 a :u8]
+define :vector2         [x :f32 y :f32]
+define :vector3         [x :f32 y :f32 z :f32]
+define :rectangle       [x :f32 y :f32 width :f32 height :f32]
+define :image           [data :csize width :cint height :cint mipmaps :cint format :cint]
+define :texture         [id :cuint width :cint height :cint mipmaps :cint format :cint]
+define :font            [baseSize :cint glyphCount :cint glyphPadding :cint texture :texture recs :csize glyphs :csize]
+define :camera3D        [position :vector3 target :vector3 up :vector3 fovy :f32 projection :cint]
+define :wave            [frameCount :cuint sampleRate :cuint sampleSize :cuint channels :cuint data :csize]
+define :audioStream     [buffer :csize processor :csize sampleRate :cuint sampleSize :cuint channels :cuint]
+define :sound           [stream :audioStream frameCount :cuint]
+
+;---------------------------
+; Enums
+;---------------------------
+
+configFlags: #[vsyncHint: 64 windowResizable: 4 windowHidden: 128 msaa4xHint: 32]
+traceLogLevel: #[warning: 4 error: 5 none: 7]
+cameraProjection: #[perspective: 0 orthographic: 1]
+mouseButton: #[left: 0 right: 1 middle: 2]
+
+keyboardKey: #[
+    apostrophe:   39    comma:        44    minus:        45    period:       46    slash:        47
+    zero:         48    one:          49    two:          50    three:        51    four:         52
+    five:         53    six:          54    seven:        55    eight:        56    nine:         57
+    semicolon:    59    equal:        61    a:            65    b:            66    c:            67
+    d:            68    e:            69    f:            70    g:            71    h:            72
+    i:            73    j:            74    k:            75    l:            76    m:            77
+    n:            78    o:            79    p:            80    q:            81    r:            82
+    s:            83    t:            84    u:            85    v:            86    w:            87
+    x:            88    y:            89    z:            90    leftBracket:  91    backslash:    92
+    rightBracket: 93    grave:        96    space:        32    escape:       256   enter:        257
+    tab:          258   backspace:    259   insert:       260   delete:       261   right:        262
+    left:         263   down:         264   up:           265   pageUp:       266   pageDown:     267
+    home:         268   end:          269   capsLock:     280   scrollLock:   281   numLock:      282
+    printScreen:  283   pause:        284   f1:           290   f2:           291   f3:           292
+    f4:           293   f5:           294   f6:           295   f7:           296   f8:           297
+    f9:           298   f10:          299   f11:          300   f12:          301   leftShift:    340
+    leftControl:  341   leftAlt:      342   leftSuper:    343   rightShift:   344   rightControl: 345
+    rightAlt:     346   rightSuper:   347   kbMenu:       348   kp0:          320   kp1:          321
+    kp2:          322   kp3:          323   kp4:          324   kp5:          325   kp6:          326
+    kp7:          327   kp8:          328   kp9:          329   kpDecimal:    330   kpDivide:     331
+    kpMultiply:   332   kpSubtract:   333   kpAdd:        334   kpEnter:      335   kpEqual:      336
+]
+
+;---------------------------
+; Window & timing
+;---------------------------
+
+initWindow:             foreign 'InitWindow [width :cint height :cint title :string] :nothing
+closeWindow:            foreign 'CloseWindow [] :nothing
+windowShouldClose:      foreign 'WindowShouldClose [] :logical
+isWindowReady:          foreign 'IsWindowReady [] :logical
+getScreenWidth:         foreign 'GetScreenWidth [] :cint
+getScreenHeight:        foreign 'GetScreenHeight [] :cint
+setConfigFlags:         foreign 'SetConfigFlags [flags :cuint] :nothing
+setTraceLogLevel:       foreign 'SetTraceLogLevel [logLevel :cint] :nothing
+setTargetFPS:           foreign 'SetTargetFPS [fps :cint] :nothing
+getFrameTime:           foreign 'GetFrameTime [] :f32
+getTime:                foreign 'GetTime [] :f64
+getFPS:                 foreign 'GetFPS [] :cint
+
+;---------------------------
+; Drawing
+;---------------------------
+
+beginDrawing:           foreign 'BeginDrawing [] :nothing
+endDrawing:             foreign 'EndDrawing [] :nothing
+clearBackground:        foreign 'ClearBackground [color :rgba] :nothing
+beginMode3D:            foreign 'BeginMode3D [camera :camera3D] :nothing
+endMode3D:              foreign 'EndMode3D [] :nothing
+
+; (from rlgl.h - also part of the library)
+rlPushMatrix:           foreign 'rlPushMatrix [] :nothing
+rlPopMatrix:            foreign 'rlPopMatrix [] :nothing
+rlTranslatef:           foreign 'rlTranslatef [x :f32 y :f32 z :f32] :nothing
+rlRotatef:              foreign 'rlRotatef [angle :f32 x :f32 y :f32 z :f32] :nothing
+rlScalef:               foreign 'rlScalef [x :f32 y :f32 z :f32] :nothing
+rlDrawRenderBatchActive: foreign 'rlDrawRenderBatchActive [] :nothing
+
+;---------------------------
+; Input
+;---------------------------
+
+isKeyDown:              foreign 'IsKeyDown [key :cint] :logical
+isKeyPressed:           foreign 'IsKeyPressed [key :cint] :logical
+isKeyReleased:          foreign 'IsKeyReleased [key :cint] :logical
+isMouseButtonDown:      foreign 'IsMouseButtonDown [button :cint] :logical
+isMouseButtonPressed:   foreign 'IsMouseButtonPressed [button :cint] :logical
+isMouseButtonReleased:  foreign 'IsMouseButtonReleased [button :cint] :logical
+getMousePosition:       foreign 'GetMousePosition [] :vector2
+getMouseWheelMove:      foreign 'GetMouseWheelMove [] :f32
+
+;---------------------------
+; Shapes
+;---------------------------
+
+drawLineEx:             foreign 'DrawLineEx [startPos :vector2 endPos :vector2 thick :f32 color :rgba] :nothing
+drawTriangleFan:        foreign 'DrawTriangleFan [points [:vector2] pointCount :cint color :rgba] :nothing
+drawSplineLinear:       foreign 'DrawSplineLinear [points [:vector2] pointCount :cint thick :f32 color :rgba] :nothing
+drawRectangleRec:       foreign 'DrawRectangleRec [rec :rectangle color :rgba] :nothing
+drawRectangleLinesEx:   foreign 'DrawRectangleLinesEx [rec :rectangle lineThick :f32 color :rgba] :nothing
+drawCircleV:            foreign 'DrawCircleV [center :vector2 radius :f32 color :rgba] :nothing
+drawRing:               foreign 'DrawRing [center :vector2 innerRadius :f32 outerRadius :f32 startAngle :f32 endAngle :f32 segments :cint color :rgba] :nothing
+
+;---------------------------
+; Text
+;---------------------------
+
+getFontDefault:         foreign 'GetFontDefault [] :font
+loadFontEx:             foreign 'LoadFontEx [fileName :string fontSize :cint codepoints :pointer codepointCount :cint] :font
+isFontValid:            foreign 'IsFontValid [font :font] :logical
+unloadFont:             foreign 'UnloadFont [font :font] :nothing
+drawTextEx:             foreign 'DrawTextEx [font :font text :string position :vector2 fontSize :f32 spacing :f32 tint :rgba] :nothing
+measureTextEx:          foreign 'MeasureTextEx [font :font text :string fontSize :f32 spacing :f32] :vector2
+
+;---------------------------
+; Images & textures
+;---------------------------
+
+genImageColor:          foreign 'GenImageColor [width :cint height :cint color :rgba] :image
+loadImageFromScreen:    foreign 'LoadImageFromScreen [] :image
+getImageColor:          foreign 'GetImageColor [image :image x :cint y :cint] :rgba
+exportImage:            foreign 'ExportImage [image :image fileName :string] :logical
+unloadImage:            foreign 'UnloadImage [image :image] :nothing
+
+loadTexture:            foreign 'LoadTexture [fileName :string] :texture
+loadTextureFromImage:   foreign 'LoadTextureFromImage [image :image] :texture
+isTextureValid:         foreign 'IsTextureValid [texture :texture] :logical
+updateTexture:          foreign 'UpdateTexture [texture :texture pixels :binary] :nothing
+unloadTexture:          foreign 'UnloadTexture [texture :texture] :nothing
+drawTexturePro:         foreign 'DrawTexturePro [texture :texture source :rectangle dest :rectangle origin :vector2 rotation :f32 tint :rgba] :nothing
+
+;---------------------------
+; 3D
+;---------------------------
+
+drawCube:               foreign 'DrawCube [position :vector3 width :f32 height :f32 length :f32 color :rgba] :nothing
+drawCubeWires:          foreign 'DrawCubeWires [position :vector3 width :f32 height :f32 length :f32 color :rgba] :nothing
+drawSphere:             foreign 'DrawSphere [centerPos :vector3 radius :f32 color :rgba] :nothing
+drawSphereWires:        foreign 'DrawSphereWires [centerPos :vector3 radius :f32 rings :cint slices :cint color :rgba] :nothing
+drawGrid:               foreign 'DrawGrid [slices :cint spacing :f32] :nothing
+
+;---------------------------
+; Audio
+;---------------------------
+
+initAudioDevice:        foreign 'InitAudioDevice [] :nothing
+closeAudioDevice:       foreign 'CloseAudioDevice [] :nothing
+isAudioDeviceReady:     foreign 'IsAudioDeviceReady [] :logical
+loadSound:              foreign 'LoadSound [fileName :string] :sound
+loadWaveFromMemory:     foreign 'LoadWaveFromMemory [fileType :string fileData :binary dataSize :cint] :wave
+loadSoundFromWave:      foreign 'LoadSoundFromWave [wave :wave] :sound
+unloadWave:             foreign 'UnloadWave [wave :wave] :nothing
+isSoundValid:           foreign 'IsSoundValid [sound :sound] :logical
+unloadSound:            foreign 'UnloadSound [sound :sound] :nothing
+playSound:              foreign 'PlaySound [sound :sound] :nothing
+setSoundVolume:         foreign 'SetSoundVolume [sound :sound volume :f32] :nothing
+setSoundPitch:          foreign 'SetSoundPitch [sound :sound pitch :f32] :nothing
