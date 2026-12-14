@@ -2,3 +2,9 @@
 *.png
 !screenshots/*.png
 !examples/assets/*.png
+
+# macOS
+.DS_Store
+
+# IDEs
+.vscode/
