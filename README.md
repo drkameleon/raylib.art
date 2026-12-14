@@ -273,7 +273,7 @@ if err\kind = raylibFileFailed -> print "no such picture!"
 
 ### Examples
 
-All in the [examples](examples) folder - from the simplest, to... a whole game:
+All in the [examples](examples) folder - from the simplest, to... whole games:
 
 | | Example | What's in it |
 |---|---|---|
@@ -288,6 +288,7 @@ All in the [examples](examples) folder - from the simplest, to... a whole game:
 | 09 | [Mandelbrot](examples/09-mandelbrot.art) | Arturo's complex numbers, a texture - and a zoom with no end |
 | 10 | [3D](examples/10-3d.art) | a camera that goes round & round, and a wave of cubes |
 | 11 | [Arcade](examples/11-arcade.art) | catch the stars! a score, lives, levels - and sounds |
+| 12 | [Platformer](examples/12-platformer.art) | jumping from platform to platform: a sprite sheet that walks, gravity - and coins |
 
 To run any of them:
 

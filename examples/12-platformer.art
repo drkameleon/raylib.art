@@ -1,0 +1,141 @@
+;===============================================
+; 12 · Platformer
+;
+; A little hero, a few platforms - and coins,
+; all over: a sprite sheet that walks (& turns
+; around), gravity & `touching?`
+; (arrows or A/D: walk · space or up: jump)
+;===============================================
+
+import 'raylib!
+
+; the hero: three poses, side by side - one sprite sheet
+standing: [
+    "..hhhh.."
+    "..hsss.."
+    "..ssks.."
+    ".bbbbbb."
+    "s.bbbb.s"
+    "..bbbb.."
+    "..k..k.."
+    "..k..k.."
+]
+stepping: [
+    "..hhhh.."
+    "..hsss.."
+    "..ssks.."
+    ".bbbbbb."
+    "s.bbbb.s"
+    "..bbbb.."
+    ".k....k."
+    "k......k"
+]
+striding: [
+    "..hhhh.."
+    "..hsss.."
+    "..ssks.."
+    ".sbbbbs."
+    "..bbbb.."
+    "..bbbb.."
+    "...kk..."
+    "...kk..."
+]
+sheet: map 0..7 'row -> standing\[row] ++ stepping\[row] ++ striding\[row]
+
+side: 32                ; (8 pixels, 4 times bigger)
+gravity: 1400
+leap: 560
+
+platforms: [
+    [0 420 800 30]
+    [90 340 160 16]
+    [320 280 140 16]
+    [540 210 160 16]
+    [250 150 110 16]
+    [600 350 130 16]
+]
+
+; (a coin: on every platform - and one more, up in the air)
+everywhere: [[60 390] [170 310] [390 250] [620 180] [305 120] [665 320] [470 140]]
+beginning: #[x: 40 y: 388 dy: 0 grounded?: true left?: false]
+
+coins: new everywhere
+hero: new beginning
+
+scene "Platformer" 800 450 .setup: [
+    walker: texture.palette: #[h: #saddlebrown s: #peachpuff k: #black b: #royalblue] sheet
+    hop: tone 440 0.08
+    ding: tone 1320 0.1
+    all: size everywhere
+] [
+    ; walking
+    walking?: false
+    if or? down? 'left down? 'a [
+        hero\x: hero\x - 220 * delta
+        hero\left?: true
+        walking?: true
+    ]
+    if or? down? 'right down? 'd [
+        hero\x: hero\x + 220 * delta
+        hero\left?: false
+        walking?: true
+    ]
+    hero\x: clamp hero\x 0..width - side
+
+    ; jumping - only from somewhere
+    if and? hero\grounded?
+            or? pressed? 'space pressed? 'up [
+        hero\dy: neg leap
+        play hop
+    ]
+
+    ; falling: until there's a platform under our feet
+    feet: hero\y + side
+    hero\dy: hero\dy + gravity * delta
+    hero\y: hero\y + hero\dy * delta
+    hero\grounded?: false
+    loop platforms 'p [
+        if and? hero\dy >= 0
+                touching? @[hero\x, hero\y, side, side] p [
+            ; (only if we were above it: from below, we just go through)
+            if feet =< p\1 + 1 [
+                hero\y: p\1 - side
+                hero\dy: 0
+                hero\grounded?: true
+            ]
+        ]
+    ]
+
+    ; coins: whatever we touch, is ours
+    left: select coins 'c -> not? touching? @[c\0 c\1 8] @[hero\x, hero\y, side, side]
+    if (size left) < size coins [
+        play ding
+        coins: left
+        title ~"Platformer · |all - size coins| of |all|"
+    ]
+    if and? empty? coins pressed? 'enter [
+        coins: new everywhere
+        hero: new beginning
+        title "Platformer"
+    ]
+
+    ; which pose? up in the air: a stride - walking: one step, then the other
+    pose: 0
+    if walking? -> pose: 1 + (floor elapsed * 8) % 2
+    unless hero\grounded? -> pose: 2
+
+    box.gradient: [#midnightblue #mediumpurple] 0 0 width height
+    loop platforms 'p [
+        box.fill: #sienna.rounded: 4 p\0 p\1 p\2 p\3
+        box.fill: #forestgreen.rounded: 4 p\0 p\1 p\2 6
+    ]
+    loop coins 'c ->
+        circle.fill: #gold.stroke: #orange.thickness: 2 c\0 c\1 8
+    sprite.part: @[8 * pose, 0, 8, 8].scale: 4.flipped: hero\left? walker hero\x hero\y
+
+    label.fill: #gold 10 10 ~"coins: |all - size coins| of |all|"
+    if empty? coins [
+        label.centered.size: 50.fill: #gold width / 2, 200, "All of them!"
+        label.centered 400 250 "press enter, to play again"
+    ]
+]

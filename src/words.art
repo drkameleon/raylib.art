@@ -72,6 +72,8 @@ define :scene [
         \shot: shot                     ; ...and save the last one there (or: null)
 
         \start: raylib\getTime
+        \last: \start                   ; (when the previous frame began)
+        \step: 0.0                      ; ...& how long ago that was
         \frames: 0
         \drawing?: false
         \in3D?: false
@@ -92,9 +94,12 @@ define :scene [
     ; given block, once per frame - until the window is closed (or there's a `stop`)
     run: method.inline [_action :block][
         \stopped?: false
+        \last: \raylib\getTime          ; (from now on: whatever .setup took, it's not a frame's time)
 
         while [not? or? \stopped? \raylib\windowShouldClose][
             \frames: \frames + 1
+            \step: (\raylib\getTime) - \last
+            \last: \last + \step
             \feed
             \raylib\beginDrawing
             \drawing?: true
@@ -135,7 +140,7 @@ define :scene [
         ;; example: {
         ;;      x: x + speed * delta        ; (the same speed, no matter the frame rate)
         ;; }
-        \raylib\getFrameTime
+        \step
     ]
 
     elapsed: method.public [][

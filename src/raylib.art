@@ -90,7 +90,6 @@ isWindowFullscreen:     foreign 'IsWindowFullscreen [] :logical
 setConfigFlags:         foreign 'SetConfigFlags [flags :cuint] :nothing
 setTraceLogLevel:       foreign 'SetTraceLogLevel [logLevel :cint] :nothing
 setTargetFPS:           foreign 'SetTargetFPS [fps :cint] :nothing
-getFrameTime:           foreign 'GetFrameTime [] :f32
 getTime:                foreign 'GetTime [] :f64
 getFPS:                 foreign 'GetFPS [] :cint
 
