@@ -73,7 +73,6 @@ define :scene [
 
         \start: raylib\getTime
         \frames: 0
-        \looping?: false
         \drawing?: false
         \in3D?: false
         \stopped?: false
@@ -89,20 +88,8 @@ define :scene [
     ; The loop
     ;-----------------------------------
 
-    forever: method.public.inline [_action :block][
-        ;; description: « run given block once per frame, until the window is closed (or there's a `stop`)
-        ;; example: {
-        ;;      scene "Hello" 400 200 [
-        ;;          forever [
-        ;;              background #black
-        ;;              label.centered 200 100 "Hello!"
-        ;;          ]
-        ;;      ]
-        ;; }
-        if \looping? ->
-            throw.as: raylibMisused "`forever` inside `forever`? One is more than enough!"
-
-        \looping?: true
+    ; given block, once per frame - until the window is closed (or there's a `stop`)
+    run: method.inline [_action :block][
         \stopped?: false
 
         while [not? or? \stopped? \raylib\windowShouldClose][
@@ -119,11 +106,10 @@ define :scene [
             \drawing?: false
             \raylib\endDrawing
         ]
-        \looping?: false
     ]
 
     stop: method.public [][
-        ;; description: « end `forever`, once this frame is drawn
+        ;; description: « end the scene, once this frame is drawn
         ;; example: {
         ;;      if pressed? 'q -> stop
         ;; }
@@ -941,7 +927,7 @@ define :scene [
 
     needsFrame: method [word][
         unless \drawing? ->
-            throw.as: raylibMisused ~"`|word|` draws: inside `forever`, please"
+            throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup"
     ]
 
     needs3D: method [word][

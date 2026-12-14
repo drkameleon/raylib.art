@@ -89,21 +89,26 @@ export module [
     ;---------------------------
 
     scene: method.public.inline [_title :string _width :integer _height :integer _action :block][
-        ;; description: « open a window with given title & size, and run given block: it's where every other word is
+        ;; description: « open a window with given title & size, and run given block - once per frame, until the window is closed: it's where every other word is
         ;; options: [
+        ;;      setup: :block « run given block once, before the first frame: what's loaded & where everything starts
         ;;      fps: :integer « frames per second, at most (default: 60)
         ;;      resizable: :logical « let the window be resized
         ;;      smooth: :logical « smoother edges (antialiasing - if the graphics card can)
         ;;      hidden: :logical « don't show the window (e.g. for tests, or no screen around)
-        ;;      frames: :integer « stop `forever` after that many frames
+        ;;      frames: :integer « stop after that many frames
         ;;      screenshot: :string « along with .frames: save the last one as an image
         ;; ]
         ;; example: {
         ;;      scene "Hello" 400 200 [
-        ;;          forever [
-        ;;              background #midnightblue
-        ;;              label.centered.size: 30 200 100 "Hello, raylib!"
-        ;;          ]
+        ;;          background #midnightblue
+        ;;          label.centered.size: 30 200 100 "Hello, raylib!"
+        ;;      ]
+        ;;
+        ;;      scene.setup: [ x: 0 ] "Moving" 400 200 [
+        ;;          background #black
+        ;;          circle x 100 20
+        ;;          x: (x + 2) % 400
         ;;      ]
         ;; }
         \options: attrs
@@ -112,7 +117,10 @@ export module [
             throw.as: raylibMisused "one scene at a time, please: there's only one window"
 
         \open _title _width _height \options
-        \failure: try [ using.flat \current _action ]
+        ; (one block - .setup, & then the frames: so that whatever
+        ; .setup sets is still there for them; `\` in it, is the scene)
+        _everything: ((key? \options 'setup)? -> \options\setup -> []) ++ [\run _action]
+        \failure: try [ using.flat \current _everything ]
         \close
 
         if error? \failure -> throw \failure
