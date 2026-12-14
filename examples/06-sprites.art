@@ -1,0 +1,86 @@
+;===============================================
+; 06 · Sprites
+;
+; Pixel art, written down as strings: they
+; march, they wave, they glow - and a little
+; ship, that's all yours (left & right)
+;===============================================
+
+import 'raylib!
+
+alien: #[x: #white]
+
+marching: [
+    "..x.....x.."
+    "...x...x..."
+    "..xxxxxxx.."
+    ".xx.xxx.xx."
+    "xxxxxxxxxxx"
+    "x.xxxxxxx.x"
+    "x.x.....x.x"
+    "...xx.xx..."
+]
+waving: [
+    "..x.....x.."
+    "x..x...x..x"
+    "x.xxxxxxx.x"
+    "xxx.xxx.xxx"
+    "xxxxxxxxxxx"
+    ".xxxxxxxxx."
+    "..x.....x.."
+    ".x.......x."
+]
+ship: [
+    ".....x....."
+    "....xxx...."
+    "....xxx...."
+    ".xxxxxxxxx."
+    "xxxxxxxxxxx"
+    "xxxxxxxxxxx"
+]
+star: [
+    "..y.."
+    ".yyy."
+    "yyyyy"
+    ".yyy."
+    "..y.."
+]
+
+; (stars: somewhere, anywhere)
+sky: map 1..80 'i -> @[random 0 800, random 0 450, random 1 2]
+
+scene "Sprites" 800 450 [
+    frames: @[
+        texture.palette: alien marching
+        texture.palette: alien waving
+    ]
+    player: texture.palette: #[x: #limegreen] ship
+    twinkle: texture.palette: #[y: #gold] star
+
+    x: 400
+
+    forever [
+        if down? 'left  -> x: max @[30, x - 300 * delta]
+        if down? 'right -> x: min @[width - 30, x + 300 * delta]
+
+        ; (every half a second, another pose)
+        pose: frames\[(floor elapsed * 2) % 2]
+        drift: 60 * sin elapsed
+
+        background #black
+        loop sky 'p -> box.fill: #dimgray p\0 p\1 p\2 p\2
+
+        loop 0..4 'row [
+            tint: spin #hotpink 40 * row
+            loop 0..7 'column ->
+                sprite.scale: 3.tint: tint pose 170 + drift + column * 60, 40 + row * 45
+        ]
+
+        ; a star, turning - right in the middle of its own sprite
+        spinning: 90 * elapsed
+        sprite.scale: 6.centered.turned: spinning twinkle 60 380
+        sprite.scale: 6.centered.turned: neg spinning twinkle 740 380
+
+        sprite.scale: 4.centered player x 410
+    ]
+]
