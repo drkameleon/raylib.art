@@ -686,8 +686,8 @@ define :scene [
         ;;      pitch: :floating « play it higher, or lower (default: 1.0 = as it is)
         ;; ]
         ;; example: {
-        ;;      play.volume: 0.5 jump
-        ;;      play.pitch: 1.5 jump                    ; (a bit higher)
+        ;;      play.volume: 0.5 boing
+        ;;      play.pitch: 1.5 boing                   ; (a bit higher)
         ;; }
         loudness: (attr 'volume) ?? 1.0
         pitch: (attr 'pitch) ?? 1.0
