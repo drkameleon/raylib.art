@@ -230,6 +230,24 @@ define :scene [
         \raylib\getMouseWheelMove
     ]
 
+    pointer: method.public [shown :logical][
+        ;; description: « show the mouse pointer over the window - or hide it
+        ;; example: {
+        ;;      pointer false                       ; (we'll draw our own)
+        ;;      circle.stroke: #white mouse\x mouse\y 8
+        ;; }
+        (shown)? -> \raylib\showCursor -> \raylib\hideCursor
+    ]
+
+    pointer?: method.public [][
+        ;; description: « is the mouse pointer shown, over the window?
+        ;; returns: :logical
+        ;; example: {
+        ;;      if pressed? 'p -> pointer not? pointer?
+        ;; }
+        not? \raylib\isCursorHidden
+    ]
+
     typed: method.public [][
         ;; description: « get whatever has been typed since the previous frame - as it was typed (e.g. for a text field)
         ;; returns: :string

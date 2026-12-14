@@ -44,6 +44,8 @@
       - [released?](#released)
       - [mouse](#mouse)
       - [wheel](#wheel)
+      - [pointer](#pointer)
+      - [pointer?](#pointer)
       - [typed](#typed)
    - [Drawing](#drawing)
       - [background](#background)
@@ -581,6 +583,47 @@ Get how much the mouse wheel has moved, since the previous frame.
 
 ```arturo
 zoom: zoom + wheel / 10
+```
+
+##### pointer
+
+###### Description
+
+Show the mouse pointer over the window - or hide it.
+
+###### Usage
+
+<pre>
+<b>pointer</b> <ins>shown</ins> <i>:logical</i>
+</pre>
+
+###### Examples
+
+```arturo
+pointer false                       ; (we'll draw our own)
+circle.stroke: #white mouse\x mouse\y 8
+```
+
+##### pointer?
+
+###### Description
+
+Is the mouse pointer shown, over the window?.
+
+###### Usage
+
+<pre>
+<b>pointer?</b>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+if pressed? 'p -> pointer not? pointer?
 ```
 
 ##### typed
