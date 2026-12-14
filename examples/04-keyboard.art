@@ -1,0 +1,39 @@
+;===============================================
+; 04 · Keyboard
+;
+; Arrows (or WASD) to move, shift to hurry,
+; space for another color
+;===============================================
+
+import 'raylib!
+
+x: 400
+y: 225
+speed: 250
+
+tints: [#tomato #gold #limegreen #deepskyblue #orchid]
+current: 0
+
+scene "Keyboard" 800 450 [
+    forever [
+        pace: speed * delta
+        if down? 'leftShift -> pace: pace * 2
+
+        if or? down? 'left  down? 'a -> x: x - pace
+        if or? down? 'right down? 'd -> x: x + pace
+        if or? down? 'up    down? 'w -> y: y - pace
+        if or? down? 'down  down? 's -> y: y + pace
+
+        ; (but not out of the window)
+        x: max @[20, min @[x, width - 20]]
+        y: max @[20, min @[y, height - 20]]
+
+        if pressed? 'space ->
+            current: (current + 1) % size tints
+
+        background #slategray
+        box.fill: tints\[current].stroke: #white.thickness: 2 x - 20 y - 20 40 40
+        label 10 10 "arrows (or WASD): move · shift: faster · space: another color"
+        label.fill: #lightgray 10 height - 30 ~"x: |to :integer x| · y: |to :integer y|"
+    ]
+]
