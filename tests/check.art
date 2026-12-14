@@ -156,6 +156,10 @@ scene.hidden "stop" 100 100 [
 ]
 check "stop - after this frame" times = 1
 
+; (raylib can't tell us the title: so, that it's fine - that's all)
+renamed: failure [ scene.hidden.frames: 1 "before" 100 100 [ title "after" ] ]
+check "title" null? renamed
+
 ; (input: nothing's pressed, nobody's around)
 scene.hidden.frames: 1 "input" 100 100 [
     check "no key is down" not? down? 'space

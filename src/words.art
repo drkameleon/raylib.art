@@ -165,6 +165,14 @@ define :scene [
         \raylib\getScreenHeight
     ]
 
+    title: method.public [text][
+        ;; description: « give the window another title
+        ;; example: {
+        ;;      title ~"Score: |score|"
+        ;; }
+        \raylib\setWindowTitle to :string text
+    ]
+
     ;-----------------------------------
     ; Input
     ;-----------------------------------

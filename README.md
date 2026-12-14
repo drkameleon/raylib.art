@@ -37,6 +37,7 @@
       - [fps](#fps)
       - [width](#width)
       - [height](#height)
+      - [title](#title)
    - [Input](#input)
       - [down?](#down)
       - [pressed?](#pressed)
@@ -449,6 +450,24 @@ Get height of the window.
 
 ```arturo
 box 0 height - 20 width 20
+```
+
+##### title
+
+###### Description
+
+Give the window another title.
+
+###### Usage
+
+<pre>
+<b>title</b> <ins>text</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Examples
+
+```arturo
+title ~"Score: |score|"
 ```
 
 #### Input
