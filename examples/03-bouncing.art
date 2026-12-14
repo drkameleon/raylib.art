@@ -1,0 +1,55 @@
+;===============================================
+; 03 · Bouncing
+;
+; Things that fall & bounce: the same speed,
+; no matter the frame rate - thanks to `delta`
+; (click to add one more)
+;===============================================
+
+import 'raylib!
+
+gravity: 900
+
+ball: function [x y][
+    #[
+        x: x
+        y: y
+        dx: random neg 250 250
+        dy: 0
+        radius: random 10 30
+        tint: to :color @[random 80 255, random 80 255, random 80 255]
+    ]
+]
+
+balls: map 1..10 'i -> ball random 100 700 random 50 200
+
+scene "Bouncing" 800 450 [
+    forever [
+        if pressed? 'leftButton ->
+            balls: balls ++ @[ball mouse\x mouse\y]
+
+        loop balls 'b [
+            b\dy: b\dy + gravity * delta
+            b\x: b\x + b\dx * delta
+            b\y: b\y + b\dy * delta
+
+            ; the floor: a bounce - a bit lower every time
+            if b\y > height - b\radius [
+                b\y: height - b\radius
+                b\dy: neg b\dy * 0.8
+            ]
+
+            ; the walls
+            if or? b\x < b\radius
+                   b\x > width - b\radius [
+                b\x: max @[b\radius, min @[b\x, width - b\radius]]
+                b\dx: neg b\dx
+            ]
+        ]
+
+        background #darkslategray
+        loop balls 'b ->
+            circle.fill: b\tint b\x b\y b\radius
+        label 10 10 ~"|size balls| balls · click for more"
+    ]
+]
