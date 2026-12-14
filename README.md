@@ -70,6 +70,7 @@
    - [3D](#3d)
       - [camera](#camera)
       - [cube](#cube)
+      - [figure](#figure)
       - [sphere](#sphere)
       - [cylinder](#cylinder)
       - [grid](#grid)
@@ -82,6 +83,7 @@
       - [texture](#texture)
       - [paint](#paint)
       - [font](#font)
+      - [model](#model)
       - [sound](#sound)
       - [tone](#tone)
       - [play](#play)
@@ -198,6 +200,19 @@ camera [10 10 10] [0 0 0] [
     sphere.stroke: #white [3 1 0] 1
 ]
 ```
+
+...and whole models, from a file (`.glb`, `.gltf`, `.obj`, `.iqm`, `.vox`, `.m3d`) - loaded with `model`, drawn with `figure`:
+
+```arturo
+ship: model "ship.glb"                              ; (once: in .setup)
+
+camera [10 10 10] [0 0 0] [
+    figure.scale: 2.turned: 90 * elapsed ship [0 0 0]
+]
+```
+
+> [!NOTE]
+> raylib 5.5 can't load an `.obj` without texture coordinates & normals (it crashes, trying): raylib 6 can - and any other format is fine, with both.
 
 #### Big pixels
 
@@ -1191,6 +1206,35 @@ cube.fill: #tomato.stroke: #maroon [0 1 0] 2
 cube.fill: #steelblue [3 0.5 0] [1 1 4]       ; (width, height, length)
 ```
 
+##### figure
+
+###### Description
+
+Draw given model (made with `model`) in 3D, at given point - inside a `camera`.
+
+###### Usage
+
+<pre>
+<b>figure</b> <ins>shape</ins> <i>:loadedModel</i>
+       <ins>position</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.scale` | *:integer*, *:floating*, *:block* | make it bigger, or smaller - or [x y z]: differently, on every side (default: 1) |
+| `.turned` | *:integer*, *:floating* | turn it by given degrees, around its vertical axis |
+| `.tint` | *:color* | multiply its colors by given one (default: #white = as it is) |
+| `.wires` | *:logical* | just its wires |
+
+###### Examples
+
+```arturo
+figure ship [0 0 0]
+figure.scale: 2.turned: 90 * elapsed ship [3 0 0]
+```
+
 ##### sphere
 
 ###### Description
@@ -1425,6 +1469,29 @@ Load a font file (.ttf, .otf...) - to be used with `label`.
 ```arturo
 fancy: font.size: 64 "Pacifico.ttf"
 label.font: fancy.size: 64 10 10 "Hello!"
+```
+
+##### model
+
+###### Description
+
+Load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d).
+
+###### Usage
+
+<pre>
+<b>model</b> <ins>file</ins> <i>:string</i>
+</pre>
+
+###### Returns
+
+- *:loadedModel*
+
+###### Examples
+
+```arturo
+ship: model "ship.glb"
+figure ship [0 0 0]
 ```
 
 ##### sound

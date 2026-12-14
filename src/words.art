@@ -48,6 +48,19 @@ define :loadedFont [
     ]
 ]
 
+define :loadedModel [
+    init: method [raw][
+        \kind: 'model
+        \raw: raw
+        \meshes: raw\meshCount
+        \over?: false
+    ]
+    string: method [][
+        (\over?)? -> "<model: unloaded>"
+                  -> ~"<model: |\meshes| meshes>"
+    ]
+]
+
 ; (`raw` is null, if there's nothing to play it with)
 define :loadedSound [
     init: method [raw][
@@ -743,6 +756,32 @@ define :scene [
             \raylib\drawCubeWires center w h l \rgba style\stroke
     ]
 
+    figure: method.public [shape :loadedModel position :block][
+        ;; description: « draw given model (made with `model`) in 3D, at given point - inside a `camera`
+        ;; options: [
+        ;;      scale: :integer :floating :block « make it bigger, or smaller - or [x y z]: differently, on every side (default: 1)
+        ;;      turned: :integer :floating « turn it by given degrees, around its vertical axis
+        ;;      tint: :color « multiply its colors by given one (default: #white = as it is)
+        ;;      wires: :logical « just its wires
+        ;; ]
+        ;; example: {
+        ;;      figure ship [0 0 0]
+        ;;      figure.scale: 2.turned: 90 * elapsed ship [3 0 0]
+        ;; }
+        scale: (attr 'scale) ?? 1
+        degrees: (attr 'turned) ?? 0
+        tint: (attr 'tint) ?? #white
+        wires: true = attr 'wires
+        \needs3D "figure"
+
+        raw: \usable shape
+        at: \vector3 position
+        sizes: \vector3 ((block? scale)? -> scale -> @[scale scale scale])
+        upright: \vector3 [0 1 0]
+        (wires)? -> \raylib\drawModelWiresEx raw at upright degrees sizes \rgba tint
+                -> \raylib\drawModelEx raw at upright degrees sizes \rgba tint
+    ]
+
     sphere: method.public [position :block radius][
         ;; description: « draw a sphere in 3D, around given point - inside a `camera`
         ;; options: [
@@ -952,6 +991,20 @@ define :scene [
         unless \raylib\isFontValid raw ->
             throw.as: raylibFileFailed ~"couldn't load a font from: |file|"
         \keep to :loadedFont @[raw fontSize]
+    ]
+
+    model: method.public [file :string][
+        ;; description: « load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d)
+        ;; returns: :loadedModel
+        ;; example: {
+        ;;      ship: model "ship.glb"
+        ;;      figure ship [0 0 0]
+        ;; }
+        \existing file
+        raw: \raylib\loadModel file
+        unless \raylib\isModelValid raw ->
+            throw.as: raylibFileFailed ~"couldn't load a model from: |file|"
+        \keep to :loadedModel @[raw]
     ]
 
     sound: method.public [source :string :binary][

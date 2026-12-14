@@ -90,6 +90,7 @@ export module [
                     'font    -> \raylib\unloadFont resource\raw
                     'sound   -> \raylib\unloadSound resource\raw
                     'music   -> \raylib\unloadMusicStream resource\raw
+                    'model   -> \raylib\unloadModel resource\raw
                 ]
             ]
             resource\over?: true

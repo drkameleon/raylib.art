@@ -387,6 +387,66 @@ check "...two circles" and? touches\6 not? touches\7
 check "...a point & a circle - either way" and? touches\8 not? touches\9
 check "...a circle & a box - either way" and? touches\10 not? touches\11
 
+; (a model of our own: a cube, as an .obj - just text: with texture
+; coordinates & normals - or raylib 5.5 would crash, loading it)
+cubeFile: path\temp ++ "raylib-cube.obj"
+write {
+    v -1 -1 -1
+    v 1 -1 -1
+    v 1 1 -1
+    v -1 1 -1
+    v -1 -1 1
+    v 1 -1 1
+    v 1 1 1
+    v -1 1 1
+    vt 0 0
+    vt 1 0
+    vt 1 1
+    vt 0 1
+    vn 0 0 -1
+    vn 0 0 1
+    vn 0 -1 0
+    vn 0 1 0
+    vn -1 0 0
+    vn 1 0 0
+    f 1/1/1 4/2/1 3/3/1
+    f 1/1/1 3/3/1 2/4/1
+    f 5/1/2 6/2/2 7/3/2
+    f 5/1/2 7/3/2 8/4/2
+    f 1/1/3 2/2/3 6/3/3
+    f 1/1/3 6/3/3 5/4/3
+    f 4/1/4 8/2/4 7/3/4
+    f 4/1/4 7/3/4 3/4/4
+    f 1/1/5 5/2/5 8/3/5
+    f 1/1/5 8/3/5 4/4/5
+    f 2/1/6 3/2/6 7/3/6
+    f 2/1/6 7/3/6 6/4/6
+} cubeFile
+loadedCube: null
+scene.hidden.frames: 1 "model" 100 100 [
+    loadedCube: to :string model cubeFile
+]
+check "model" loadedCube = "<model: 1 meshes>"
+
+solid: null
+wired: null
+wide: null
+scene.hidden.frames: 2.setup: [ crate: model cubeFile ] "figure" 200 200 [
+    background #black
+    camera [0 3 10] [0 0 0] [ figure.tint: #red crate [0 0 0] ]
+    solid: pixel 100 100
+    background #black
+    camera [0 3 10] [0 0 0] [ figure.tint: #red.wires crate [0 0 0] ]
+    wired: pixel 100 100
+    background #black
+    camera [0 3 10] [0 0 0] [ figure.tint: #red.scale: [3 1 1] crate [0 0 0] ]
+    wide: pixel 160 100
+]
+check "figure" solid = #red
+check "...just its wires" wired = #black
+check "...scaled" wide = #red
+delete cubeFile
+
 ;---------------------------
 ; Errors
 ;---------------------------
@@ -441,6 +501,9 @@ misused "...but using it is a mistake" [
 
 err: failure [ scene.hidden.frames: 1 "x" 100 100 [ texture "nowhere.png" ] ]
 check ~"a file that isn't there (|err\message|)" err\kind = raylibFileFailed
+
+err: failure [ scene.hidden.frames: 1 "x" 100 100 [ model "nowhere.glb" ] ]
+check ~"a model that isn't there (|err\message|)" err\kind = raylibFileFailed
 
 err: failure [ scene.hidden.frames: 1 "x" 100 100 [ sound "nowhere.wav" ] ]
 check ~"a sound that isn't there (|err\message|)" err\kind = raylibFileFailed

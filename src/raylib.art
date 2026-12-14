@@ -41,6 +41,22 @@ define :wave            [frameCount :cuint sampleRate :cuint sampleSize :cuint c
 define :audioStream     [buffer :csize processor :csize sampleRate :cuint sampleSize :cuint channels :cuint]
 define :sound           [stream :audioStream frameCount :cuint]
 define :music           [stream :audioStream frameCount :cuint looping :logical ctxType :cint ctxData :csize]
+define :matrix          [m0 :f32 m4 :f32 m8 :f32 m12 :f32  m1 :f32 m5 :f32 m9 :f32 m13 :f32
+                         m2 :f32 m6 :f32 m10 :f32 m14 :f32  m3 :f32 m7 :f32 m11 :f32 m15 :f32]
+
+; (a `Model` ends differently, in raylib 6: bones became a skeleton - so,
+; which one is it? `DrawEllipseV` is there only from 6 on)
+raylib6?: not? throws? [ foreign 'DrawEllipseV [] :nothing ]
+switch raylib6? [
+    define :modelSkeleton [boneCount :cuint bones :csize bindPose :csize]
+    define :model [transform :matrix meshCount :cint materialCount :cint
+                   meshes :csize materials :csize meshMaterial :csize
+                   skeleton :modelSkeleton currentPose :csize boneMatrices :csize]
+][
+    define :model [transform :matrix meshCount :cint materialCount :cint
+                   meshes :csize materials :csize meshMaterial :csize
+                   boneCount :cint bones :csize bindPose :csize]
+]
 
 ;---------------------------
 ; Enums
@@ -213,6 +229,11 @@ drawSphereWires:        foreign 'DrawSphereWires [centerPos :vector3 radius :f32
 drawCylinder:           foreign 'DrawCylinder [position :vector3 radiusTop :f32 radiusBottom :f32 height :f32 slices :cint color :rgba] :nothing
 drawCylinderWires:      foreign 'DrawCylinderWires [position :vector3 radiusTop :f32 radiusBottom :f32 height :f32 slices :cint color :rgba] :nothing
 drawGrid:               foreign 'DrawGrid [slices :cint spacing :f32] :nothing
+loadModel:              foreign 'LoadModel [fileName :string] :model
+isModelValid:           foreign 'IsModelValid [model :model] :logical
+unloadModel:            foreign 'UnloadModel [model :model] :nothing
+drawModelEx:            foreign 'DrawModelEx [model :model position :vector3 rotationAxis :vector3 rotationAngle :f32 scale :vector3 tint :rgba] :nothing
+drawModelWiresEx:       foreign 'DrawModelWiresEx [model :model position :vector3 rotationAxis :vector3 rotationAngle :f32 scale :vector3 tint :rgba] :nothing
 
 ;---------------------------
 ; Audio
