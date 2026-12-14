@@ -161,6 +161,21 @@ scene.hidden.frames: 2.screenshot: shot "shot" 100 100 [
     forever [ background #teal ]
 ]
 check "screenshot" and? exists? shot (first to :block read.binary shot) = 137
+
+repainted: null
+scene.hidden.frames: 1 "file" 100 100 [
+    picture: texture shot
+    check "texture, from a file" and? picture\width = 100 picture\height = 100
+
+    board: texture [[#black #black] [#black #black]]
+    paint board [[#white #black] [#black #white]]
+    forever [
+        background #navy
+        sprite.scale: 10 board 0 0
+        repainted: pixel 5 5
+    ]
+]
+check "paint" repainted = #white
 delete shot
 
 ;---------------------------
