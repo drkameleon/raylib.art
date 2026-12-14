@@ -20,7 +20,8 @@ import ./"helpers.art"!
 ; The scene
 ;---------------------------
 
-; (its methods: the ones here - & the bigger groups, each in partials/)
+; (how it works: here - & the words people use, one file
+; for each kind of them: in partials/)
 define :scene extended [
     init: method [raylib limit shot dots][
         \raylib: raylib

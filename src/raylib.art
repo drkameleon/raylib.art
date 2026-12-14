@@ -16,7 +16,7 @@
 ;   helpers.art     what the rest use
 ;   types.art       what a scene loads
 ;   scene.art       a scene: & what can be said inside one
-;   partials/*.art    ...the bigger groups of it: drawing, input, 3D & resources
+;   partials/*.art    ...its words: one file for each kind
 ;   raylib.art      ...and what puts it all together: `scene` itself
 
 raylibMissing:      to :errorKind "Raylib Missing"
