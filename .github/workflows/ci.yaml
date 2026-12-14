@@ -43,12 +43,12 @@ jobs:
             os: linux
             arch: amd64
             build: linux_amd64
-          # (an Intel one: the Apple-silicon runners
-          # have no graphics card - so, no OpenGL)
+          # (a runner here has no graphics card - so, no OpenGL,
+          # no window: only what can be checked without one)
           - name: macOS
-            runner: macos-15-intel
+            runner: macos-latest
             os: macos
-            arch: amd64
+            arch: arm64
             build: macos
           - name: Windows
             runner: windows-latest
@@ -124,13 +124,19 @@ jobs:
         with:
           deployment-choice: '1'
 
+      # (raylib 5.5 itself aborts, when there's no window to be made)
+      - name: "Without a screen (macOS)"
+        if: matrix.os == 'macos'
+        run: arturo tests/screenless.art ${{ matrix.raylib == '5.5' && '--no-window' || '' }}
+
       - name: "Check every word"
+        if: matrix.os != 'macos'
         run: |
           if [ "${{ matrix.os }}" = "linux" ]; then run="xvfb-run -a"; fi
           $run arturo tests/check.art
 
       - name: "Run every example"
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.os != 'macos' }}
         run: |
           if [ "${{ matrix.os }}" = "linux" ]; then run="xvfb-run -a"; fi
           $run arturo tests/examples.art --screenshots
