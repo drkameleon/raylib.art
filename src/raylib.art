@@ -84,6 +84,8 @@ isWindowReady:          foreign 'IsWindowReady [] :logical
 getScreenWidth:         foreign 'GetScreenWidth [] :cint
 getScreenHeight:        foreign 'GetScreenHeight [] :cint
 setWindowTitle:         foreign 'SetWindowTitle [title :string] :nothing
+toggleFullscreen:       foreign 'ToggleFullscreen [] :nothing
+isWindowFullscreen:     foreign 'IsWindowFullscreen [] :logical
 setConfigFlags:         foreign 'SetConfigFlags [flags :cuint] :nothing
 setTraceLogLevel:       foreign 'SetTraceLogLevel [logLevel :cint] :nothing
 setTargetFPS:           foreign 'SetTargetFPS [fps :cint] :nothing

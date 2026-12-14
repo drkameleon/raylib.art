@@ -173,6 +173,25 @@ define :scene [
         \raylib\setWindowTitle to :string text
     ]
 
+    fullscreen: method.public [whole :logical][
+        ;; description: « make the window take the whole screen - or go back to being a window
+        ;; example: {
+        ;;      if pressed? 'f -> fullscreen not? fullscreen?
+        ;; }
+        ; (raylib only knows how to switch: so, only if it's not that already)
+        unless whole = \raylib\isWindowFullscreen ->
+            \raylib\toggleFullscreen
+    ]
+
+    fullscreen?: method.public [][
+        ;; description: « does the window take the whole screen?
+        ;; returns: :logical
+        ;; example: {
+        ;;      unless fullscreen? -> label 10 10 "press F, for the whole screen"
+        ;; }
+        \raylib\isWindowFullscreen
+    ]
+
     ;-----------------------------------
     ; Input
     ;-----------------------------------

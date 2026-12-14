@@ -160,6 +160,15 @@ check "stop - after this frame" times = 1
 renamed: failure [ scene.hidden.frames: 1 "before" 100 100 [ title "after" ] ]
 check "title" null? renamed
 
+; (not for real - here, it'd take over the screen: just that it isn't, & stays so)
+windowed: []
+scene.hidden.frames: 1 "fullscreen" 100 100 [
+    windowed: windowed ++ not? fullscreen?
+    fullscreen false
+    windowed: windowed ++ not? fullscreen?
+]
+check "fullscreen? - not, unless asked" windowed = @[true true]
+
 pointing: []
 scene.hidden.frames: 1 "pointer" 100 100 [
     pointing: pointing ++ pointer?

@@ -38,6 +38,8 @@
       - [width](#width)
       - [height](#height)
       - [title](#title)
+      - [fullscreen](#fullscreen)
+      - [fullscreen?](#fullscreen)
    - [Input](#input)
       - [down?](#down)
       - [pressed?](#pressed)
@@ -470,6 +472,46 @@ Give the window another title.
 
 ```arturo
 title ~"Score: |score|"
+```
+
+##### fullscreen
+
+###### Description
+
+Make the window take the whole screen - or go back to being a window.
+
+###### Usage
+
+<pre>
+<b>fullscreen</b> <ins>whole</ins> <i>:logical</i>
+</pre>
+
+###### Examples
+
+```arturo
+if pressed? 'f -> fullscreen not? fullscreen?
+```
+
+##### fullscreen?
+
+###### Description
+
+Does the window take the whole screen?.
+
+###### Usage
+
+<pre>
+<b>fullscreen?</b>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+unless fullscreen? -> label 10 10 "press F, for the whole screen"
 ```
 
 #### Input
