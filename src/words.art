@@ -48,6 +48,19 @@ define :loadedFont [
     ]
 ]
 
+define :loadedModel [
+    init: method [raw][
+        \kind: 'model
+        \raw: raw
+        \meshes: raw\meshCount
+        \over?: false
+    ]
+    string: method [][
+        (\over?)? -> "<model: unloaded>"
+                  -> ~"<model: |\meshes| meshes>"
+    ]
+]
+
 ; (`raw` is null, if there's nothing to play it with)
 define :loadedSound [
     init: method [raw][
@@ -952,6 +965,20 @@ define :scene [
         unless \raylib\isFontValid raw ->
             throw.as: raylibFileFailed ~"couldn't load a font from: |file|"
         \keep to :loadedFont @[raw fontSize]
+    ]
+
+    model: method.public [file :string][
+        ;; description: « load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d)
+        ;; returns: :loadedModel
+        ;; example: {
+        ;;      ship: model "ship.glb"
+        ;;      figure ship [0 0 0]
+        ;; }
+        \existing file
+        raw: \raylib\loadModel file
+        unless \raylib\isModelValid raw ->
+            throw.as: raylibFileFailed ~"couldn't load a model from: |file|"
+        \keep to :loadedModel @[raw]
     ]
 
     sound: method.public [source :string :binary][

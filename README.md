@@ -82,6 +82,7 @@
       - [texture](#texture)
       - [paint](#paint)
       - [font](#font)
+      - [model](#model)
       - [sound](#sound)
       - [tone](#tone)
       - [play](#play)
@@ -1425,6 +1426,29 @@ Load a font file (.ttf, .otf...) - to be used with `label`.
 ```arturo
 fancy: font.size: 64 "Pacifico.ttf"
 label.font: fancy.size: 64 10 10 "Hello!"
+```
+
+##### model
+
+###### Description
+
+Load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d).
+
+###### Usage
+
+<pre>
+<b>model</b> <ins>file</ins> <i>:string</i>
+</pre>
+
+###### Returns
+
+- *:loadedModel*
+
+###### Examples
+
+```arturo
+ship: model "ship.glb"
+figure ship [0 0 0]
 ```
 
 ##### sound
