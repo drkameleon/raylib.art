@@ -21,15 +21,17 @@ concurrency:
 permissions:
   contents: read
 
-defaults:
-  run:
-    shell: bash -l {0}
-
 jobs:
   Test:
     name: "${{ matrix.name }} · raylib ${{ matrix.raylib }}"
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+
+    # (on Windows, Arturo lives in MSYS2)
+    defaults:
+      run:
+        shell: ${{ matrix.os == 'windows' && 'msys2 {0}' || 'bash -l {0}' }}
+
     strategy:
       fail-fast: false
       matrix:
@@ -41,10 +43,12 @@ jobs:
             os: linux
             arch: amd64
             build: linux_amd64
+          # (an Intel one: the Apple-silicon runners
+          # have no graphics card - so, no OpenGL)
           - name: macOS
-            runner: macos-latest
+            runner: macos-15-intel
             os: macos
-            arch: arm64
+            arch: amd64
             build: macos
           - name: Windows
             runner: windows-latest
@@ -70,20 +74,27 @@ jobs:
       - name: "Without raylib"
         run: arturo tests/missing.art
 
+      # (on Windows, MSYS2 has neither `gh`, nor anything for a .zip)
+      - name: "Download raylib (Windows)"
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          $folder = "raylib-${{ matrix.raylib }}_${{ matrix.build }}"
+          Invoke-WebRequest "https://github.com/raysan5/raylib/releases/download/${{ matrix.raylib }}/$folder.zip" -OutFile "$folder.zip"
+          Expand-Archive "$folder.zip" -DestinationPath .
+
       - name: "Install raylib"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           folder="raylib-${{ matrix.raylib }}_${{ matrix.build }}"
 
-          # (wherever a library is looked for anyway: the PATH, on Windows -
-          # /usr/local/lib, for the rest: a DYLD_LIBRARY_PATH wouldn't even
-          # survive a system shell, on a mac)
+          # (wherever a library is looked for anyway: right next to
+          # arturo.exe, on Windows - /usr/local/lib, for the rest: a
+          # DYLD_LIBRARY_PATH wouldn't even survive a system shell, on a mac)
           case "${{ matrix.os }}" in
               windows)
-                  gh release download ${{ matrix.raylib }} -R raysan5/raylib -p "$folder.zip"
-                  7z x -y "$folder.zip" > /dev/null
-                  cygpath -w "$PWD/$folder/lib" >> "$GITHUB_PATH"
+                  cp "$folder/lib/raylib.dll" "$(dirname "$(which arturo)")/"
                   ;;
               linux)
                   gh release download ${{ matrix.raylib }} -R raysan5/raylib -p "$folder.tar.gz"
@@ -119,6 +130,7 @@ jobs:
           $run arturo tests/check.art
 
       - name: "Run every example"
+        if: ${{ !cancelled() }}
         run: |
           if [ "${{ matrix.os }}" = "linux" ]; then run="xvfb-run -a"; fi
           $run arturo tests/examples.art --screenshots
