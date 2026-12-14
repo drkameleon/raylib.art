@@ -30,7 +30,6 @@
 * [Reference](#reference)
    - [The scene](#the-scene)
       - [scene](#scene)
-      - [forever](#forever)
       - [stop](#stop)
    - [Time & screen](#time--screen)
       - [delta](#delta)
@@ -93,10 +92,8 @@ All of it, with [raylib](https://www.raylib.com) - one of the simplest & nicest 
 import 'raylib!
 
 scene "Hello" 640 360 [
-    forever [
-        background #midnightblue
-        circle.fill: #gold mouse\x mouse\y 30
-    ]
+    background #midnightblue
+    circle.fill: #gold mouse\x mouse\y 30
 ]
 ```
 
@@ -119,22 +116,32 @@ raylib itself is a C library, so you'll need it installed first (version **5.5**
 
 #### Your first scene
 
-Everything happens inside a `scene`: it opens the window, runs your block, and - once it's over - cleans up after you. All the other words exist only there, inside that block:
+Everything happens inside a `scene`: it opens the window, runs your block once per frame - until the window is closed (or there's a `stop`) - and, once it's over, cleans up after you. All the other words exist only there, inside that block:
 
 ```arturo
 import 'raylib!
 
 scene "My first scene" 800 450 [
-    ; anything here runs once - e.g. to load what you'll need
-    
-    forever [
-        ; ...while this one runs once per frame: 
-        ; until the window is closed (or there's a `stop`)
-        background #black
-        label.centered width / 2 height / 2 "Hello, raylib!"
-    ]
+    background #black
+    label.centered width / 2 height / 2 "Hello, raylib!"
 ]
 ```
+
+Whatever has to be done just once - e.g. load what you'll need, or decide where things start - goes in `.setup`: it runs before the very first frame, and what it sets is there for all of them:
+
+```arturo
+scene "Moving" 800 450 .setup: [
+    ship: texture "ship.png"
+    x: 0
+] [
+    background #black
+    sprite ship x 200
+    x: x + 2
+]
+```
+
+> [!IMPORTANT]
+> The scene's block runs *every* frame: an `x: 0` in there would put the ship back at the start, every single time. Where things start goes in `.setup` - or before the `scene`, if it's not something raylib has to load.
 
 > [!NOTE]
 > Every scene can take a few options: `.fps` (frames per second - 60, if you don't say so), `.resizable`, `.smooth` (antialiasing), `.hidden` - and `.frames` with `.screenshot`: to stop after that many frames, and save the last one as an image.
@@ -233,7 +240,7 @@ Every error is one of these - and they're all there, as soon as you `import 'ray
 | `raylibMissing` | raylib is not installed (or not where it can be found) |
 | `raylibWindowFailed` | the window could not be opened |
 | `raylibFileFailed` | a file could not be loaded - or saved |
-| `raylibMisused` | a word was used where it can't be: e.g. a `circle` outside `forever`, a `cube` without a `camera`, a key that doesn't exist |
+| `raylibMisused` | a word was used where it can't be: e.g. a `circle` in `.setup`, a `cube` without a `camera`, a key that doesn't exist |
 
 ```arturo
 err: try [ scene "x" 100 100 [ texture "nowhere.png" ] ]
@@ -276,7 +283,7 @@ All of these words exist only inside a `scene` - except for `scene` itself, of c
 
 ###### Description
 
-Open a window with given title & size, and run given block: it's where every other word is.
+Open a window with given title & size, and run given block - once per frame, until the window is closed: it's where every other word is.
 
 ###### Usage
 
@@ -291,44 +298,26 @@ Open a window with given title & size, and run given block: it's where every oth
 
 | Option | Type | Description |
 |---|---|---|
+| `.setup` | *:block* | run given block once, before the first frame: what's loaded & where everything starts |
 | `.fps` | *:integer* | frames per second, at most (default: 60) |
 | `.resizable` | *:logical* | let the window be resized |
 | `.smooth` | *:logical* | smoother edges (antialiasing - if the graphics card can) |
 | `.hidden` | *:logical* | don't show the window (e.g. for tests, or no screen around) |
-| `.frames` | *:integer* | stop `forever` after that many frames |
+| `.frames` | *:integer* | stop after that many frames |
 | `.screenshot` | *:string* | along with .frames: save the last one as an image |
 
 ###### Examples
 
 ```arturo
 scene "Hello" 400 200 [
-    forever [
-        background #midnightblue
-        label.centered.size: 30 200 100 "Hello, raylib!"
-    ]
+    background #midnightblue
+    label.centered.size: 30 200 100 "Hello, raylib!"
 ]
-```
 
-##### forever
-
-###### Description
-
-Run given block once per frame, until the window is closed (or there's a `stop`).
-
-###### Usage
-
-<pre>
-<b>forever</b> <ins>action</ins> <i>:block</i>
-</pre>
-
-###### Examples
-
-```arturo
-scene "Hello" 400 200 [
-    forever [
-        background #black
-        label.centered 200 100 "Hello!"
-    ]
+scene "Moving" 400 200 .setup: [ x: 0 ] [
+    background #black
+    circle x 100 20
+    x: (x + 2) % 400
 ]
 ```
 
@@ -336,7 +325,7 @@ scene "Hello" 400 200 [
 
 ###### Description
 
-End `forever`, once this frame is drawn.
+End the scene, once this frame is drawn.
 
 ###### Usage
 
