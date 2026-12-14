@@ -126,6 +126,7 @@ getMousePosition:       foreign 'GetMousePosition [] :vector2
 getMouseWheelMove:      foreign 'GetMouseWheelMove [] :f32
 showCursor:             foreign 'ShowCursor [] :nothing
 hideCursor:             foreign 'HideCursor [] :nothing
+isCursorHidden:         foreign 'IsCursorHidden [] :logical
 getCharPressed:         foreign 'GetCharPressed [] :cint
 
 ;---------------------------

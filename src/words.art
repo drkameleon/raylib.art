@@ -249,6 +249,15 @@ define :scene [
         #[x: position\x y: position\y]
     ]
 
+    mouse?: method.public [][
+        ;; description: « is the mouse pointer shown, over the window? (see: `pointer`)
+        ;; returns: :logical
+        ;; example: {
+        ;;      if pressed? 'p -> pointer not? mouse?
+        ;; }
+        not? \raylib\isCursorHidden
+    ]
+
     wheel: method.public [][
         ;; description: « get how much the mouse wheel has moved, since the previous frame
         ;; returns: :floating
@@ -259,7 +268,7 @@ define :scene [
     ]
 
     pointer: method.public [shown :logical][
-        ;; description: « show the mouse pointer over the window - or hide it
+        ;; description: « show the mouse pointer over the window - or hide it (see: `mouse?`)
         ;; example: {
         ;;      pointer false                       ; (we'll draw our own)
         ;;      circle.stroke: #white mouse\x mouse\y 8

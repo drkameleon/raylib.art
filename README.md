@@ -45,6 +45,7 @@
       - [pressed?](#pressed)
       - [released?](#released)
       - [mouse](#mouse)
+      - [mouse?](#mouse)
       - [wheel](#wheel)
       - [pointer](#pointer)
       - [typed](#typed)
@@ -611,6 +612,28 @@ Get position of the mouse.
 circle.fill: #red mouse\x mouse\y 10
 ```
 
+##### mouse?
+
+###### Description
+
+Is the mouse pointer shown, over the window? (see: `pointer`).
+
+###### Usage
+
+<pre>
+<b>mouse?</b>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+if pressed? 'p -> pointer not? mouse?
+```
+
 ##### wheel
 
 ###### Description
@@ -637,7 +660,7 @@ zoom: zoom + wheel / 10
 
 ###### Description
 
-Show the mouse pointer over the window - or hide it.
+Show the mouse pointer over the window - or hide it (see: `mouse?`).
 
 ###### Usage
 

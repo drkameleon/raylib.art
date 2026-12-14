@@ -169,9 +169,15 @@ scene.hidden.frames: 1 "fullscreen" 100 100 [
 ]
 check "fullscreen? - not, unless asked" windowed = @[true true]
 
-; (`pointer?` is Arturo's own: so, nothing to ask - just that it's fine)
-pointing: failure [ scene.hidden.frames: 1 "pointer" 100 100 [ pointer false  pointer true ] ]
-check "pointer: hidden & shown again" null? pointing
+pointing: []
+scene.hidden.frames: 1 "pointer" 100 100 [
+    pointing: pointing ++ mouse?
+    pointer false
+    pointing: pointing ++ mouse?
+    pointer true
+    pointing: pointing ++ mouse?
+]
+check "pointer & mouse?: shown, hidden & shown again" pointing = @[true false true]
 
 ; (input: nothing's pressed, nobody's around)
 scene.hidden.frames: 1 "input" 100 100 [
