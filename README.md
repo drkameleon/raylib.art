@@ -503,7 +503,7 @@ if pressed? 'f -> fullscreen not? fullscreen?
 
 ###### Description
 
-Does the window take the whole screen?.
+Does the window take the whole screen?
 
 ###### Usage
 
@@ -527,7 +527,7 @@ unless fullscreen? -> label 10 10 "press F, for the whole screen"
 
 ###### Description
 
-Is given key (or mouse button) being held down?.
+Is given key (or mouse button) being held down?
 
 ###### Usage
 
@@ -550,7 +550,7 @@ if down? 'leftButton -> circle mouse\x mouse\y 3
 
 ###### Description
 
-Has given key (or mouse button) just been pressed - in this very frame?.
+Has given key (or mouse button) just been pressed - in this very frame?
 
 ###### Usage
 
@@ -572,7 +572,7 @@ if pressed? 'space -> jump
 
 ###### Description
 
-Has given key (or mouse button) just been released - in this very frame?.
+Has given key (or mouse button) just been released - in this very frame?
 
 ###### Usage
 
@@ -657,7 +657,7 @@ circle.stroke: #white mouse\x mouse\y 8
 
 ###### Description
 
-Is the mouse pointer shown, over the window?.
+Is the mouse pointer shown, over the window?
 
 ###### Usage
 
@@ -1378,7 +1378,7 @@ play.pitch: 1.5 boing                   ; (a bit higher)
 
 ###### Description
 
-Is given sound playing, right now?.
+Is given sound playing, right now?
 
 ###### Usage
 
