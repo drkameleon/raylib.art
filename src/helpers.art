@@ -13,6 +13,6 @@
 ; a type's methods: those in given block - & whatever
 ; given files define (e.g. `define :thing extended [...] [./"more.art"]`)
 extended: function [definitions :block files :block][
-    fold.seed: dictionary definitions @files [merged file] ->
+    fold.seed: # definitions @files [merged file] ->
         extend merged import.lean file
 ]
