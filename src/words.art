@@ -271,6 +271,36 @@ define :scene [
         ]
     ]
 
+    ellipse: method.public [x y radiusX radiusY][
+        ;; description: « draw an ellipse, around given point - with given radius across, and down
+        ;; options: [
+        ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+        ;;      stroke: :color « draw its outline with given color
+        ;;      thickness: :integer :floating « thickness of the outline (default: 1)
+        ;; ]
+        ;; example: {
+        ;;      ellipse.fill: #orchid 200 100 80 40
+        ;; }
+        style: \styleFrom attrs
+        \needsFrame "ellipse"
+
+        unless null? style\fill ->
+            \raylib\drawEllipse to :integer round x
+                                to :integer round y
+                                radiusX radiusY \rgba style\fill
+
+        ; (raylib's own outline is always a pixel thin:
+        ; so, it's a line - all the way around)
+        unless null? style\stroke [
+            outline: map 0..72 'i [
+                around: (5 * i) * pi // 180
+                \point x + radiusX * cos around
+                       y + radiusY * sin around
+            ]
+            \raylib\drawSplineLinear outline size outline style\thickness \rgba style\stroke
+        ]
+    ]
+
     box: method.public [x y wide tall][
         ;; description: « draw a rectangle, with its top-left corner at given point
         ;; options: [

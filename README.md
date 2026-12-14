@@ -47,6 +47,7 @@
    - [Drawing](#drawing)
       - [background](#background)
       - [circle](#circle)
+      - [ellipse](#ellipse)
       - [box](#box)
       - [line](#line)
       - [polygon](#polygon)
@@ -615,6 +616,35 @@ Draw a circle, around given point.
 
 ```arturo
 circle.fill: #gold.stroke: #orange 100 100 30
+```
+
+##### ellipse
+
+###### Description
+
+Draw an ellipse, around given point - with given radius across, and down.
+
+###### Usage
+
+<pre>
+<b>ellipse</b> <ins>x</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>y</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>radiusX</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>radiusY</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
+| `.stroke` | *:color* | draw its outline with given color |
+| `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
+
+###### Examples
+
+```arturo
+ellipse.fill: #orchid 200 100 80 40
 ```
 
 ##### box

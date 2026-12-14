@@ -208,6 +208,15 @@ delete shot
 
 print "\nmore words:"
 
+[wide tall outline outside]: seenAt [
+    ellipse.fill: #gold 100 50 80 20
+    ellipse.stroke: #red.thickness: 4 100 50 95 45
+] [[170 50] [100 25] [100 5] [3 3]]
+check "ellipse: as wide as it's told" wide = #gold
+check "...and as tall" tall = #navy
+check "ellipse, outlined" outline = #red
+check "...and nothing outside" outside = #navy
+
 ;---------------------------
 ; Errors
 ;---------------------------
