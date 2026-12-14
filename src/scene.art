@@ -64,6 +64,11 @@ export module [
         ]
     ]
 
+    ; what's done once, before the first frame (or: nothing)
+    setupOf: method [options][
+        (key? options 'setup)? -> options\setup -> []
+    ]
+
     ; everything the scene loaded is unloaded - and it's over for them, too
     close: method [][
         if \current\drawing? -> \raylib\endDrawing
@@ -119,8 +124,10 @@ export module [
         \open _title _width _height \options
         ; (one block - .setup, & then the frames: so that whatever
         ; .setup sets is still there for them; `\` in it, is the scene)
-        _everything: ((key? \options 'setup)? -> \options\setup -> []) ++ [\run _action]
-        \failure: try [ using.flat \current _everything ]
+        ; (& no variable of our own here: in an .inline method, it'd be the caller's)
+        \failure: try [
+            using.flat \current ((\setupOf \options) ++ [\run _action])
+        ]
         \close
 
         if error? \failure -> throw \failure
