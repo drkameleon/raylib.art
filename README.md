@@ -201,6 +201,19 @@ camera [10 10 10] [0 0 0] [
 ]
 ```
 
+...and whole models, from a file (`.glb`, `.gltf`, `.obj`, `.iqm`, `.vox`, `.m3d`) - loaded with `model`, drawn with `figure`:
+
+```arturo
+ship: model "ship.glb"                              ; (once: in .setup)
+
+camera [10 10 10] [0 0 0] [
+    figure.scale: 2.turned: 90 * elapsed ship [0 0 0]
+]
+```
+
+> [!NOTE]
+> raylib 5.5 can't load an `.obj` without texture coordinates & normals (it crashes, trying): raylib 6 can - and any other format is fine, with both.
+
 #### Big pixels
 
 For that retro look, a scene can be `.pixelated`: everything's drawn on a smaller canvas - and then shown, that many times bigger, with every pixel sharp:
