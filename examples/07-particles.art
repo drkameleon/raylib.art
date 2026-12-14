@@ -1,0 +1,73 @@
+;===============================================
+; 07 · Particles
+;
+; Fireworks: rockets that go up, then burst
+; into hundreds of sparks - that fall & fade
+; (click: one more, right there)
+;===============================================
+
+import 'raylib!
+
+pull: 320       ; (on rockets: they're heavy)
+drag: 90        ; (on sparks: they float, a bit)
+rockets: []
+sparks: []
+waiting: 0
+
+rocket: function [x][
+    #[x: x  y: 450  dy: neg random 420 540  hue: random 0 359]
+]
+
+burst: function [at][
+    tint: spin #red at\hue
+    map 1..90 'i [
+        heading: random 0.0 2 * pi
+        speed: random 40 180
+        #[
+            x: at\x  y: at\y
+            dx: speed * cos heading
+            dy: speed * sin heading
+            life: random 1.0 1.8
+            tint: tint
+        ]
+    ]
+]
+
+scene "Particles" 800 450 [
+    forever [
+        waiting: waiting - delta
+        if waiting < 0 [
+            rockets: rockets ++ @[rocket random 100 700]
+            waiting: random 0.3 0.9
+        ]
+        if pressed? 'leftButton [
+            sparks: sparks ++ burst #[x: mouse\x  y: mouse\y  hue: random 0 359]
+        ]
+
+        ; rockets go up, until they slow down - and burst
+        loop rockets 'r [
+            r\dy: r\dy + pull * delta
+            r\y: r\y + r\dy * delta
+            if r\dy > neg 40 -> sparks: sparks ++ burst r
+        ]
+        rockets: select rockets 'r -> r\dy =< neg 40
+
+        loop sparks 's [
+            s\dy: s\dy + drag * delta
+            s\x: s\x + s\dx * delta
+            s\y: s\y + s\dy * delta
+            s\life: s\life - delta
+        ]
+        sparks: select sparks 's -> s\life > 0
+
+        background #black
+        loop rockets 'r ->
+            line.stroke: #wheat.thickness: 2 r\x r\y r\x r\y + 12
+        loop sparks 's [
+            parts: extract s\tint
+            fading: to :integer 255 * min @[1, s\life]
+            circle.fill: to :color @[parts\red parts\green parts\blue fading] s\x s\y 2.5
+        ]
+        label 10 10 ~"|size sparks| sparks · |fps| fps"
+    ]
+]
