@@ -1,9 +1,9 @@
 ;===============================================
 ; 12 · Platformer
 ;
-; A little hero, a few platforms - and jumping
-; from one to the other: a sprite sheet that
-; walks (& turns around), gravity & `touching?`
+; A little hero, a few platforms - and coins,
+; all over: a sprite sheet that walks (& turns
+; around), gravity & `touching?`
 ; (arrows or A/D: walk · space or up: jump)
 ;===============================================
 
@@ -55,10 +55,18 @@ platforms: [
     [600 350 130 16]
 ]
 
-hero: #[x: 40 y: 388 dy: 0 grounded?: true left?: false]
+; (a coin: on every platform - and one more, up in the air)
+everywhere: [[60 390] [170 310] [390 250] [620 180] [305 120] [665 320] [470 140]]
+beginning: #[x: 40 y: 388 dy: 0 grounded?: true left?: false]
+
+coins: new everywhere
+hero: new beginning
 
 scene "Platformer" 800 450 .setup: [
     walker: texture.palette: #[h: #saddlebrown s: #peachpuff k: #black b: #royalblue] sheet
+    hop: tone 440 0.08
+    ding: tone 1320 0.1
+    all: size everywhere
 ] [
     ; walking
     walking?: false
@@ -76,8 +84,10 @@ scene "Platformer" 800 450 .setup: [
 
     ; jumping - only from somewhere
     if and? hero\grounded?
-            or? pressed? 'space pressed? 'up ->
+            or? pressed? 'space pressed? 'up [
         hero\dy: neg leap
+        play hop
+    ]
 
     ; falling: until there's a platform under our feet
     feet: hero\y + side
@@ -96,6 +106,19 @@ scene "Platformer" 800 450 .setup: [
         ]
     ]
 
+    ; coins: whatever we touch, is ours
+    left: select coins 'c -> not? touching? @[c\0 c\1 8] @[hero\x, hero\y, side, side]
+    if (size left) < size coins [
+        play ding
+        coins: left
+        title ~"Platformer · |all - size coins| of |all|"
+    ]
+    if and? empty? coins pressed? 'enter [
+        coins: new everywhere
+        hero: new beginning
+        title "Platformer"
+    ]
+
     ; which pose? up in the air: a stride - walking: one step, then the other
     pose: 0
     if walking? -> pose: 1 + (floor elapsed * 8) % 2
@@ -106,5 +129,13 @@ scene "Platformer" 800 450 .setup: [
         box.fill: #sienna.rounded: 4 p\0 p\1 p\2 p\3
         box.fill: #forestgreen.rounded: 4 p\0 p\1 p\2 6
     ]
+    loop coins 'c ->
+        circle.fill: #gold.stroke: #orange.thickness: 2 c\0 c\1 8
     sprite.part: @[8 * pose, 0, 8, 8].scale: 4.flipped: hero\left? walker hero\x hero\y
+
+    label.fill: #gold 10 10 ~"coins: |all - size coins| of |all|"
+    if empty? coins [
+        label.centered.size: 50.fill: #gold width / 2, 200, "All of them!"
+        label.centered 400 250 "press enter, to play again"
+    ]
 ]
