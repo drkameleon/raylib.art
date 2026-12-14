@@ -427,6 +427,24 @@ scene.hidden.frames: 1 "model" 100 100 [
     loadedCube: to :string model cubeFile
 ]
 check "model" loadedCube = "<model: 1 meshes>"
+
+solid: null
+wired: null
+wide: null
+scene.hidden.frames: 2.setup: [ crate: model cubeFile ] "figure" 200 200 [
+    background #black
+    camera [0 3 10] [0 0 0] [ figure.tint: #red crate [0 0 0] ]
+    solid: pixel 100 100
+    background #black
+    camera [0 3 10] [0 0 0] [ figure.tint: #red.wires crate [0 0 0] ]
+    wired: pixel 100 100
+    background #black
+    camera [0 3 10] [0 0 0] [ figure.tint: #red.scale: [3 1 1] crate [0 0 0] ]
+    wide: pixel 160 100
+]
+check "figure" solid = #red
+check "...just its wires" wired = #black
+check "...scaled" wide = #red
 delete cubeFile
 
 ;---------------------------

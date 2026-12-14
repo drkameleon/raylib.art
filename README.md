@@ -70,6 +70,7 @@
    - [3D](#3d)
       - [camera](#camera)
       - [cube](#cube)
+      - [figure](#figure)
       - [sphere](#sphere)
       - [cylinder](#cylinder)
       - [grid](#grid)
@@ -1190,6 +1191,35 @@ Draw a cube (or any box) in 3D, around given point - inside a `camera`.
 ```arturo
 cube.fill: #tomato.stroke: #maroon [0 1 0] 2
 cube.fill: #steelblue [3 0.5 0] [1 1 4]       ; (width, height, length)
+```
+
+##### figure
+
+###### Description
+
+Draw given model (made with `model`) in 3D, at given point - inside a `camera`.
+
+###### Usage
+
+<pre>
+<b>figure</b> <ins>shape</ins> <i>:loadedModel</i>
+       <ins>position</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.scale` | *:integer*, *:floating*, *:block* | make it bigger, or smaller - or [x y z]: differently, on every side (default: 1) |
+| `.turned` | *:integer*, *:floating* | turn it by given degrees, around its vertical axis |
+| `.tint` | *:color* | multiply its colors by given one (default: #white = as it is) |
+| `.wires` | *:logical* | just its wires |
+
+###### Examples
+
+```arturo
+figure ship [0 0 0]
+figure.scale: 2.turned: 90 * elapsed ship [3 0 0]
 ```
 
 ##### sphere
