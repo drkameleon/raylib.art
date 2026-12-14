@@ -1,0 +1,83 @@
+;===============================================
+; 09 · Mandelbrot
+;
+; Arturo's own complex numbers, a texture
+; painted a few rows at a time - and a world
+; with no end, as far as you want to go
+; (click: zoom in, right there - right click: out)
+;===============================================
+
+import 'raylib!
+
+wide: 200
+tall: 112
+zoom: 4                 ; (how many pixels on the screen, per pixel of ours)
+limit: 60               ; (how many tries, before we say: it's inside)
+
+middle: to :complex @[neg 0.6, 0]
+span: 3.4               ; (how much of the plane we see, from left to right)
+
+; (a color for every number of tries - going through these, again
+; & again: and black, for the ones inside)
+stops: [#000764 #206BCB #EDFFFF #FFAA00 #000200]
+shade: function [n][
+    if n = limit -> return #black
+    at: (n % 16) // 4
+    blend.balance: at - floor at  stops\[floor at]  stops\[(floor at) + 1]
+]
+shades: map 0..limit => shade
+
+; how many tries before it escapes
+tries: function [c][
+    z: to :complex [0 0]
+    n: 0
+    while [and? n < limit 2 > abs z][
+        z: c + z * z
+        n: n + 1
+    ]
+    n
+]
+
+image: map 1..tall 'y -> repeat [#black] wide
+row: 0
+
+scene "Mandelbrot" wide * zoom tall * zoom [
+    picture: texture image
+
+    forever [
+        clicked: null
+        if pressed? 'leftButton  -> clicked: 0.5
+        if pressed? 'rightButton -> clicked: 2.0
+        unless null? clicked [
+            step: span // wide
+            middle: middle + to :complex @[
+                step * ((mouse\x // zoom) - wide // 2)
+                step * ((mouse\y // zoom) - tall // 2)
+            ]
+            span: span * clicked
+            row: 0
+        ]
+
+        ; a few more rows (until there's no more)
+        loop 1..4 'i [
+            if row < tall [
+                step: span // wide
+                image\[row]: map 0..wide - 1 'column [
+                    c: middle + to :complex @[
+                        step * (column - wide // 2)
+                        step * (row - tall // 2)
+                    ]
+                    shades\[tries c]
+                ]
+                row: row + 1
+            ]
+        ]
+        paint picture image
+
+        background #black
+        sprite.scale: zoom picture 0 0
+        if row < tall ->
+            line.stroke: #white 0 row * zoom width row * zoom
+        label 10 10 ~"x|to :integer 3.4 // span| · click: zoom in · right click: out"
+    ]
+]
