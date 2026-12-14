@@ -1,0 +1,15 @@
+;===============================================
+; 01 · Hello
+;
+; The smallest scene there is: a window,
+; with something in it
+;===============================================
+
+import 'raylib!
+
+scene "Hello" 640 360 [
+    forever [
+        background #midnightblue
+        label.centered.size: 48 width / 2 height / 2 "Hello, raylib!"
+    ]
+]
