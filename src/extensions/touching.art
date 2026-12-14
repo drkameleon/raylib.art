@@ -7,7 +7,7 @@
 ; MIT License
 ; (c) 2026 Yanis Zafirópulos
 ;-----------------------------------------------
-; @file src/partials/touching.art
+; @file src/extensions/touching.art
 ;===============================================
 
 ; (methods of :scene - it's extended with them, in scene.art)

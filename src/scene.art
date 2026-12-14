@@ -21,7 +21,7 @@ import ./"helpers.art"!
 ;---------------------------
 
 ; (how it works: here - & the words people use, one file
-; for each kind of them: in partials/)
+; for each kind of them: in extensions/)
 define :scene extended [
     init: method [raylib limit shot dots][
         \raylib: raylib
@@ -296,12 +296,12 @@ define :scene extended [
         to :binary map 0..(count - 1) 'i -> (number / 256 ^ i) % 256
     ]
 ] [
-    ./"partials/time.art"
-    ./"partials/input.art"
-    ./"partials/drawing.art"
-    ./"partials/moving.art"
-    ./"partials/3d.art"
-    ./"partials/touching.art"
-    ./"partials/screen.art"
-    ./"partials/resources.art"
+    ./"extensions/time.art"
+    ./"extensions/input.art"
+    ./"extensions/drawing.art"
+    ./"extensions/moving.art"
+    ./"extensions/3d.art"
+    ./"extensions/touching.art"
+    ./"extensions/screen.art"
+    ./"extensions/resources.art"
 ]

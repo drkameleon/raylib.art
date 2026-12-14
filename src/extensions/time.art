@@ -7,7 +7,7 @@
 ; MIT License
 ; (c) 2026 Yanis Zafirópulos
 ;-----------------------------------------------
-; @file src/partials/time.art
+; @file src/extensions/time.art
 ;===============================================
 
 ; (methods of :scene - it's extended with them, in scene.art)
