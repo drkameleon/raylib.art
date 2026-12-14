@@ -8,27 +8,25 @@
 import 'raylib!
 
 scene "Shapes" 800 450 [
-    forever [
-        background #lightskyblue
+    background #lightskyblue
 
-        ; the sun - and its rays, turning around it
-        moved 650 110 [
-            loop 0..11 'i ->
-                turned (30 * i) + 20 * elapsed ->
-                    line.stroke: #gold.thickness: 4 60 0 90 0
-            circle.fill: #gold.stroke: #orange.thickness: 6 0 0 45
-        ]
-
-        ; the hills
-        polygon.fill: #seagreen [[0 450] [0 300] [250 220] [500 320] [500 450]]
-        polygon.fill: #forestgreen [[300 450] [550 260] [800 330] [800 450]]
-
-        ; a house
-        box.fill: #wheat.stroke: #saddlebrown.thickness: 3 120 290 140 110
-        polygon.fill: #firebrick.stroke: #saddlebrown.thickness: 3 [[105 290] [190 215] [275 290]]
-        box.fill: #saddlebrown 175 340 30 60
-        box.fill: #lightyellow.stroke: #saddlebrown.thickness: 2 135 305 30 30
-
-        label.size: 24.fill: #darkslategray 20 20 "circle · box · polygon · line · label"
+    ; the sun - and its rays, turning around it
+    moved 650 110 [
+        loop 0..11 'i ->
+            turned (30 * i) + 20 * elapsed ->
+                line.stroke: #gold.thickness: 4 60 0 90 0
+        circle.fill: #gold.stroke: #orange.thickness: 6 0 0 45
     ]
+
+    ; the hills
+    polygon.fill: #seagreen [[0 450] [0 300] [250 220] [500 320] [500 450]]
+    polygon.fill: #forestgreen [[300 450] [550 260] [800 330] [800 450]]
+
+    ; a house
+    box.fill: #wheat.stroke: #saddlebrown.thickness: 3 120 290 140 110
+    polygon.fill: #firebrick.stroke: #saddlebrown.thickness: 3 [[105 290] [190 215] [275 290]]
+    box.fill: #saddlebrown 175 340 30 60
+    box.fill: #lightyellow.stroke: #saddlebrown.thickness: 2 135 305 30 30
+
+    label.size: 24.fill: #darkslategray 20 20 "circle · box · polygon · line · label"
 ]
