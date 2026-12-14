@@ -1160,7 +1160,7 @@ grid 10 1
 
 ###### Description
 
-Do given shapes touch? each one: a point [x y] - or a box [x y width height].
+Do given shapes touch? each one: a point [x y], a circle [x y radius] - or a box [x y width height].
 
 ###### Usage
 
@@ -1178,6 +1178,7 @@ Do given shapes touch? each one: a point [x y] - or a box [x y width height].
 ```arturo
 if touching? @[mouse\x mouse\y] @[x y 40 40] -> print "got it!"
 if touching? @[x y 40 40] @[enemy\x enemy\y 30 30] -> lives: lives - 1
+if touching? @[ball\x ball\y 10] @[paddle 420 80 10] -> bounce
 ```
 
 #### The screen
