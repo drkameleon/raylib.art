@@ -328,6 +328,7 @@ Open a window with given title & size, and run given block - once per frame, unt
 | `.resizable` | *:logical* | let the window be resized |
 | `.smooth` | *:logical* | smoother edges (antialiasing - if the graphics card can) |
 | `.hidden` | *:logical* | don't show the window (e.g. for tests, or no screen around) |
+| `.pixelated` | *:integer* | draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels) |
 | `.frames` | *:integer* | stop after that many frames |
 | `.screenshot` | *:string* | along with .frames: save the last one as an image |
 

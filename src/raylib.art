@@ -173,6 +173,7 @@ measureTextEx:          foreign 'MeasureTextEx [font :font text :string fontSize
 
 genImageColor:          foreign 'GenImageColor [width :cint height :cint color :rgba] :image
 loadImageFromScreen:    foreign 'LoadImageFromScreen [] :image
+loadImageFromTexture:   foreign 'LoadImageFromTexture [texture :texture] :image
 getImageColor:          foreign 'GetImageColor [image :image x :cint y :cint] :rgba
 exportImage:            foreign 'ExportImage [image :image fileName :string] :logical
 unloadImage:            foreign 'UnloadImage [image :image] :nothing
