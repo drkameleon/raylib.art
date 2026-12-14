@@ -1,0 +1,58 @@
+;===============================================
+; 08 · Sorting
+;
+; Bubble sort, one comparison at a time - and
+; a rainbow that comes out of it, in the end
+; (space: shuffle them again)
+;===============================================
+
+import 'raylib!
+
+count: 80
+steps: 12       ; (comparisons per frame)
+
+shuffled: function [] -> shuffle @1..count
+
+bars: shuffled
+pass: 0
+at: 0
+
+scene "Sorting" 800 450 [
+    wide: width / count
+
+    forever [
+        if pressed? 'space [
+            bars: shuffled
+            pass: 0
+            at: 0
+        ]
+
+        done?: pass >= count - 1
+        unless done? [
+            loop 1..steps 'step [
+                if at >= count - pass + 1 [
+                    pass: pass + 1
+                    at: 0
+                ]
+                if pass < count - 1 [
+                    if bars\[at] > bars\[at + 1] [
+                        a: bars\[at]
+                        bars\[at]: bars\[at + 1]
+                        bars\[at + 1]: a
+                    ]
+                    at: at + 1
+                ]
+            ]
+        ]
+
+        background #black
+        loop.with:'i bars 'value [
+            tall: (value * (height - 60)) / count
+            tint: spin #red (300 * value) / count
+            if and? not? done? between? i at at + 1 -> tint: #white
+            box.fill: tint i * wide, height - tall, wide - 1, tall
+        ]
+        label 10 10 (done?)? -> "sorted! (space: again)"
+                            -> ~"pass |pass + 1| of |count - 1|"
+    ]
+]
