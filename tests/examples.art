@@ -1,0 +1,46 @@
+;===============================================
+; Every example, for a few seconds - in
+; a hidden window: no errors, no warnings
+;
+;   arturo tests/examples.art                   all of them
+;   arturo tests/examples.art 03 07             just these
+;   arturo tests/examples.art --screenshots     + their last frame, in screenshots/
+;===============================================
+
+import 'raylib!
+
+root: normalize relative ".."
+wanted: select arg 'value -> not? prefix? value "--"
+screenshots?: key? args "screenshots"
+if screenshots? -> write.directory null ~"|root|/screenshots"
+
+examples: sort select list ~"|root|/examples" 'file -> suffix? file ".art"
+failed: 0
+
+loop examples 'file [
+    name: extract.filename file
+    if and? -> not? empty? wanted
+            -> not? some? wanted 'w -> prefix? name w -> continue
+
+    ; the very same example - only, it stops on its own
+    options: ".hidden .frames: 400"
+    if screenshots? ->
+        options: options ++ ~{ .screenshot: "|root|/screenshots/|name|.png"}
+    source: read file
+    code: replace source {/(?m)^scene /} ~"scene |options| "
+    if code = source ->
+        panic.unstyled ~"|name|: there's no `scene` at the start of a line - so, it wouldn't stop"
+
+    err: try [ do code ]
+    (error? err)? [
+        print [color #red "✘" name]
+        print err
+        failed: failed + 1
+    ][
+        print [color #green "✔" name]
+    ]
+]
+
+if zero? size examples -> panic.unstyled "no examples?"
+unless zero? failed -> panic.unstyled ~"\n|failed| failed"
+print "\nEverything's fine!"
