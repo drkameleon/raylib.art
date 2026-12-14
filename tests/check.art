@@ -172,7 +172,9 @@ check "screenshot" and? exists? shot (first to :block read.binary shot) = 137
 repainted: null
 scene.hidden.frames: 1 "file" 100 100 [
     picture: texture shot
-    check "texture, from a file" and? picture\width = 100 picture\height = 100
+    ; (as big as the window - or twice as big, on a high-density screen)
+    check "texture, from a file" and? picture\width = picture\height
+                                      zero? picture\width % 100
 
     board: texture [[#black #black] [#black #black]]
     paint board [[#white #black] [#black #white]]
