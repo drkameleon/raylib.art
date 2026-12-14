@@ -27,7 +27,7 @@ check ~"every function is in raylib (|size found|)" (size declared) = size found
 
 ; no screen: not a crash - an error that says so
 unless key? args "no-window" [
-    err: try [ scene.hidden "x" 100 100 [] ]
+    err: try [ scene.hidden.frames: 1 "x" 100 100 [] ]
     if error? err ->
         check ~"no screen: |err\message|" err\kind = raylibWindowFailed
 ]
