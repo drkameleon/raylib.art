@@ -93,6 +93,7 @@ export module [
             unless null? resource\raw [
                 case resource\kind [
                     'texture -> \raylib\unloadTexture resource\raw
+                    'canvas  -> \raylib\unloadRenderTexture resource\target
                     'font    -> \raylib\unloadFont resource\raw
                     'sound   -> \raylib\unloadSound resource\raw
                     'music   -> \raylib\unloadMusicStream resource\raw

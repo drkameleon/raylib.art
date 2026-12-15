@@ -258,6 +258,8 @@ sprite: method.public [picture :loadedTexture x y][
     ; (raylib mirrors whatever it's given with a negative width)
     source: to :rectangle part
     if flipped -> source\width: neg source\width
+    if picture\kind = 'canvas ->                     ; (what's drawn on a canvas, is upside down)
+        source\height: neg source\height
 
     \raylib\drawTexturePro raw source
         to :rectangle @[x y wide tall]
