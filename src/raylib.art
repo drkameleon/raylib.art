@@ -21,31 +21,28 @@
 ;   scene.art       a scene: & what can be said inside one
 ;   extensions/*.art  ...its words: one file for each kind
 ;   raylib.art      ...and what puts it all together: `scene` itself
+;   native.art      (or just raylib, as it is: `import "raylib/native"!`)
 
 raylibMissing:      to :errorKind "Raylib Missing"
 raylibWindowFailed: to :errorKind "Raylib Window Failed"
 raylibFileFailed:   to :errorKind "Raylib File Failed"
 raylibMisused:      to :errorKind "Raylib Misused"
 
-; (a C library is the one thing we'd better find right away)
-if throws? [import.library "raylib"] ->
-    throw.as: raylibMissing {
-        raylib isn't installed - or it's not where it can be found:
-            macOS:      brew install raylib
-            Linux:      your distribution's package (e.g. raylib), or https://github.com/raysan5/raylib/releases
-            Windows:    raylib.dll, from https://github.com/raysan5/raylib/releases, in your PATH
-    }
-
-; raylib, as it is - all of it: for whatever's not in a word
-; of ours (e.g. `raylib\drawCircleV @[100 100] 20.0 @[255 0 0 255]`)
-raylib: import.lean ./"native/bindings.art"
-
 export module [
     ;---------------------------
     ; Private
     ;---------------------------
 
-    raylib: raylib                      ; (the same: the one above)
+    ; (a C library is the one thing we'd better find right away)
+    if throws? [import.library "raylib"] ->
+        throw.as: raylibMissing {
+            raylib isn't installed - or it's not where it can be found:
+                macOS:      brew install raylib
+                Linux:      your distribution's package (e.g. raylib), or https://github.com/raysan5/raylib/releases
+                Windows:    raylib.dll, from https://github.com/raysan5/raylib/releases, in your PATH
+        }
+
+    raylib: import.lean ./"native/bindings.art"
     import ./"loaded.art"
     import ./"scene.art"
 
