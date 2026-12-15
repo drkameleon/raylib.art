@@ -201,9 +201,11 @@ scene.hidden.frames: 1 "pointer" 100 100 [
 ]
 check "pointer & mouse?: shown, hidden & shown again" pointing = @[true false true]
 
-; (raylib, as it is: there for everyone - structs as blocks, or dictionaries)
+; (raylib, as it is: for those who ask - structs as blocks, or dictionaries)
+check "raylib, as it is: only if asked for" not? set? 'raylib
+import relative "../src/native.art"!        ; (what `import "raylib/native"` gets)
 sum: raylib\vector2Add @[1 2] #[x: 3 y: 4]
-check "raylib, as it is: for everyone" and? sum\x = 4.0 sum\y = 6.0
+check "...& then, it's there" and? sum\x = 4.0 sum\y = 6.0
 check "...with its enums" raylib\keyboardKey\space = 32
 drawn: null
 scene.hidden.frames: 1 "raw" 100 100 [
