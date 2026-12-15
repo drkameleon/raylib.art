@@ -39,7 +39,7 @@ texture: method.public [source :string :block][
         raw: \raylib\loadTexture source
         unless \raylib\isTextureValid raw ->
             throw.as: raylibFileFailed ~"couldn't load a texture from: |source|"
-        return \keep to :loadedTexture @[raw]
+        return \keep to :loadedTexture [raw]
     ]
 
     rows: \rowsFrom source legend
@@ -49,7 +49,7 @@ texture: method.public [source :string :block][
     raw: \raylib\loadTextureFromImage image
     \raylib\unloadImage image
     \raylib\updateTexture raw \pixelsFrom rows
-    \keep to :loadedTexture @[raw]
+    \keep to :loadedTexture [raw]
 ]
 
 paint: method.public [picture :loadedTexture source :block][
@@ -87,7 +87,7 @@ canvas: method.public [wide :integer tall :integer][
     target: \raylib\loadRenderTexture wide tall
     unless \raylib\isRenderTextureValid target ->
         throw.as: raylibWindowFailed ~"couldn't make a canvas of |wide|x|tall|"
-    sheet: to :loadedTexture @[target\texture]
+    sheet: to :loadedTexture [target\texture]
     sheet\kind: 'canvas
     sheet\target: target
     \keep sheet
@@ -109,7 +109,7 @@ font: method.public [file :string][
     raw: \raylib\loadFontEx file fontSize null 0
     unless \raylib\isFontValid raw ->
         throw.as: raylibFileFailed ~"couldn't load a font from: |file|"
-    \keep to :loadedFont @[raw fontSize]
+    \keep to :loadedFont [raw fontSize]
 ]
 
 model: method.public [file :string][
@@ -123,7 +123,7 @@ model: method.public [file :string][
     raw: \raylib\loadModel file
     unless \raylib\isModelValid raw ->
         throw.as: raylibFileFailed ~"couldn't load a model from: |file|"
-    \keep to :loadedModel @[raw]
+    \keep to :loadedModel [raw]
 ]
 
 shader: method.public [file :string][
@@ -143,7 +143,7 @@ shader: method.public [file :string][
     raw: \raylib\loadShader vertex file
     unless \raylib\isShaderValid raw ->
         throw.as: raylibFileFailed ~"couldn't load a shader from: |file| (does it compile?)"
-    \keep to :loadedShader @[raw file]
+    \keep to :loadedShader [raw file]
 ]
 
 uniform: method.public [picked :loadedShader name :literal :string value][
@@ -206,13 +206,13 @@ sound: method.public [source :string :binary][
     if and? streamed not? string? source ->
         throw.as: raylibMisused "only a file can be .streamed - not its bytes"
     if string? source -> \existing source
-    unless \audible? -> return \keep to :loadedSound @[null]
+    unless \audible? -> return \keep to :loadedSound [null]
 
     if streamed [
         raw: \raylib\loadMusicStream source
         unless \raylib\isMusicValid raw ->
             throw.as: raylibFileFailed ~"couldn't load a sound from: |source|"
-        stream: to :loadedSound @[raw]
+        stream: to :loadedSound [raw]
         stream\kind: 'music
         \streams: \streams ++ @[stream]
         return \keep stream
@@ -222,7 +222,7 @@ sound: method.public [source :string :binary][
         raw: \raylib\loadSound source
         unless \raylib\isSoundValid raw ->
             throw.as: raylibFileFailed ~"couldn't load a sound from: |source|"
-        return \keep to :loadedSound @[raw]
+        return \keep to :loadedSound [raw]
     ]
 
     wave: \raylib\loadWaveFromMemory ".wav" source size source
@@ -230,7 +230,7 @@ sound: method.public [source :string :binary][
     \raylib\unloadWave wave
     unless \raylib\isSoundValid raw ->
         throw.as: raylibFileFailed "couldn't make a sound out of these bytes (are they a .wav?)"
-    \keep to :loadedSound @[raw]
+    \keep to :loadedSound [raw]
 ]
 
 tone: method.public [frequency seconds][

@@ -99,7 +99,7 @@ box: method.public [x y wide tall][
     style: \styleFrom attrs
     \needsFrame "box"
 
-    area: to :rectangle @[x y wide tall]
+    area: to :rectangle [x y wide tall]
 
     unless null? gradient [
         unless null? corner ->
@@ -259,12 +259,12 @@ sprite: method.public [picture :loadedTexture x y][
     origin: (centered)? -> \point wide // 2 tall // 2 -> \point 0 0
 
     ; (raylib mirrors whatever it's given with a negative width)
-    source: to :rectangle part
+    source: to :rectangle [part\0 part\1 part\2 part\3]
     if flipped -> source\width: neg source\width
     if picture\kind = 'canvas ->                     ; (what's drawn on a canvas, is upside down)
         source\height: neg source\height
 
     \raylib\drawTexturePro raw source
-        to :rectangle @[x y wide tall]
+        to :rectangle [x y wide tall]
         origin degrees \rgba tint
 ]

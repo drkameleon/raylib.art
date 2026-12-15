@@ -94,8 +94,8 @@ define :scene extended [
         \raylib\beginDrawing
         \raylib\clearBackground \rgba #black
         \raylib\drawTexturePro \pixelCanvas\texture
-            to :rectangle @[0 0 \pixelCanvas\texture\width neg \pixelCanvas\texture\height]
-            to :rectangle @[0 0 \raylib\getScreenWidth \raylib\getScreenHeight]
+            to :rectangle [0 0 \pixelCanvas\texture\width neg \pixelCanvas\texture\height]
+            to :rectangle [0 0 \raylib\getScreenWidth \raylib\getScreenHeight]
             (\point 0 0) 0 \rgba #white
     ]
 
@@ -137,12 +137,12 @@ define :scene extended [
     ; raylib wants its structs
     rgba: method [tint][
         parts: extract tint
-        to :rgba @[parts\red parts\green parts\blue parts\alpha]
+        to :rgba [parts\red parts\green parts\blue parts\alpha]
     ]
 
-    point: method [x y][ to :vector2 @[x y] ]
+    point: method [x y][ to :vector2 [x y] ]
 
-    vector3: method [xyz][ to :vector3 @[xyz\0 xyz\1 xyz\2] ]
+    vector3: method [xyz][ to :vector3 [xyz\0 xyz\1 xyz\2] ]
 
     ; a shape: a point [x y], a circle [x y radius] - or a box [x y width height]
     shapely: method [shape][
@@ -291,7 +291,7 @@ define :scene extended [
         ; (the middle: of the canvas, if we're drawing on one)
         [wide tall]: (null? \onCanvas)? -> @[\width \height]
                                         -> @[\onCanvas\width \onCanvas\height]
-        \viewing: to :camera2D @[
+        \viewing: to :camera2D [
             \point wide / 2 tall / 2
             \point at\0 at\1
             (key? options 'turned)? -> options\turned -> 0

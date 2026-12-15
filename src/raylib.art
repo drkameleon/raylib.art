@@ -65,7 +65,7 @@ export module [
 
         \raylib\setTargetFPS (key? options 'fps)? -> options\fps -> 60
 
-        \current: to :scene @[
+        \current: to :scene [
             \raylib
             (key? options 'frames)? -> options\frames -> null
             (key? options 'screenshot)? -> options\screenshot -> null
