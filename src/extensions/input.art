@@ -90,6 +90,16 @@ mouse: method.public [][
     #[x: position\x // \dots y: position\y // \dots]
 ]
 
+motion: method.public [][
+    ;; description: « get how far the mouse moved, since the previous frame
+    ;; returns: :dictionary
+    ;; example: {
+    ;;      if down? 'rightButton -> heading: heading + motion\x       ; (dragging: turning)
+    ;; }
+    travel: \raylib\getMouseDelta
+    #[x: travel\x / \dots y: travel\y / \dots]
+]
+
 mouse?: method.public [][
     ;; description: « is the mouse pointer shown, over the window? (see: `pointer`)
     ;; returns: :logical
