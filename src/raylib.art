@@ -18,6 +18,7 @@
 ;                     (both written by tools/bindings.art)
 ;   helpers.art     what the rest use
 ;   loaded.art      what a scene loads
+;   bodies.art      ...& what `simulate` moves around
 ;   scene.art       a scene: & what can be said inside one
 ;   extensions/*.art  ...its words: one file for each kind
 ;   raylib.art      ...and what puts it all together: `scene` itself
@@ -44,6 +45,7 @@ export module [
 
     raylib: import.lean ./"native/bindings.art"
     import ./"loaded.art"
+    import ./"bodies.art"
     import ./"scene.art"
 
     ; the scene that's running right now - there's only one window
@@ -89,6 +91,11 @@ export module [
         (key? options 'setup)? -> options\setup -> []
     ]
 
+    unloadShape: method [shape][
+        unless empty? shape\moves -> \raylib\unloadModelAnimations shape\list size shape\moves
+        \raylib\unloadModel shape\raw
+    ]
+
     ; everything the scene loaded is unloaded - and it's over for them, too
     close: method [][
         if \current\drawing? -> \raylib\endDrawing
@@ -101,7 +108,7 @@ export module [
                     'font    -> \raylib\unloadFont resource\raw
                     'sound   -> \raylib\unloadSound resource\raw
                     'music   -> \raylib\unloadMusicStream resource\raw
-                    'model   -> \raylib\unloadModel resource\raw
+                    'model   -> \unloadShape resource
                     'shader  -> \raylib\unloadShader resource\raw
                 ]
             ]

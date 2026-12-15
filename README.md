@@ -26,6 +26,7 @@
    - [Big pixels](#big-pixels)
    - [Listening](#listening)
    - [Touching things](#touching-things)
+   - [Letting things fall](#letting-things-fall)
    - [Textures, fonts & sounds](#textures-fonts--sounds)
    - [Shaders](#shaders)
    - [Raylib, as it is](#raylib-as-it-is)
@@ -85,6 +86,9 @@
       - [grid](#grid)
    - [Collisions](#collisions)
       - [touching?](#touching)
+   - [Physics](#physics)
+      - [body](#body)
+      - [simulate](#simulate)
    - [The screen](#the-screen)
       - [pixel](#pixel)
       - [screenshot](#screenshot)
@@ -252,6 +256,19 @@ camera [10 10 10] [0 0 0] [
 ]
 ```
 
+If the model comes with animations (`.glb`, `.gltf`, `.iqm` & `.m3d` may), it knows their names - so, just say what it's `.doing`:
+
+```arturo
+robot: model "robot.glb"
+print robot\animations                               ; idle walk wave
+
+figure.doing: 'walk robot @[x 0 0]
+figure.doing: 'wave.since: greeted.once robot [0 0 0]    ; (from the moment we greeted him: just once)
+```
+
+> [!TIP]
+> Is the file right next to your script? Then, find it *before* the scene: `robotFile: ./"robot.glb"`. (Inside its block, `./` is next to raylib.art's own files)
+
 > [!NOTE]
 > raylib 5.5 can't load an `.obj` without texture coordinates & normals (it crashes, trying): raylib 6 can - and any other format is fine, with both.
 
@@ -311,6 +328,33 @@ Did the ball hit the paddle? Is the mouse over the button? Shapes are just block
 if touching? @[mouse\x mouse\y] @[20 20 120 40] -> label 30 30 "click me!"
 if touching? @[ball\x ball\y 10] @[paddle 420 80 10] -> ball\dy: neg ball\dy
 ```
+
+#### Letting things fall
+
+Gravity, bouncing balls, crates that pile up - and topple over? Make a `body` out of each one - a circle `[x y radius]`, or a box `[x y width height]` - and let `simulate` do the rest, in every frame:
+
+```arturo
+scene "Falling" 800 450 .setup: [
+    ground: body.fixed [0 400 800 50]               ; (it won't move, whatever happens)
+    ball: body.bounce: 0.8 [400 50 20]
+    crate: body [300 50 40 40]
+    ball\dx: 120                                     ; (thrown, to the right)
+] [
+    simulate @[ground ball crate]
+
+    background #black
+    box.fill: #forestgreen 0 400 800 50
+    circle.fill: #tomato ball\x ball\y ball\radius
+    box.fill: #sienna crate\x crate\y crate\width crate\height
+]
+```
+
+A body is nothing but its numbers: where it is (`x` & `y`) and how fast it goes (`dx` & `dy`, in points per second) - so, change them whenever you like, and draw it however you like. And once they've moved, each one knows what it's `touching`, and if it's `grounded?` - say, to see if it can jump.
+
+Not gravity, but a game seen from above? `simulate.gravity: 0`.
+
+> [!NOTE]
+> Bodies don't spin, and a hundred of them or so, all bumping into each other, is fine - a thousand isn't.
 
 #### Textures, fonts & sounds
 
@@ -426,6 +470,8 @@ All in the [examples](examples) folder - from the simplest, to... whole games:
 | 10 | [3D](examples/10-3d.art) | a camera that goes round & round, and a wave of cubes |
 | 11 | [Arcade](examples/11-arcade.art) | catch the stars! a score, lives, levels - and sounds |
 | 12 | [Platformer](examples/12-platformer.art) | jumping from platform to platform: a sprite sheet that walks, gravity, coins - and a view that follows |
+| 13 | [Robot](examples/13-robot.art) | a 3D model that walks around, and waves at you |
+| 14 | [Slingshot](examples/14-slingshot.art) | pull, aim & let go: a pile of crates, and some physics |
 | 15 | [Lights](examples/15-lights.art) | a dark cellar & a torch: canvases, a shader, and colors that add up |
 
 To run any of them:
@@ -1486,12 +1532,18 @@ Draw given model (made with `model`) in 3D, at given point - inside a `camera`.
 | `.turned` | *:integer*, *:floating* | turn it by given degrees, around its vertical axis |
 | `.tint` | *:color* | multiply its colors by given one (default: #white = as it is) |
 | `.wires` | *:logical* | just its wires |
+| `.doing` | *:literal*, *:string*, *:integer* | one of its animations, by name - or number (without it: the way it was left) |
+| `.speed` | *:integer*, *:floating* | ...faster, or slower (default: 1) |
+| `.since` | *:integer*, *:floating* | ...when it started (default: 0 - see: `elapsed`) |
+| `.once` | *:logical* | ...just once: & then, it stays there |
 
 ###### Examples
 
 ```arturo
 figure ship [0 0 0]
 figure.scale: 2.turned: 90 * elapsed ship [3 0 0]
+figure.doing: 'walk robot @[x 0 0]
+figure.doing: 'jump.since: jumped.once robot [0 0 0]
 ```
 
 ##### sphere
@@ -1593,6 +1645,68 @@ Do given shapes touch? each one: a point [x y], a circle [x y radius] - or a box
 if touching? @[mouse\x mouse\y] @[x y 40 40] -> print "got it!"
 if touching? @[x y 40 40] @[enemy\x enemy\y 30 30] -> lives: lives - 1
 if touching? @[ball\x ball\y 10] @[paddle 420 80 10] -> bounce
+```
+
+#### Physics
+
+##### body
+
+###### Description
+
+Make something that falls, slides, bounces & bumps into others, with `simulate`: a circle [x y radius] - or a box [x y width height]. It has an `x` & a `y` (a box: of its top-left corner), a `dx` & a `dy` (its speed: points per second), a `radius` - or a `width` & `height`; after `simulate`, what it's `touching` - & if it's `grounded?`.
+
+###### Usage
+
+<pre>
+<b>body</b> <ins>shape</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fixed` | *:logical* | it never moves, whatever bumps into it: the ground, a wall |
+| `.bounce` | *:integer*, *:floating* | how much of its speed it keeps, when it hits something: from 0 to 1 (default: 0) |
+| `.friction` | *:integer*, *:floating* | how fast it stops, sliding: from 0 - ice! - to 1 (default: 0.3) |
+| `.weight` | *:integer*, *:floating* | how hard it is to push (default: as much as its area) |
+
+###### Returns
+
+- *:body*
+
+###### Examples
+
+```arturo
+ground: body.fixed [0 400 800 50]
+ball: body.bounce: 0.8 [400 50 20]
+ball\dx: 200                        ; (thrown, to the right)
+```
+
+##### simulate
+
+###### Description
+
+Let time go by, for given bodies (made with `body`): they fall, slide, bounce & push each other around - until the next frame.
+
+###### Usage
+
+<pre>
+<b>simulate</b> <ins>bodies</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gravity` | *:integer*, *:floating* | how fast they fall (default: 900 - with 0: seen from above, nothing does) |
+| `.seconds` | *:integer*, *:floating* | how much time goes by (default: `delta`) |
+
+###### Examples
+
+```arturo
+simulate @[ground ball crate]
+circle ball\x ball\y ball\radius
+box crate\x crate\y crate\width crate\height
 ```
 
 #### The screen
@@ -1762,7 +1876,7 @@ label.font: fancy.size: 64 10 10 "Hello!"
 
 ###### Description
 
-Load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d).
+Load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d) - with its animations, if it has any.
 
 ###### Usage
 
@@ -1779,6 +1893,10 @@ Load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d).
 ```arturo
 ship: model "ship.glb"
 figure ship [0 0 0]
+
+robot: model "robot.glb"
+print robot\animations                ; idle walk wave
+figure.doing: 'walk robot [0 0 0]
 ```
 
 ##### shader
