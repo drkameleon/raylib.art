@@ -40,19 +40,26 @@ pressed?: method.public [key :literal][
     ;; description: « has given key (or mouse button, or gamepad button) just been pressed - in this very frame?
     ;; options: [
     ;;      gamepad: :integer « for a gamepad button: which gamepad (default: 0 - the first one)
+    ;;      repeating: :logical « ...or held down long enough, that it repeats - like when typing (for keys)
     ;; ]
     ;; returns: :logical
     ;; example: {
     ;;      if pressed? 'space -> jump
     ;;      if pressed?.gamepad: 1 'padA -> jump        ; (on the second gamepad)
+    ;;      if pressed?.repeating 'down -> choice: choice + 1
     ;; }
+    repeating: true = attr 'repeating
     padButton: \padButtonFor key
     unless null? padButton ->
         return \raylib\isGamepadButtonPressed \whichGamepad attr 'gamepad padButton
 
     button: \buttonFor key
-    (null? button)? -> \raylib\isKeyPressed \keyFor key
-                    -> \raylib\isMouseButtonPressed button
+    unless null? button ->
+        return \raylib\isMouseButtonPressed button
+
+    code: \keyFor key
+    if and? repeating \raylib\isKeyPressedRepeat code -> return true
+    \raylib\isKeyPressed code
 ]
 
 released?: method.public [key :literal][
@@ -74,13 +81,27 @@ released?: method.public [key :literal][
 ]
 
 mouse: method.public [][
-    ;; description: « get position of the mouse
+    ;; description: « get position of the mouse (inside a `view`: where it points, in that world)
     ;; returns: :dictionary
     ;; example: {
     ;;      circle.fill: #red mouse\x mouse\y 10
     ;; }
     position: \raylib\getMousePosition
+    unless null? \viewing [
+        position: \raylib\getScreenToWorld2D (\point (position\x / \dots) (position\y / \dots)) \viewing
+        return #[x: position\x y: position\y]
+    ]
     #[x: position\x // \dots y: position\y // \dots]
+]
+
+motion: method.public [][
+    ;; description: « get how far the mouse moved, since the previous frame
+    ;; returns: :dictionary
+    ;; example: {
+    ;;      if down? 'rightButton -> heading: heading + motion\x       ; (dragging: turning)
+    ;; }
+    travel: \raylib\getMouseDelta
+    #[x: travel\x / \dots y: travel\y / \dots]
 ]
 
 mouse?: method.public [][
@@ -158,4 +179,24 @@ typed: method.public [][
         code: \raylib\getCharPressed
     ]
     text
+]
+
+dropped: method.public [][
+    ;; description: « get the files dropped on the window, since the previous frame: where they are (or none)
+    ;; returns: :block
+    ;; example: {
+    ;;      loop dropped 'file -> pictures: pictures ++ @[texture file]
+    ;; }
+    unless \raylib\isFileDropped -> return []
+
+    ; (C gives us a list of them: each one, read on its own -
+    ; `TextJoin`, given just where it is, gives it back)
+    pathAt: foreign 'TextJoin [at :csize count :cint glue :string] :string
+    files: \raylib\loadDroppedFiles
+    wide: size to.as: :csize :binary 0
+    paths: (zero? files\count)? -> []
+                                -> map 0..(files\count - 1) 'i ->
+                                       call 'pathAt @[files\paths + wide * i 1 ""]
+    \raylib\unloadDroppedFiles files
+    paths
 ]

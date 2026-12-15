@@ -55,3 +55,70 @@ scaled: method.public.inline [_factor _action :block][
     do _action
     \raylib\rlPopMatrix
 ]
+
+view: method.public.inline [_at :block _action :block][
+    ;; description: « look at given point of a bigger world: it's in the middle of the screen, with whatever's in given block around it - & the `mouse`, too: it's where it points, in that world
+    ;; options: [
+    ;;      zoom: :integer :floating « bigger, or smaller (default: 1)
+    ;;      turned: :integer :floating « the world, turned by given degrees - clockwise
+    ;; ]
+    ;; example: {
+    ;;      view.zoom: 2 @[hero\x hero\y] [
+    ;;          box.fill: #green 0 400 2000 40       ; (the ground: wider than the screen)
+    ;;          circle.fill: #gold hero\x hero\y 10
+    ;;      ]
+    ;; }
+    \beginView _at attrs
+    do _action
+    \endView
+]
+
+clipped: method.public.inline [_x _y _width _height _action :block][
+    ;; description: « draw whatever's in given block - only inside given box: anything outside it, is cut off (the box: on the screen - wherever things are moved)
+    ;; example: {
+    ;;      box.stroke: #white 20 20 200 100
+    ;;      clipped 20 20 200 100 [
+    ;;          label 30 30 story               ; (whatever doesn't fit: cut off)
+    ;;      ]
+    ;; }
+    \beginClip @[_x _y _width _height]
+    do _action
+    \endClip
+]
+
+blended: method.public.inline [_way _action :block][
+    ;; description: « draw whatever's in given block, blended with what's already there - given way: 'additive (adding up: light, glow, fire) or 'multiplied (darkening: shadows)
+    ;; example: {
+    ;;      blended 'additive [
+    ;;          loop sparks 'spark -> circle.fill: #FF800060 spark\x spark\y 8
+    ;;      ]
+    ;; }
+    \beginBlend _way
+    do _action
+    \endBlend
+]
+
+onto: method.public.inline [_sheet :loadedTexture _action :block][
+    ;; description: « draw whatever's in given block on given canvas (see: `canvas`), instead of the screen - in a frame, or once in .setup: it's kept, until drawn over
+    ;; example: {
+    ;;      onto minimap [
+    ;;          background #black
+    ;;          loop walls 'wall -> box.fill: #gray wall\x / 10 wall\y / 10 2 2
+    ;;      ]
+    ;; }
+    \beginOnto _sheet
+    do _action
+    \endOnto
+]
+
+shaded: method.public.inline [_shader :loadedShader _action :block][
+    ;; description: « draw whatever's in given block through given shader (see: `shader`)
+    ;; example: {
+    ;;      shaded glow [
+    ;;          circle.fill: #white 400 300 50
+    ;;      ]
+    ;; }
+    \beginShaded _shader
+    do _action
+    \endShaded
+]
