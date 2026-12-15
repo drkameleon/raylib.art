@@ -21,7 +21,7 @@ chosen: 2
 
 ; (something to start with)
 ink: #[x: #crimson o: #white]
-canvas: map [
+artwork: map [
     "................"
     "................"
     "...xxx....xxx..."
@@ -44,7 +44,7 @@ canvas: map [
 ]
 
 scene "Paint" 800 450 .setup: [
-    picture: texture canvas
+    picture: texture artwork
 ] [
     ; which cell is the mouse over? (if any)
     x: floor (mouse\x - corner\0) / cell
@@ -57,9 +57,9 @@ scene "Paint" 800 450 .setup: [
         if down? 'leftButton  -> brush: colors\[chosen]
         if down? 'rightButton -> brush: transparent
         if and? -> not? null? brush
-                -> brush <> canvas\[y]\[x] [
-            set canvas\[y] x brush
-            paint picture canvas
+                -> brush <> artwork\[y]\[x] [
+            set artwork\[y] x brush
+            paint picture artwork
         ]
     ]
 
@@ -73,10 +73,10 @@ scene "Paint" 800 450 .setup: [
 
     background #dimgray
 
-    ; the canvas: a checkerboard, where there's nothing
+    ; the artwork: a checkerboard, where there's nothing
     loop 0..edge 'row [
         loop 0..edge 'column [
-            tint: canvas\[row]\[column]
+            tint: artwork\[row]\[column]
             if tint = transparent ->
                 tint: (even? row + column)? -> #darkgray -> #silver
             box.fill: tint corner\0 + column * cell, corner\1 + row * cell, cell - 1, cell - 1
