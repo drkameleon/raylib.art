@@ -31,6 +31,8 @@ camera: method.public.inline [_eye :block _target :block _action :block][
     \fov: (attr 'fov) ?? 45
     \projection: (attr 'orthographic)? -> 'orthographic -> 'perspective
     \needsFrame "camera"
+    unless null? \viewing ->
+        throw.as: raylibMisused "`camera` is 3D: not inside a `view`, please"
 
     \lens: to :camera3D @[
         \vector3 _eye
