@@ -67,6 +67,7 @@
       - [moved](#moved)
       - [turned](#turned)
       - [scaled](#scaled)
+      - [blended](#blended)
    - [3D](#3d)
       - [camera](#camera)
       - [cube](#cube)
@@ -169,6 +170,14 @@ box.stroke: #white.thickness: 3 200 60 80 80
 polygon.fill: #tomato [[350 140] [400 60] [450 140]]
 line.stroke: #skyblue 0 200 800 200
 label.size: 30.fill: #orange 500 80 "Hi there!"
+```
+
+...and they can be `blended` with what's already there: added up (`'additive` - light, glow, fire) or multiplied (`'multiplied` - shadows, darkness):
+
+```arturo
+blended 'additive [
+    loop sparks 'spark -> circle.fill: #FF800060 spark\x spark\y 8
+]
 ```
 
 Colors are Arturo's own (`#red`, `#FF8800`, `#FF880080` - with transparency), and so are points: just numbers. 
@@ -1145,6 +1154,27 @@ Draw whatever's in given block, bigger or smaller by given factor.
 
 ```arturo
 scaled 2 [ circle 10 10 5 ]             ; (= circle 20 20 10)
+```
+
+##### blended
+
+###### Description
+
+Draw whatever's in given block, blended with what's already there - given way: 'additive (adding up: light, glow, fire) or 'multiplied (darkening: shadows).
+
+###### Usage
+
+<pre>
+<b>blended</b> <ins>way</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Examples
+
+```arturo
+blended 'additive [
+    loop sparks 'spark -> circle.fill: #FF800060 spark\x spark\y 8
+]
 ```
 
 #### 3D
