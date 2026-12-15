@@ -33,9 +33,9 @@ touching?: method.public [one :block other :block][
     case ~"|size one| & |size other|" [
         "2 & 2" -> and? one\0 = other\0 one\1 = other\1
         "2 & 3" -> \raylib\checkCollisionPointCircle at \point other\0 other\1 other\2
-        "2 & 4" -> \raylib\checkCollisionPointRec at to :rectangle other
+        "2 & 4" -> \raylib\checkCollisionPointRec at other
         "3 & 3" -> \raylib\checkCollisionCircles at one\2 \point other\0 other\1 other\2
-        "3 & 4" -> \raylib\checkCollisionCircleRec at one\2 to :rectangle other
-        "4 & 4" -> \raylib\checkCollisionRecs to :rectangle one to :rectangle other
+        "3 & 4" -> \raylib\checkCollisionCircleRec at one\2 other
+        "4 & 4" -> \raylib\checkCollisionRecs one other
     ]
 ]

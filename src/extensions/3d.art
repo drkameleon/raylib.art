@@ -34,7 +34,7 @@ camera: method.public.inline [_eye :block _target :block _action :block][
     unless null? \viewing ->
         throw.as: raylibMisused "`camera` is 3D: not inside a `view`, please"
 
-    \lens: to :camera3D @[
+    \lens: to :camera3D [
         \vector3 _eye
         \vector3 _target
         \vector3 [0 1 0]
