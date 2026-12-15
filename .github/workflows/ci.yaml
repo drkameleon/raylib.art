@@ -1,4 +1,6 @@
 name: "CI"
+
+# (Linux & Windows - as for macOS: macos.yaml)
 on:
   push:
     branches:
@@ -36,20 +38,13 @@ jobs:
       fail-fast: false
       matrix:
         raylib: ['5.5', '6.2']
-        name: [Linux, macOS, Windows]
+        name: [Linux, Windows]
         include:
           - name: Linux
             runner: ubuntu-latest
             os: linux
             arch: amd64
             build: linux_amd64
-          # (a runner here has no graphics card - so, no OpenGL,
-          # no window: only what can be checked without one)
-          - name: macOS
-            runner: macos-latest
-            os: macos
-            arch: arm64
-            build: macos
           - name: Windows
             runner: windows-latest
             os: windows
@@ -90,8 +85,7 @@ jobs:
           folder="raylib-${{ matrix.raylib }}_${{ matrix.build }}"
 
           # (wherever a library is looked for anyway: right next to
-          # arturo.exe, on Windows - /usr/local/lib, for the rest: a
-          # DYLD_LIBRARY_PATH wouldn't even survive a system shell, on a mac)
+          # arturo.exe, on Windows - /usr/local/lib, on Linux)
           case "${{ matrix.os }}" in
               windows)
                   cp "$folder/lib/raylib.dll" "$(dirname "$(which arturo)")/"
@@ -101,12 +95,6 @@ jobs:
                   tar xzf "$folder.tar.gz"
                   sudo cp -a "$folder"/lib/libraylib.so* /usr/local/lib/
                   sudo ldconfig
-                  ;;
-              macos)
-                  gh release download ${{ matrix.raylib }} -R raysan5/raylib -p "$folder.tar.gz"
-                  tar xzf "$folder.tar.gz"
-                  sudo mkdir -p /usr/local/lib
-                  sudo cp -a "$folder"/lib/libraylib*.dylib /usr/local/lib/
                   ;;
           esac
 
@@ -124,19 +112,13 @@ jobs:
         with:
           deployment-choice: '1'
 
-      # (raylib 5.5 itself aborts, when there's no window to be made)
-      - name: "Without a screen (macOS)"
-        if: matrix.os == 'macos'
-        run: arturo tests/screenless.art ${{ matrix.raylib == '5.5' && '--no-window' || '' }}
-
       - name: "Check every word"
-        if: matrix.os != 'macos'
         run: |
           if [ "${{ matrix.os }}" = "linux" ]; then run="xvfb-run -a"; fi
           $run arturo tests/check.art
 
       - name: "Run every example"
-        if: ${{ !cancelled() && matrix.os != 'macos' }}
+        if: ${{ !cancelled() }}
         run: |
           if [ "${{ matrix.os }}" = "linux" ]; then run="xvfb-run -a"; fi
           $run arturo tests/examples.art --screenshots
