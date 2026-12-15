@@ -20,11 +20,12 @@ define :loadedTexture [
         \raw: raw
         \width: raw\width
         \height: raw\height
+        \target: null                   ; (a canvas: what's drawn on it - its texture is \raw)
         \over?: false
     ]
     string: method [][
-        (\over?)? -> "<texture: unloaded>"
-                  -> ~"<texture: |\width|x|\height|>"
+        (\over?)? -> ~"<|\kind|: unloaded>"
+                  -> ~"<|\kind|: |\width|x|\height|>"
     ]
 ]
 

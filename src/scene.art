@@ -30,12 +30,12 @@ define :scene extended [
 
         ; .pixelated: everything's drawn on a smaller canvas - & then shown, bigger
         \dots: dots ?? 1                ; (how many dots on the screen, for every pixel of it)
-        \canvas: null
+        \pixelCanvas: null
         \later: null                    ; (a screenshot, for when the canvas is shown)
         unless null? dots [
-            \canvas: raylib\loadRenderTexture (raylib\getScreenWidth) / dots
+            \pixelCanvas: raylib\loadRenderTexture (raylib\getScreenWidth) / dots
                                                (raylib\getScreenHeight) / dots
-            unless raylib\isRenderTextureValid \canvas ->
+            unless raylib\isRenderTextureValid \pixelCanvas ->
                 throw.as: raylibWindowFailed "couldn't make a canvas, for .pixelated"
         ]
 
@@ -45,6 +45,10 @@ define :scene extended [
         \frames: 0
         \drawing?: false
         \in3D?: false
+        \viewing: null                 ; (inside a `view`: its 2D camera)
+        \clipping?: false              ; (inside a `clipped`)
+        \blends: []                    ; (inside `blended` blocks: their ways, innermost last)
+        \onCanvas: null                ; (inside an `onto`: that canvas)
         \stopped?: false
 
         \defaultFont: raylib\getFontDefault
@@ -77,8 +81,8 @@ define :scene extended [
 
     ; (not in `run` itself, either of them: there, a variable would be the caller's)
     beginFrame: method [][
-        (null? \canvas)? -> \raylib\beginDrawing
-                         -> \raylib\beginTextureMode \canvas
+        (null? \pixelCanvas)? -> \raylib\beginDrawing
+                              -> \raylib\beginTextureMode \pixelCanvas
         \drawing?: true
     ]
 
@@ -88,14 +92,14 @@ define :scene extended [
         \raylib\endTextureMode
         \raylib\beginDrawing
         \raylib\clearBackground \rgba #black
-        \raylib\drawTexturePro \canvas\texture
-            to :rectangle @[0 0 \canvas\texture\width neg \canvas\texture\height]
+        \raylib\drawTexturePro \pixelCanvas\texture
+            to :rectangle @[0 0 \pixelCanvas\texture\width neg \pixelCanvas\texture\height]
             to :rectangle @[0 0 \raylib\getScreenWidth \raylib\getScreenHeight]
             (\point 0 0) 0 \rgba #white
     ]
 
     endFrame: method [][
-        unless null? \canvas [
+        unless null? \pixelCanvas [
             \showCanvas
             unless null? \later [
                 \saveScreen \later
@@ -148,8 +152,11 @@ define :scene extended [
 
     ; options for shapes: if neither .fill nor .stroke
     ; is there, it's filled - with white
+    ; (& just .fill, or .stroke: white, too)
     styleFrom: method [options][
         style: extend #[fill: null stroke: null thickness: 1] options
+        if true = style\fill -> style\fill: #white
+        if true = style\stroke -> style\stroke: #white
         if and? null? style\fill null? style\stroke ->
             style\fill: #white
         style
@@ -232,8 +239,103 @@ define :scene extended [
     ]
 
     needsFrame: method [word][
-        unless \drawing? ->
-            throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup"
+        unless or? \drawing? not? null? \onCanvas ->
+            throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup (unless it's `onto` a canvas)"
+    ]
+
+    ; drawing on given canvas - instead of the screen (the .pixelated
+    ; canvas, if there's one: put aside, & back when it's over)
+    beginOnto: method [sheet][
+        unless sheet\kind = 'canvas ->
+            throw.as: raylibMisused "`onto` draws on a canvas, made with `canvas` - not on a texture"
+        \usable sheet
+        unless null? \onCanvas ->
+            throw.as: raylibMisused "one `onto` at a time, please"
+        if \in3D? ->
+            throw.as: raylibMisused "`onto` draws on a canvas: not inside a `camera`, please"
+        if or? \clipping? not? null? \viewing ->
+            throw.as: raylibMisused "`onto` draws on a canvas: not inside a `view` or a `clipped`, please (but: either of them, inside it)"
+        if and? \drawing? not? null? \pixelCanvas ->
+            \raylib\endTextureMode
+        ; (inside a `moved`, say: that's for the screen - not for what's on the canvas)
+        \raylib\rlPushMatrix
+        \raylib\rlLoadIdentity
+        \raylib\beginTextureMode sheet\target
+        \onCanvas: sheet
+    ]
+
+    endOnto: method [][
+        \raylib\endTextureMode
+        \onCanvas: null
+        if and? \drawing? not? null? \pixelCanvas ->
+            \raylib\beginTextureMode \pixelCanvas
+        ; (raylib has just left what's `moved` for the view itself:
+        ; one more push & pop, & it's back to it)
+        \raylib\rlPushMatrix
+        \raylib\rlPopMatrix
+        \raylib\rlPopMatrix
+    ]
+
+    ; a 2D camera: given point, in the middle of the screen
+    beginView: method [at options][
+        \needsFrame "view"
+        unless and? 2 = size at
+                    every? at 'n -> or? integer? n floating? n ->
+            throw.as: raylibMisused ~"`view` looks at a point: [x y] - numbers (@[x y], for variables) - not |at|"
+        unless null? \viewing ->
+            throw.as: raylibMisused "one `view` at a time, please"
+        if \in3D? ->
+            throw.as: raylibMisused "`view` is 2D: not inside a `camera`, please"
+
+        ; (the middle: of the canvas, if we're drawing on one)
+        [wide tall]: (null? \onCanvas)? -> @[\width \height]
+                                        -> @[\onCanvas\width \onCanvas\height]
+        \viewing: to :camera2D @[
+            \point wide / 2 tall / 2
+            \point at\0 at\1
+            (key? options 'turned)? -> options\turned -> 0
+            (key? options 'zoom)? -> options\zoom -> 1
+        ]
+        \raylib\beginMode2D \viewing
+    ]
+
+    endView: method [][
+        \raylib\endMode2D
+        \viewing: null
+    ]
+
+    ; only inside given box [x y width height], is anything drawn
+    beginClip: method [area][
+        \needsFrame "clipped"
+        unless every? area 'n -> or? integer? n floating? n ->
+            throw.as: raylibMisused ~"`clipped` takes a box: x, y, width & height - numbers, not |area|"
+        if \clipping? ->
+            throw.as: raylibMisused "one `clipped` at a time, please"
+        [left top wide tall]: map area 'n -> to :integer round n
+        \raylib\beginScissorMode left top wide tall
+        \clipping?: true
+    ]
+
+    endClip: method [][
+        \raylib\endScissorMode
+        \clipping?: false
+    ]
+
+    ; drawing blended, given way - & when its block is over,
+    ; back to the way before it (if it was inside another one)
+    beginBlend: method [way][
+        \needsFrame "blended"
+        ways: #[additive: "additive" multiplied: "multiplied"]
+        unless key? ways way ->
+            throw.as: raylibMisused ~"`blended` takes 'additive or 'multiplied - not |way|"
+        \blends: \blends ++ ways\[way]
+        \raylib\beginBlendMode \raylib\blendMode\[last \blends]
+    ]
+
+    endBlend: method [][
+        \blends: chop \blends
+        (empty? \blends)? -> \raylib\endBlendMode
+                          -> \raylib\beginBlendMode \raylib\blendMode\[last \blends]
     ]
 
     needs3D: method [word][
