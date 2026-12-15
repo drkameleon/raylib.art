@@ -70,6 +70,7 @@
       - [view](#view)
       - [clipped](#clipped)
       - [blended](#blended)
+      - [onto](#onto)
    - [3D](#3d)
       - [camera](#camera)
       - [cube](#cube)
@@ -85,6 +86,7 @@
    - [Resources](#resources)
       - [texture](#texture)
       - [paint](#paint)
+      - [canvas](#canvas)
       - [font](#font)
       - [model](#model)
       - [sound](#sound)
@@ -311,6 +313,17 @@ ghost: texture.palette: #[o: #white x: #black] [
     "o.o.o"
 ]
 sprite.scale: 8 ghost 100 100
+```
+
+...or a `canvas`: a texture you draw on yourself, with `onto` - once, in `.setup`, for something that never changes (or whenever you like) - and then show, like any other:
+
+```arturo
+minimap: canvas 200 150
+onto minimap [
+    background #black
+    loop walls 'wall -> box.fill: #gray wall\x / 10 wall\y / 10 2 2
+]
+sprite minimap 590 10
 ```
 
 ...and sounds can be made from scratch too:
@@ -1254,6 +1267,28 @@ blended 'additive [
 ]
 ```
 
+##### onto
+
+###### Description
+
+Draw whatever's in given block on given canvas (see: `canvas`), instead of the screen - in a frame, or once in .setup: it's kept, until drawn over.
+
+###### Usage
+
+<pre>
+<b>onto</b> <ins>sheet</ins> <i>:loadedTexture</i>
+     <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Examples
+
+```arturo
+onto minimap [
+    background #black
+    loop walls 'wall -> box.fill: #gray wall\x / 10 wall\y / 10 2 2
+]
+```
+
 #### 3D
 
 ##### camera
@@ -1547,6 +1582,34 @@ Replace every pixel of given texture, with given rows of colors.
 ```arturo
 board: texture [[#black #black] [#black #black]]
 paint board [[#white #black] [#black #white]]
+```
+
+##### canvas
+
+###### Description
+
+Make a canvas of given size: a texture to draw on, with `onto` - & to show, like any other, with `sprite`.
+
+###### Usage
+
+<pre>
+<b>canvas</b> <ins>wide</ins> <i>:integer</i>
+       <ins>tall</ins> <i>:integer</i>
+</pre>
+
+###### Returns
+
+- *:loadedTexture*
+
+###### Examples
+
+```arturo
+scene "Map" 800 600 .setup: [
+    minimap: canvas 200 150
+    onto minimap [ background #black ]      ; (drawn once: kept)
+] [
+    sprite minimap 590 10
+]
 ```
 
 ##### font

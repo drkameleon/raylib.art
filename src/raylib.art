@@ -95,6 +95,7 @@ export module [
             unless null? resource\raw [
                 case resource\kind [
                     'texture -> \raylib\unloadTexture resource\raw
+                    'canvas  -> \raylib\unloadRenderTexture resource\target
                     'font    -> \raylib\unloadFont resource\raw
                     'sound   -> \raylib\unloadSound resource\raw
                     'music   -> \raylib\unloadMusicStream resource\raw
@@ -104,8 +105,8 @@ export module [
             resource\over?: true
         ]
 
-        unless null? \current\canvas ->
-            \raylib\unloadRenderTexture \current\canvas
+        unless null? \current\pixelCanvas ->
+            \raylib\unloadRenderTexture \current\pixelCanvas
         if \current\audio? -> \raylib\closeAudioDevice
         \raylib\closeWindow
         \current: null

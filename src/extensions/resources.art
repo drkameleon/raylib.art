@@ -71,6 +71,28 @@ paint: method.public [picture :loadedTexture source :block][
     \raylib\updateTexture raw \pixelsFrom rows
 ]
 
+canvas: method.public [wide :integer tall :integer][
+    ;; description: « make a canvas of given size: a texture to draw on, with `onto` - & to show, like any other, with `sprite`
+    ;; returns: :loadedTexture
+    ;; example: {
+    ;;      scene "Map" 800 600 .setup: [
+    ;;          minimap: canvas 200 150
+    ;;          onto minimap [ background #black ]      ; (drawn once: kept)
+    ;;      ] [
+    ;;          sprite minimap 590 10
+    ;;      ]
+    ;; }
+    unless and? wide > 0 tall > 0 ->
+        throw.as: raylibMisused ~"a canvas has a size: a width & a height, over 0 - not |wide|x|tall|"
+    target: \raylib\loadRenderTexture wide tall
+    unless \raylib\isRenderTextureValid target ->
+        throw.as: raylibWindowFailed ~"couldn't make a canvas of |wide|x|tall|"
+    sheet: to :loadedTexture @[target\texture]
+    sheet\kind: 'canvas
+    sheet\target: target
+    \keep sheet
+]
+
 font: method.public [file :string][
     ;; description: « load a font file (.ttf, .otf...) - to be used with `label`
     ;; options: [

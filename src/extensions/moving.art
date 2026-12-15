@@ -97,3 +97,16 @@ blended: method.public.inline [_way _action :block][
     do _action
     \endBlend
 ]
+
+onto: method.public.inline [_sheet :loadedTexture _action :block][
+    ;; description: « draw whatever's in given block on given canvas (see: `canvas`), instead of the screen - in a frame, or once in .setup: it's kept, until drawn over
+    ;; example: {
+    ;;      onto minimap [
+    ;;          background #black
+    ;;          loop walls 'wall -> box.fill: #gray wall\x / 10 wall\y / 10 2 2
+    ;;      ]
+    ;; }
+    \beginOnto _sheet
+    do _action
+    \endOnto
+]

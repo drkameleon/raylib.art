@@ -59,6 +59,7 @@ endBlendMode:       foreign 'EndBlendMode       [] :nothing
 ; (from rlgl.h - also part of the library)
 rlPushMatrix:            foreign 'rlPushMatrix            [] :nothing
 rlPopMatrix:             foreign 'rlPopMatrix             [] :nothing
+rlLoadIdentity:          foreign 'rlLoadIdentity          [] :nothing
 rlTranslatef:            foreign 'rlTranslatef            [x :f32 y :f32 z :f32] :nothing
 rlRotatef:               foreign 'rlRotatef               [angle :f32 x :f32 y :f32 z :f32] :nothing
 rlScalef:                foreign 'rlScalef                [x :f32 y :f32 z :f32] :nothing
