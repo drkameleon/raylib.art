@@ -47,6 +47,8 @@ define :loadedModel [
         \kind: 'model
         \raw: raw
         \meshes: raw\meshCount
+        \animations: []                 ; (their names: for `figure.doing:`)
+        \moves: []                      ; (...& what raylib knows about each one)
         \over?: false
     ]
     string: method [][

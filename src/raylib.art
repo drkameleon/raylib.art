@@ -89,6 +89,11 @@ export module [
         (key? options 'setup)? -> options\setup -> []
     ]
 
+    unloadShape: method [shape][
+        unless empty? shape\moves -> \raylib\unloadModelAnimations shape\list size shape\moves
+        \raylib\unloadModel shape\raw
+    ]
+
     ; everything the scene loaded is unloaded - and it's over for them, too
     close: method [][
         if \current\drawing? -> \raylib\endDrawing
@@ -101,7 +106,7 @@ export module [
                     'font    -> \raylib\unloadFont resource\raw
                     'sound   -> \raylib\unloadSound resource\raw
                     'music   -> \raylib\unloadMusicStream resource\raw
-                    'model   -> \raylib\unloadModel resource\raw
+                    'model   -> \unloadShape resource
                     'shader  -> \raylib\unloadShader resource\raw
                 ]
             ]
