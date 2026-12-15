@@ -473,6 +473,7 @@ All in the [examples](examples) folder - from the simplest, to... whole games:
 | 13 | [Robot](examples/13-robot.art) | a 3D model that walks around, and waves at you |
 | 14 | [Slingshot](examples/14-slingshot.art) | pull, aim & let go: a pile of crates, and some physics |
 | 15 | [Lights](examples/15-lights.art) | a dark cellar & a torch: canvases, a shader, and colors that add up |
+| 16 | [Pac-Man](examples/16-pacman.art) | the good old one: a maze, four ghosts, each with a mind of its own - with the arrows, or a gamepad |
 
 To run any of them:
 
