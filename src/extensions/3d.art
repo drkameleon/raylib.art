@@ -32,7 +32,7 @@ camera: method.public.inline [_eye :block _target :block _action :block][
     \projection: (attr 'orthographic)? -> 'orthographic -> 'perspective
     \needsFrame "camera"
 
-    \view: to :camera3D @[
+    \lens: to :camera3D @[
         \vector3 _eye
         \vector3 _target
         \vector3 [0 1 0]
@@ -40,7 +40,7 @@ camera: method.public.inline [_eye :block _target :block _action :block][
         \raylib\cameraProjection\[\projection]
     ]
 
-    \raylib\beginMode3D \view
+    \raylib\beginMode3D \lens
     \in3D?: true
     do _action
     \in3D?: false
