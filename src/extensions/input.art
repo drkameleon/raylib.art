@@ -40,19 +40,26 @@ pressed?: method.public [key :literal][
     ;; description: « has given key (or mouse button, or gamepad button) just been pressed - in this very frame?
     ;; options: [
     ;;      gamepad: :integer « for a gamepad button: which gamepad (default: 0 - the first one)
+    ;;      repeating: :logical « ...or held down long enough, that it repeats - like when typing (for keys)
     ;; ]
     ;; returns: :logical
     ;; example: {
     ;;      if pressed? 'space -> jump
     ;;      if pressed?.gamepad: 1 'padA -> jump        ; (on the second gamepad)
+    ;;      if pressed?.repeating 'down -> choice: choice + 1
     ;; }
+    repeating: true = attr 'repeating
     padButton: \padButtonFor key
     unless null? padButton ->
         return \raylib\isGamepadButtonPressed \whichGamepad attr 'gamepad padButton
 
     button: \buttonFor key
-    (null? button)? -> \raylib\isKeyPressed \keyFor key
-                    -> \raylib\isMouseButtonPressed button
+    unless null? button ->
+        return \raylib\isMouseButtonPressed button
+
+    code: \keyFor key
+    if and? repeating \raylib\isKeyPressedRepeat code -> return true
+    \raylib\isKeyPressed code
 ]
 
 released?: method.public [key :literal][
