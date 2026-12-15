@@ -249,7 +249,7 @@ define :scene extended [
     beginOnto: method [sheet][
         unless sheet\kind = 'canvas ->
             throw.as: raylibMisused "`onto` draws on a canvas, made with `canvas` - not on a texture"
-        \usable sheet
+        discard \usable sheet
         unless null? \onCanvas ->
             throw.as: raylibMisused "one `onto` at a time, please"
         if \in3D? ->

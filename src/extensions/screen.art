@@ -52,11 +52,7 @@ screenshot: method.public [file :string][
     \needsFrame "screenshot"
 
     ; (.pixelated: the window shows the canvas once the frame is over - so, it's saved then)
-    unless null? \pixelCanvas [
-        \later: file
-        return null
-    ]
-    \saveScreen file
+    (null? \pixelCanvas)? [ \saveScreen file ][ \later: file ]
 ]
 
 saveScreen: method [file][

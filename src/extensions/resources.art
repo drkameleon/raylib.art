@@ -178,17 +178,19 @@ uniform: method.public [picked :loadedShader name :literal :string value][
 
     ; (a texture: raylib forgets it, once it's drawn - so it's
     ; kept, & given again by `shaded`, every time)
-    if is? :loadedTexture value [
-        \usable value
+    (is? :loadedTexture value)? [
+        discard \usable value
         picked\samplers\[to :string name]: value
         if \shading = picked -> \bindSamplers picked
-        return null
+    ][
+        ; (a color: 4 numbers, from 0 to 1)
+        \setNumbers raw spot (color? value)? -> map \rgba value 'part -> part / 255.0
+                                             -> value
     ]
+]
 
-    ; (a color: 4 numbers, from 0 to 1)
-    if color? value [
-        value: map \rgba value 'part -> part / 255.0
-    ]
+; (...a uniform's: one, or a few of them)
+setNumbers: method [raw spot value][
     numbers: (block? value)? -> value -> @[value]
     unless and? contains? 1..4 size numbers
                 every? numbers 'n -> or? integer? n floating? n ->
@@ -289,17 +291,17 @@ play: method.public [noise :loadedSound][
     pitch: (attr 'pitch) ?? 1.0
 
     raw: \usable noise
-    if null? raw -> return ø                    ; (nothing to play it with)
-
-    if noise\kind = 'music [
-        \raylib\setMusicVolume raw loudness
-        \raylib\setMusicPitch raw pitch
-        \raylib\playMusicStream raw
-        return ø
+    unless null? raw [                          ; (or: nothing to play it with)
+        (noise\kind = 'music)? [
+            \raylib\setMusicVolume raw loudness
+            \raylib\setMusicPitch raw pitch
+            \raylib\playMusicStream raw
+        ][
+            \raylib\setSoundVolume raw loudness
+            \raylib\setSoundPitch raw pitch
+            \raylib\playSound raw
+        ]
     ]
-    \raylib\setSoundVolume raw loudness
-    \raylib\setSoundPitch raw pitch
-    \raylib\playSound raw
 ]
 
 playing?: method.public [noise :loadedSound][
@@ -320,7 +322,8 @@ hush: method.public [noise :loadedSound][
     ;;      if pressed? 'm -> hush music
     ;; }
     raw: \usable noise
-    if null? raw -> return ø
-    (noise\kind = 'music)? -> \raylib\stopMusicStream raw
-                           -> \raylib\stopSound raw
+    unless null? raw [
+        (noise\kind = 'music)? -> \raylib\stopMusicStream raw
+                               -> \raylib\stopSound raw
+    ]
 ]
