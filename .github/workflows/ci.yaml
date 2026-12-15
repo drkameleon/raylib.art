@@ -140,6 +140,8 @@ jobs:
         run: |
           if [ "${{ matrix.os }}" = "linux" ]; then run="xvfb-run -a"; fi
           $run arturo tests/examples.art --screenshots
+          # (...& with somebody hitting keys, at random)
+          $run arturo tests/examples.art --monkey
 
       - name: "Keep the screenshots"
         if: always()

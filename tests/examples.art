@@ -4,6 +4,7 @@
 ;
 ;   arturo tests/examples.art                   all of them
 ;   arturo tests/examples.art 03 07             just these
+;   arturo tests/examples.art --monkey          + somebody hitting keys & buttons, at random
 ;   arturo tests/examples.art --screenshots     + their last frame, in screenshots/
 ;===============================================
 
@@ -12,6 +13,7 @@ import 'raylib!
 root: normalize relative ".."
 wanted: select arg 'value -> not? prefix? value "--"
 screenshots?: key? args "screenshots"
+monkey?: key? args "monkey"
 if screenshots? -> write.directory null ~"|root|/screenshots"
 
 ; (what they load, right where they expect it)
@@ -19,12 +21,14 @@ loop select list ~"|root|/examples" 'entry -> directory? entry 'folder ->
     copy.directory folder ~"|path\temp||last split.path folder|"
 
 examples: sort select list ~"|root|/examples" 'file -> suffix? file ".art"
+
+; (which ones: before we run any of them - they may use the same names)
+unless empty? wanted ->
+    examples: select examples 'file -> some? wanted 'w -> prefix? extract.filename file w
 failed: 0
 
 loop examples 'file [
     name: extract.filename file
-    if and? -> not? empty? wanted
-            -> not? some? wanted 'w -> prefix? name w -> continue
 
     ; the very same example - only, it stops on its own
     options: ".hidden .frames: 400"
@@ -34,6 +38,10 @@ loop examples 'file [
     code: replace source {/(?m)^scene /} ~"scene |options| "
     if code = source ->
         panic.unstyled ~"|name|: there's no `scene` at the start of a line - so, it wouldn't stop"
+
+    ; (is this key down? who knows!)
+    if monkey? ->
+        code: replace code {/\b(down|pressed|released)\?(\.\w+(: ?\w+)?)* '\w+/} "(zero? random 0 4)"
 
     ; (as a file - with the same name & lines: so that, if
     ; anything goes wrong, we know where exactly)

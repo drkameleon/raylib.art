@@ -32,8 +32,8 @@ scene "Robot" 800 450 .smooth.setup: [
     walking?: or? across <> 0 along <> 0
 
     if walking? [
-        x: clamp x + 2.2 * delta * across, neg room..room
-        z: clamp z + 2.2 * delta * along, neg room..room
+        x: clamp x + 2.2 * delta * across, (neg room)..room
+        z: clamp z + 2.2 * delta * along, (neg room)..room
 
         ; (he turns there little by little: & the short way round)
         wanted: (atan2 across along) * 180 / pi
