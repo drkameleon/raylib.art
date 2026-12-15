@@ -279,6 +279,23 @@ check "box, rounded" middle = #gold
 check "...without its corners" corner = #navy
 check "...but with its edges" edge = #gold
 
+clip: #[]
+scene.hidden.frames: 2 "clipped" 200 100 [
+    background #navy
+    clipped 50 20 100 60 [ box.fill: #gold 0 0 200 100 ]
+    clip\inside: pixel 100 50
+    clip\outside: pixel 10 10
+]
+check "clipped: drawn inside given box" clip\inside = #gold
+check "...& nothing outside it" clip\outside = #navy
+scene.hidden.frames: 2.pixelated: 2 "clipped" 200 100 [
+    background #navy
+    clipped 10 10 20 20 [ box.fill: #gold 0 0 100 50 ]
+    clip\inside: pixel 20 20
+    clip\outside: pixel 5 5
+]
+check "...even .pixelated" and? clip\inside = #gold clip\outside = #navy
+
 [atTop atBottom]: seenAt [ box.gradient: [#red #blue] 0 0 200 100 ] [[100 2] [100 97]]
 [leftmost rightmost]: seenAt [ box.gradient: [#red #blue].across 0 0 200 100 ] [[2 50] [197 50]]
 reddish?: function [c][ (extract c)\red > (extract c)\blue ]
@@ -487,6 +504,12 @@ misused "a gamepad that can't be there" [
 ]
 misused "a stick that isn't there" [
     scene.hidden.frames: 1 "x" 100 100 [ stick 'middle ]
+]
+misused "a clipped inside a clipped" [
+    scene.hidden.frames: 1 "x" 100 100 [ clipped 0 0 50 50 [ clipped 0 0 10 10 [] ] ]
+]
+misused "a clipped box, that isn't one" [
+    scene.hidden.frames: 1 "x" 100 100 [ clipped 0 0 "wide" 50 [] ]
 ]
 misused "a texture that isn't a rectangle" [
     scene.hidden.frames: 1 "x" 100 100 [ texture [[#red #red] [#red]] ]

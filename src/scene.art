@@ -45,6 +45,7 @@ define :scene extended [
         \frames: 0
         \drawing?: false
         \in3D?: false
+        \clipping?: false              ; (inside a `clipped`)
         \stopped?: false
 
         \defaultFont: raylib\getFontDefault
@@ -234,6 +235,23 @@ define :scene extended [
     needsFrame: method [word][
         unless \drawing? ->
             throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup"
+    ]
+
+    ; only inside given box [x y width height], is anything drawn
+    beginClip: method [area][
+        \needsFrame "clipped"
+        unless every? area 'n -> or? integer? n floating? n ->
+            throw.as: raylibMisused ~"`clipped` takes a box: x, y, width & height - numbers, not |area|"
+        if \clipping? ->
+            throw.as: raylibMisused "one `clipped` at a time, please"
+        [left top wide tall]: map area 'n -> to :integer round n
+        \raylib\beginScissorMode left top wide tall
+        \clipping?: true
+    ]
+
+    endClip: method [][
+        \raylib\endScissorMode
+        \clipping?: false
     ]
 
     needs3D: method [word][
