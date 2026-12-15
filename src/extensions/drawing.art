@@ -119,7 +119,8 @@ box: method.public [x y wide tall][
             \raylib\drawRectangleRounded area roundness 0 \rgba style\fill
         unless null? style\stroke ->
             \raylib\drawRectangleRoundedLinesEx area roundness 0 style\thickness \rgba style\stroke
-        return null
+        style\fill: null                           ; (it's drawn already)
+        style\stroke: null
     ]
 
     unless null? style\fill ->

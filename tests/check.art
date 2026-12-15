@@ -497,7 +497,6 @@ scene.hidden.frames: 1 "music" 100 100 [
     quietened: not? playing? tune
 ]
 check "...& hushed" quietened
-delete silence
 
 touches: []
 scene.hidden.frames: 1 "touching" 100 100 [
@@ -815,6 +814,93 @@ check ~"a screenshot that can't be saved (|err\message|)" err\kind = raylibFileF
 
 err: failure [ scene.hidden.frames: 1 "x" 100 100 [ throw "mine" ] ]
 check "our own errors pass through, untouched" err\message = "mine"
+
+;---------------------------
+; Leftovers
+;---------------------------
+
+; (values nobody uses pile up, frame after frame: & any
+; scene would crash - sooner or later. So...)
+
+print "\nleftovers:"
+
+; ...every word leaves what it returns, or nothing at all
+leaving: function [expected :integer lines :block][
+    loop lines 'one ->
+        check ~"|expected|: |express one|" expected = size array one
+]
+
+leftShot: path\temp ++ "raylib-leftovers.png"
+plenty: [
+    tiles: texture [[#red #blue] [#blue #red]]
+    paper: canvas 20 20
+    mix: shader mixFile
+    paint_: shader paintFile
+    robot: model robotFile
+    beep: tone 440 0.05
+    song: sound.streamed silence
+    falling: body [10 10 20 20]
+    floor_: body.fixed [0 25 200 20]
+]
+
+scene.hidden.frames: 1.setup: plenty "leftovers" 200 200 [
+    leaving 0 [
+        [background #navy]
+        [circle 50 50 10] [circle.fill: #red.stroke: #blue 50 50 10]
+        [ellipse 50 50 10 20] [ellipse.fill: #red.stroke: #blue 50 50 10 20]
+        [box 1 1 9 9] [box.fill: #red.stroke: #blue 1 1 9 9]
+        [box.rounded 1 1 9 9] [box.rounded: 3.fill: #red.stroke: #blue 1 1 9 9]
+        [box.gradient: [#red #blue] 1 1 9 9] [box.gradient: [#red #blue].across.stroke 1 1 9 9]
+        [line 1 1 9 9] [line.stroke.thickness: 3 1 1 9 9]
+        [polygon [[1 1] [9 1] [5 9]]] [polygon.fill: #red.stroke: #blue [[1 1] [9 1] [5 9]]]
+        [label 1 1 "hi"] [label.centered.size: 30.turned: 10 50 50 "hi"]
+        [sprite tiles 1 1] [sprite.part: [0 0 1 1].scale: 4.flipped.turned: 10.tint: #red tiles 1 1]
+        [paint tiles [[#red #blue] [#blue #red]]]
+        [moved 5 5 [box 1 1 9 9]] [turned 10 [box 1 1 9 9]] [scaled 2 []]
+        [view [50 50] [box 1 1 9 9]] [view.zoom: 2.turned: 10 [50 50] []]
+        [clipped 1 1 9 9 []] [blended 'additive [blended 'multiplied []]]
+        [onto paper [background #red]]
+        [shaded mix [box 1 1 9 9]] [shaded paint_ [uniform paint_ 'mask tiles]]
+        [uniform mix 'level 0.5] [uniform mix 'tint [1 0 1.0]] [uniform mix 'on 1]
+        [uniform paint_ 'paint #blue] [uniform paint_ 'mask tiles]
+        [camera [4 4 4] [0 0 0] []]
+        [camera [4 4 4] [0 0 0] [cube [0 0 0] 1 cube.fill: #red.stroke: #blue [0 0 0] [1 2 3]]]
+        [camera [4 4 4] [0 0 0] [sphere [0 0 0] 1 sphere.fill: #red.stroke: #blue [0 0 0] 1]]
+        [camera [4 4 4] [0 0 0] [cylinder [0 0 0] 1 2 cylinder.fill: #red.stroke: #blue [0 0 0] 1 2]]
+        [camera [4 4 4] [0 0 0] [grid 10 1]]
+        [camera [4 4 4] [0 0 0] [figure robot [0 0 0] figure.doing: 'walk robot [0 0 0]]]
+        [camera [4 4 4] [0 0 0] [figure.doing: 'wave.once.turned: 10 robot [0 0 0]]]
+        [simulate @[falling floor_]] [simulate.seconds: 0.5 @[falling floor_]]
+        [play beep] [play.volume: 0.1.pitch: 2.0 beep] [hush beep] [play song] [hush song]
+        [title "leftovers"] [pointer false] [pointer true]
+        [screenshot leftShot]
+    ]
+    leaving 1 [
+        [measure "hi"] [pixel 1 1] [touching? [1 1 9 9] [5 5]] [touching? [1 1 9] [5 5 3]]
+        [down? 'a] [down? 'leftButton] [down? 'padA] [pressed? 'a] [pressed?.repeating 'a]
+        [pressed? 'leftButton] [pressed? 'padA] [released? 'a] [released? 'leftButton] [released? 'padA]
+        [mouse] [motion] [mouse?] [wheel] [typed] [dropped] [gamepads] [stick 'left]
+        [delta] [elapsed] [fps] [width] [height] [fullscreen?]
+        [playing? beep] [playing? song]
+        [texture [[#red]]] [canvas 5 5] [shader mixFile] [model robotFile]
+        [tone 440 0.01] [tone.square 440 0.01] [sound silence] [sound.streamed silence]
+        [body [1 1 9]] [body.fixed [1 1 9 9]]
+    ]
+]
+scene.hidden.frames: 1.pixelated: 2 "leftovers, pixelated" 200 200 [
+    leaving 0 [[screenshot leftShot] [onto (canvas 5 5) [background #red]] [stop]]
+    leaving 1 [[pixel 1 1] [mouse]]
+]
+delete leftShot
+delete silence
+
+; ...& whatever a frame leaves behind, is gone by the next one
+depths: []
+scene.hidden.frames: 3 "leftovers, of our own" 100 100 [
+    depths: depths ++ size stack
+    1 2 3
+]
+check "what a frame leaves behind, is gone by the next one" 1 = size unique depths
 
 ran: false
 scene.hidden.frames: 1 "after" 100 100 [ ran: true ]
