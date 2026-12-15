@@ -178,6 +178,10 @@ check "...& what's drawn on them" chunky\corners = @[#gold #red #navy]
 check "...& a screenshot, as shown" exists? chunkyShot
 delete chunkyShot
 
+fourfold: null
+scene.hidden.frames: 1.pixelated "pixelated" 200 100 [ fourfold: @[width height] ]
+check "...& just .pixelated: 4 times bigger" fourfold = [50 25]
+
 ; (raylib can't tell us the title: so, that it's fine - that's all)
 renamed: failure [ scene.hidden.frames: 1 "before" 100 100 [ title "after" ] ]
 check "title" null? renamed

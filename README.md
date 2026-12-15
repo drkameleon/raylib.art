@@ -226,7 +226,7 @@ scene "Retro" 640 360 .pixelated: 4 [         ; (a canvas of 160x90 pixels: 4 ti
 ]
 ```
 
-`width`, `height`, the `mouse` - and `pixel`: they're all in the canvas' pixels, so nothing else has to change.
+`width`, `height`, the `mouse` - and `pixel`: they're all in the canvas' pixels, so nothing else has to change. (And just `.pixelated`, with no number: 4 times bigger.)
 
 #### Listening
 
@@ -371,7 +371,7 @@ Open a window with given title & size, and run given block - once per frame, unt
 | `.resizable` | *:logical* | let the window be resized |
 | `.smooth` | *:logical* | smoother edges (antialiasing - if the graphics card can) |
 | `.hidden` | *:logical* | don't show the window (e.g. for tests, or no screen around) |
-| `.pixelated` | *:integer* | draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels) |
+| `.pixelated` | *:integer*, *:logical* | draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels - & just `.pixelated`: 4 times) |
 | `.frames` | *:integer* | stop after that many frames |
 | `.screenshot` | *:string* | along with .frames: save the last one as an image |
 
