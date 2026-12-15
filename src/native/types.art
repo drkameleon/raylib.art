@@ -46,11 +46,16 @@ switch raylib6? [
     define :model [transform :matrix meshCount :cint materialCount :cint
                    meshes :csize materials :csize meshMaterial :csize
                    skeleton :modelSkeleton currentPose :csize boneMatrices :csize]
+    define :filePathList [count :cuint paths :csize]
 ][
     define :model [transform :matrix meshCount :cint materialCount :cint
                    meshes :csize materials :csize meshMaterial :csize
                    boneCount :cint bones :csize bindPose :csize]
+    define :filePathList [capacity :cuint count :cuint paths :csize]
 ]
+
+; (a pointer, on its own: to know how wide one is, here)
+define :address [at :csize]
 
 ;---------------------------
 ; Enums
