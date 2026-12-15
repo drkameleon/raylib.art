@@ -45,6 +45,7 @@ define :scene extended [
         \frames: 0
         \drawing?: false
         \in3D?: false
+        \onCanvas: null                ; (inside an `onto`: that canvas)
         \stopped?: false
 
         \defaultFont: raylib\getFontDefault
@@ -232,8 +233,31 @@ define :scene extended [
     ]
 
     needsFrame: method [word][
-        unless \drawing? ->
-            throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup"
+        unless or? \drawing? not? null? \onCanvas ->
+            throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup (unless it's `onto` a canvas)"
+    ]
+
+    ; drawing on given canvas - instead of the screen (the .pixelated
+    ; canvas, if there's one: put aside, & back when it's over)
+    beginOnto: method [sheet][
+        unless sheet\kind = 'canvas ->
+            throw.as: raylibMisused "`onto` draws on a canvas, made with `canvas` - not on a texture"
+        \usable sheet
+        unless null? \onCanvas ->
+            throw.as: raylibMisused "one `onto` at a time, please"
+        if \in3D? ->
+            throw.as: raylibMisused "`onto` draws on a canvas: not inside a `camera`, please"
+        if and? \drawing? not? null? \pixelCanvas ->
+            \raylib\endTextureMode
+        \raylib\beginTextureMode sheet\target
+        \onCanvas: sheet
+    ]
+
+    endOnto: method [][
+        \raylib\endTextureMode
+        \onCanvas: null
+        if and? \drawing? not? null? \pixelCanvas ->
+            \raylib\beginTextureMode \pixelCanvas
     ]
 
     needs3D: method [word][

@@ -279,6 +279,33 @@ check "box, rounded" middle = #gold
 check "...without its corners" corner = #navy
 check "...but with its edges" edge = #gold
 
+; (a canvas: drawn once, in .setup - a red corner on gold - & shown, every frame)
+sheet: #[]
+scene.hidden.frames: 2 "canvas" 200 100 .setup: [
+    sheet\canvas: canvas 20 20
+    onto sheet\canvas [
+        background #gold
+        box.fill: #red 0 0 10 10
+    ]
+] [
+    background #navy
+    sprite sheet\canvas 50 50
+    sheet\shown: @[pixel 52 52 pixel 65 65 pixel 10 10]
+    sheet\name: to :string sheet\canvas
+]
+check "canvas: drawn on, in .setup - & shown, the right way up" sheet\shown = @[#red #gold #navy]
+check "...it's a canvas" sheet\name = "<canvas: 20x20>"
+
+; (...& in a frame: .pixelated too - & then, back to its canvas)
+scene.hidden.frames: 2.pixelated: 2 "canvas" 200 100 .setup: [ sheet\canvas: canvas 10 10 ] [
+    background #navy
+    onto sheet\canvas [ background #red ]
+    sprite sheet\canvas 0 0
+    box.fill: #gold 30 30 5 5
+    sheet\shown: @[pixel 5 5 pixel 32 32 pixel 50 40]
+]
+check "...& onto it, in a frame - even .pixelated" sheet\shown = @[#red #gold #navy]
+
 [atTop atBottom]: seenAt [ box.gradient: [#red #blue] 0 0 200 100 ] [[100 2] [100 97]]
 [leftmost rightmost]: seenAt [ box.gradient: [#red #blue].across 0 0 200 100 ] [[2 50] [197 50]]
 reddish?: function [c][ (extract c)\red > (extract c)\blue ]
@@ -487,6 +514,15 @@ misused "a gamepad that can't be there" [
 ]
 misused "a stick that isn't there" [
     scene.hidden.frames: 1 "x" 100 100 [ stick 'middle ]
+]
+misused "a canvas with no size" [
+    scene.hidden.frames: 1 "x" 100 100 [ canvas 0 10 ]
+]
+misused "onto something that isn't a canvas" [
+    scene.hidden.frames: 1 "x" 100 100 [ onto (texture [[#red]]) [] ]
+]
+misused "onto a canvas, inside onto another" [
+    scene.hidden.frames: 1 "x" 100 100 .setup: [ a: canvas 5 5  b: canvas 5 5 ] [ onto a [ onto b [] ] ]
 ]
 misused "a texture that isn't a rectangle" [
     scene.hidden.frames: 1 "x" 100 100 [ texture [[#red #red] [#red]] ]
