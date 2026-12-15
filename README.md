@@ -863,8 +863,8 @@ Draw a circle, around given point.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its outline with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its outline with given color (just `.stroke`: white) |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
 
 ###### Examples
@@ -892,8 +892,8 @@ Draw an ellipse, around given point - with given radius across, and down.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its outline with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its outline with given color (just `.stroke`: white) |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
 
 ###### Examples
@@ -921,8 +921,8 @@ Draw a rectangle, with its top-left corner at given point.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its outline with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its outline with given color (just `.stroke`: white) |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
 | `.rounded` | *:integer*, *:floating* | round its corners, with given radius |
 | `.gradient` | *:block* | fill it with two colors, fading from one to the other: from top to bottom |
@@ -955,7 +955,7 @@ Draw a line, between given points.
 
 | Option | Type | Description |
 |---|---|---|
-| `.stroke` | *:color* | draw it with given color (default: #white) |
+| `.stroke` | *:color*, *:logical* | draw it with given color (default: #white) |
 | `.thickness` | *:integer*, *:floating* | how thick it is (default: 1) |
 
 ###### Examples
@@ -980,8 +980,8 @@ Draw a polygon, with given corners - convex, or a star: as long as its middle se
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its outline with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its outline with given color (just `.stroke`: white) |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
 
 ###### Examples
@@ -1010,7 +1010,7 @@ Write given text, with its top-left corner at given point.
 | Option | Type | Description |
 |---|---|---|
 | `.size` | *:integer* | size of the letters (default: 20) |
-| `.fill` | *:color* | color of the letters (default: #white) |
+| `.fill` | *:color*, *:logical* | color of the letters (default: #white) |
 | `.font` | *:loadedFont* | use given font, made with `font` (default: raylib's own) |
 | `.centered` | *:logical* | given point is the center of the text, not its corner (also: what it turns around) |
 | `.turned` | *:integer*, *:floating* | turn it by given degrees, clockwise |
@@ -1196,8 +1196,8 @@ Draw a cube (or any box) in 3D, around given point - inside a `camera`.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its edges with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its edges with given color (just `.stroke`: white) |
 
 ###### Examples
 
@@ -1252,8 +1252,8 @@ Draw a sphere in 3D, around given point - inside a `camera`.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its wires with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its wires with given color (just `.stroke`: white) |
 
 ###### Examples
 
@@ -1279,8 +1279,8 @@ Draw a cylinder in 3D, standing on given point - inside a `camera`.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its wires with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its wires with given color (just `.stroke`: white) |
 | `.top` | *:integer*, *:floating* | a different radius at the top (e.g. 0: a cone) |
 
 ###### Examples

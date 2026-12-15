@@ -28,8 +28,8 @@ background: method.public [tint :color][
 circle: method.public [x y radius][
     ;; description: « draw a circle, around given point
     ;; options: [
-    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
-    ;;      stroke: :color « draw its outline with given color
+    ;;      fill: :color :logical « fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too)
+    ;;      stroke: :color :logical « draw its outline with given color (just `.stroke`: white)
     ;;      thickness: :integer :floating « thickness of the outline (default: 1)
     ;; ]
     ;; example: {
@@ -50,8 +50,8 @@ circle: method.public [x y radius][
 ellipse: method.public [x y radiusX radiusY][
     ;; description: « draw an ellipse, around given point - with given radius across, and down
     ;; options: [
-    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
-    ;;      stroke: :color « draw its outline with given color
+    ;;      fill: :color :logical « fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too)
+    ;;      stroke: :color :logical « draw its outline with given color (just `.stroke`: white)
     ;;      thickness: :integer :floating « thickness of the outline (default: 1)
     ;; ]
     ;; example: {
@@ -80,8 +80,8 @@ ellipse: method.public [x y radiusX radiusY][
 box: method.public [x y wide tall][
     ;; description: « draw a rectangle, with its top-left corner at given point
     ;; options: [
-    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
-    ;;      stroke: :color « draw its outline with given color
+    ;;      fill: :color :logical « fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too)
+    ;;      stroke: :color :logical « draw its outline with given color (just `.stroke`: white)
     ;;      thickness: :integer :floating « thickness of the outline (default: 1)
     ;;      rounded: :integer :floating « round its corners, with given radius
     ;;      gradient: :block « fill it with two colors, fading from one to the other: from top to bottom
@@ -130,13 +130,14 @@ box: method.public [x y wide tall][
 line: method.public [x1 y1 x2 y2][
     ;; description: « draw a line, between given points
     ;; options: [
-    ;;      stroke: :color « draw it with given color (default: #white)
+    ;;      stroke: :color :logical « draw it with given color (default: #white)
     ;;      thickness: :integer :floating « how thick it is (default: 1)
     ;; ]
     ;; example: {
     ;;      line.stroke: #red.thickness: 3 0 0 width height
     ;; }
     tint: (attr 'stroke) ?? #white
+    if true = tint -> tint: #white                  ; (just .stroke)
     thickness: (attr 'thickness) ?? 1
     \needsFrame "line"
 
@@ -146,8 +147,8 @@ line: method.public [x1 y1 x2 y2][
 polygon: method.public [points :block][
     ;; description: « draw a polygon, with given corners - convex, or a star: as long as its middle sees them all
     ;; options: [
-    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
-    ;;      stroke: :color « draw its outline with given color
+    ;;      fill: :color :logical « fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too)
+    ;;      stroke: :color :logical « draw its outline with given color (just `.stroke`: white)
     ;;      thickness: :integer :floating « thickness of the outline (default: 1)
     ;; ]
     ;; example: {
@@ -180,7 +181,7 @@ label: method.public [x y content][
     ;; description: « write given text, with its top-left corner at given point
     ;; options: [
     ;;      size: :integer « size of the letters (default: 20)
-    ;;      fill: :color « color of the letters (default: #white)
+    ;;      fill: :color :logical « color of the letters (default: #white)
     ;;      font: :loadedFont « use given font, made with `font` (default: raylib's own)
     ;;      centered: :logical « given point is the center of the text, not its corner (also: what it turns around)
     ;;      turned: :integer :floating « turn it by given degrees, clockwise
@@ -191,6 +192,7 @@ label: method.public [x y content][
     ;; }
     fontSize: (attr 'size) ?? 20
     tint: (attr 'fill) ?? #white
+    if true = tint -> tint: #white                  ; (just .fill)
     face: attr 'font
     centered: attr 'centered
     degrees: (attr 'turned) ?? 0

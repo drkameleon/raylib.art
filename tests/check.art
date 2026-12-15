@@ -276,6 +276,16 @@ check "...and as tall" tall = #navy
 check "ellipse, outlined" outline = #red
 check "...and nothing outside" outside = #navy
 
+[rim hollow ruled ruledToo filled]: seenAt [
+    box.stroke 10 10 40 40
+    line.stroke 0 80 200 80
+    circle.fill 150 40 15
+] [[10 30] [30 30] [100 79] [100 80] [150 40]]        ; (a thin line at y: on that row, or the one above - raylib 5 or 6)
+check ".stroke on its own: a white outline" and? rim = #white hollow = #navy
+check "...& a white line" or? ruled = #white ruledToo = #white
+check ".fill on its own: white" filled = #white
+check "...& a label's letters, white" null? failure [ scene.hidden.frames: 1 "x" 100 100 [ label.fill 10 10 "x" ] ]
+
 [middle corner edge]: seenAt [
     box.fill: #gold.rounded: 20 10 10 120 60
 ] [[70 40] [12 12] [70 12]]
