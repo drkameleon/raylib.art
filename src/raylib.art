@@ -12,14 +12,16 @@
 
 ; (needs: raylib - https://www.raylib.com)
 ;
-;   native/         raylib, as it is: its C side
+;   native/         raylib, as it is - all of it: its C side
 ;     types.art       its structs & enums
 ;     bindings.art    its functions
+;                     (both written by tools/bindings.art)
 ;   helpers.art     what the rest use
 ;   loaded.art      what a scene loads
 ;   scene.art       a scene: & what can be said inside one
 ;   extensions/*.art  ...its words: one file for each kind
 ;   raylib.art      ...and what puts it all together: `scene` itself
+;   native.art      (or just raylib, as it is: `import "raylib/native"!`)
 
 raylibMissing:      to :errorKind "Raylib Missing"
 raylibWindowFailed: to :errorKind "Raylib Window Failed"

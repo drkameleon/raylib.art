@@ -17,13 +17,15 @@ check: function [what :string ok :logical][
 
 check "it's imported: `scene` is there" set? 'scene
 
-; (every `foreign` finds its function right when it's declared:
-; so, if they're all there, raylib has every one of them)
+; (every `foreign` finds its function right when it's declared - or
+; it fails: so, if they're all there, raylib has every one of them -
+; those only in raylib 5, or only in 6, too: whichever this one is)
 source: relative "../src/native/bindings.art"
-declared: select split.lines read source 'line -> match? line {/^\w+:\s+foreign /}
+shared: map select split.lines read source 'line -> match? line {/^\w+:\s+foreign /}
+            'line -> first split.by:":" line
 raylib: import.lean source
 found: select keys raylib 'name -> function? raylib\[name]
-check ~"every function is in raylib (|size found|)" (size declared) = size found
+check ~"every function is in raylib (|size found|)" every? shared 'name -> contains? found name
 
 ; no screen: not a crash - an error that says so
 unless key? args "no-window" [

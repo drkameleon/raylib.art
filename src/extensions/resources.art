@@ -177,14 +177,17 @@ uniform: method.public [picked :loadedShader name :literal :string value][
                 every? numbers 'n -> or? integer? n floating? n ->
         throw.as: raylibMisused ~"a uniform is a number, a few of them (2, 3 or 4), a color or a texture - not |value|"
 
-    ; (any floating number: they're all floats - otherwise, they're integers)
-    kind: (size numbers) - 1
+    ; (any floating number: they're all floats - otherwise, they're integers.
+    ; & their types: one number - then, a vector of 2, 3 or 4 of them)
+    types: \raylib\shaderUniformDataType
     (some? numbers 'n -> floating? n)? [
-        floats: map numbers 'n -> to :floating n
-        \raylib\setShaderFloats raw spot floats kind + \raylib\shaderUniform\float
+        kind: types\float
+        bytes: to.as: [:f32] :binary map numbers 'n -> to :floating n
     ][
-        \raylib\setShaderInts raw spot numbers kind + \raylib\shaderUniform\int
+        kind: types\int
+        bytes: to.as: [:i32] :binary numbers
     ]
+    \raylib\setShaderValue raw spot bytes kind + (size numbers) - 1
 ]
 
 sound: method.public [source :string :binary][

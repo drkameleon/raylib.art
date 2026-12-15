@@ -189,12 +189,14 @@ dropped: method.public [][
     ;; }
     unless \raylib\isFileDropped -> return []
 
-    ; (C gives us a list of them: each one, read on its own)
+    ; (C gives us a list of them: each one, read on its own -
+    ; `TextJoin`, given just where it is, gives it back)
+    pathAt: foreign 'TextJoin [at :csize count :cint glue :string] :string
     files: \raylib\loadDroppedFiles
-    wide: size to.as: :address :binary [0]
+    wide: size to.as: :csize :binary 0
     paths: (zero? files\count)? -> []
                                 -> map 0..(files\count - 1) 'i ->
-                                       \raylib\textJoin files\paths + wide * i 1 ""
+                                       call 'pathAt @[files\paths + wide * i 1 ""]
     \raylib\unloadDroppedFiles files
     paths
 ]
