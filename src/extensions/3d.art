@@ -31,8 +31,10 @@ camera: method.public.inline [_eye :block _target :block _action :block][
     \fov: (attr 'fov) ?? 45
     \projection: (attr 'orthographic)? -> 'orthographic -> 'perspective
     \needsFrame "camera"
+    unless null? \viewing ->
+        throw.as: raylibMisused "`camera` is 3D: not inside a `view`, please"
 
-    \view: to :camera3D @[
+    \lens: to :camera3D @[
         \vector3 _eye
         \vector3 _target
         \vector3 [0 1 0]
@@ -40,7 +42,7 @@ camera: method.public.inline [_eye :block _target :block _action :block][
         \raylib\cameraProjection\[\projection]
     ]
 
-    \raylib\beginMode3D \view
+    \raylib\beginMode3D \lens
     \in3D?: true
     do _action
     \in3D?: false
@@ -50,8 +52,8 @@ camera: method.public.inline [_eye :block _target :block _action :block][
 cube: method.public [position :block side][
     ;; description: « draw a cube (or any box) in 3D, around given point - inside a `camera`
     ;; options: [
-    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
-    ;;      stroke: :color « draw its edges with given color
+    ;;      fill: :color :logical « fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too)
+    ;;      stroke: :color :logical « draw its edges with given color (just `.stroke`: white)
     ;; ]
     ;; example: {
     ;;      cube.fill: #tomato.stroke: #maroon [0 1 0] 2
@@ -97,8 +99,8 @@ figure: method.public [shape :loadedModel position :block][
 sphere: method.public [position :block radius][
     ;; description: « draw a sphere in 3D, around given point - inside a `camera`
     ;; options: [
-    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
-    ;;      stroke: :color « draw its wires with given color
+    ;;      fill: :color :logical « fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too)
+    ;;      stroke: :color :logical « draw its wires with given color (just `.stroke`: white)
     ;; ]
     ;; example: {
     ;;      sphere.fill: #gold [0 2 0] 1
@@ -116,8 +118,8 @@ sphere: method.public [position :block radius][
 cylinder: method.public [position :block radius tall][
     ;; description: « draw a cylinder in 3D, standing on given point - inside a `camera`
     ;; options: [
-    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
-    ;;      stroke: :color « draw its wires with given color
+    ;;      fill: :color :logical « fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too)
+    ;;      stroke: :color :logical « draw its wires with given color (just `.stroke`: white)
     ;;      top: :integer :floating « a different radius at the top (e.g. 0: a cone)
     ;; ]
     ;; example: {

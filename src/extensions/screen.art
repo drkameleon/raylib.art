@@ -25,9 +25,9 @@ pixel: method.public [x y][
     \needsFrame "pixel"
 
     ; (.pixelated: it's on the canvas - upside down, for OpenGL)
-    unless null? \canvas [
+    unless null? \pixelCanvas [
         \raylib\rlDrawRenderBatchActive
-        picture: \raylib\loadImageFromTexture \canvas\texture
+        picture: \raylib\loadImageFromTexture \pixelCanvas\texture
         c: \raylib\getImageColor picture floor x
                                           (picture\height - 1) - floor y
         \raylib\unloadImage picture
@@ -52,7 +52,7 @@ screenshot: method.public [file :string][
     \needsFrame "screenshot"
 
     ; (.pixelated: the window shows the canvas once the frame is over - so, it's saved then)
-    unless null? \canvas [
+    unless null? \pixelCanvas [
         \later: file
         return null
     ]

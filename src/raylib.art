@@ -72,9 +72,11 @@ export module [
     ]
 
     ; .pixelated: how many dots, for every pixel (or: null - every pixel's a dot)
+    ; (just .pixelated: 4)
     dotsOf: method [options][
         unless key? options 'pixelated -> return null
         dots: options\pixelated
+        if true = dots -> return 4
         unless and? integer? dots dots > 0 ->
             throw.as: raylibMisused ~".pixelated takes how many dots, for every pixel: a whole number - not |dots|"
         dots
@@ -93,6 +95,7 @@ export module [
             unless null? resource\raw [
                 case resource\kind [
                     'texture -> \raylib\unloadTexture resource\raw
+                    'canvas  -> \raylib\unloadRenderTexture resource\target
                     'font    -> \raylib\unloadFont resource\raw
                     'sound   -> \raylib\unloadSound resource\raw
                     'music   -> \raylib\unloadMusicStream resource\raw
@@ -103,8 +106,8 @@ export module [
             resource\over?: true
         ]
 
-        unless null? \current\canvas ->
-            \raylib\unloadRenderTexture \current\canvas
+        unless null? \current\pixelCanvas ->
+            \raylib\unloadRenderTexture \current\pixelCanvas
         if \current\audio? -> \raylib\closeAudioDevice
         \raylib\closeWindow
         \current: null
@@ -122,7 +125,7 @@ export module [
         ;;      resizable: :logical « let the window be resized
         ;;      smooth: :logical « smoother edges (antialiasing - if the graphics card can)
         ;;      hidden: :logical « don't show the window (e.g. for tests, or no screen around)
-        ;;      pixelated: :integer « draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels)
+        ;;      pixelated: :integer :logical « draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels - & just `.pixelated`: 4 times)
         ;;      frames: :integer « stop after that many frames
         ;;      screenshot: :string « along with .frames: save the last one as an image
         ;; ]

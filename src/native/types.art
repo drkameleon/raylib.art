@@ -31,6 +31,7 @@ define :texture         [id :cuint width :cint height :cint mipmaps :cint format
 define :renderTexture   [id :cuint texture :texture depth :texture]
 define :shader          [id :cuint locs :csize]
 define :font            [baseSize :cint glyphCount :cint glyphPadding :cint texture :texture recs :csize glyphs :csize]
+define :camera2D        [offset :vector2 target :vector2 rotation :f32 zoom :f32]
 define :camera3D        [position :vector3 target :vector3 up :vector3 fovy :f32 projection :cint]
 define :wave            [frameCount :cuint sampleRate :cuint sampleSize :cuint channels :cuint data :csize]
 define :audioStream     [buffer :csize processor :csize sampleRate :cuint sampleSize :cuint channels :cuint]
@@ -47,11 +48,16 @@ switch raylib6? [
     define :model [transform :matrix meshCount :cint materialCount :cint
                    meshes :csize materials :csize meshMaterial :csize
                    skeleton :modelSkeleton currentPose :csize boneMatrices :csize]
+    define :filePathList [count :cuint paths :csize]
 ][
     define :model [transform :matrix meshCount :cint materialCount :cint
                    meshes :csize materials :csize meshMaterial :csize
                    boneCount :cint bones :csize bindPose :csize]
+    define :filePathList [capacity :cuint count :cuint paths :csize]
 ]
+
+; (a pointer, on its own: to know how wide one is, here)
+define :address [at :csize]
 
 ;---------------------------
 ; Enums
@@ -64,6 +70,7 @@ traceLogLevel: #[warning: 4 error: 5 none: 7]
 shaderUniform: #[float: 0 int: 4]
 cameraProjection: #[perspective: 0 orthographic: 1]
 mouseButton: #[left: 0 right: 1 middle: 2]
+blendMode: #[alpha: 0 additive: 1 multiplied: 2 addColors: 3 subtractColors: 4]
 gamepadButton: #[
     leftFaceUp: 1   leftFaceRight: 2   leftFaceDown: 3   leftFaceLeft: 4
     rightFaceUp: 5  rightFaceRight: 6  rightFaceDown: 7  rightFaceLeft: 8
