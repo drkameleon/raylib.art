@@ -149,8 +149,11 @@ define :scene extended [
 
     ; options for shapes: if neither .fill nor .stroke
     ; is there, it's filled - with white
+    ; (& just .fill, or .stroke: white, too)
     styleFrom: method [options][
         style: extend #[fill: null stroke: null thickness: 1] options
+        if true = style\fill -> style\fill: #white
+        if true = style\stroke -> style\stroke: #white
         if and? null? style\fill null? style\stroke ->
             style\fill: #white
         style
