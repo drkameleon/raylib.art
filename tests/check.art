@@ -387,6 +387,47 @@ check "...two circles" and? touches\6 not? touches\7
 check "...a point & a circle - either way" and? touches\8 not? touches\9
 check "...a circle & a box - either way" and? touches\10 not? touches\11
 
+; (shaders of our own: one for numbers - & one for a color & a texture)
+mixFile: path\temp ++ "raylib-mix.fs"
+write {
+    #version 330
+    uniform float level;
+    uniform vec3 tint;
+    uniform int on;
+    out vec4 finalColor;
+    void main() { finalColor = (on == 1)? vec4(tint * level, 1.0) : vec4(0.0, 1.0, 0.0, 1.0); }
+} mixFile
+paintFile: path\temp ++ "raylib-paint.fs"
+write {
+    #version 330
+    uniform vec4 paint;
+    uniform sampler2D mask;
+    out vec4 finalColor;
+    void main() { finalColor = texture(mask, vec2(0.5, 0.5)) + paint; }
+} paintFile
+brokenFile: path\temp ++ "raylib-broken.fs"
+write "#version 330\nvoid main() { not at all }" brokenFile
+
+shading: #[]
+scene.hidden.frames: 2 "shaders" 200 100 .setup: [
+    mix: shader mixFile
+    uniform mix 'level 0.5
+    uniform mix 'tint @[1 0 1.0]
+    uniform mix "on" 1
+    paint: shader paintFile
+    uniform paint 'paint #blue
+    uniform paint 'mask texture [[#red]]
+] [
+    background #navy
+    shaded mix [ box.fill: #white 10 10 20 20 ]
+    shaded paint [ box.fill: #white 50 10 20 20 ]
+    box.fill: #white 90 10 20 20
+    shading\shown: @[pixel 15 15 pixel 55 15 pixel 95 15 pixel 150 50]
+]
+check "shaded: with a number, a few of them & an integer" shading\shown\0 = #800080
+check "...with a color & a texture" shading\shown\1 = #FF00FF
+check "...& then, back to normal" shading\shown\[2..3] = @[#white #navy]
+
 ; (a model of our own: a cube, as an .obj - just text: with texture
 ; coordinates & normals - or raylib 5.5 would crash, loading it)
 cubeFile: path\temp ++ "raylib-cube.obj"
@@ -488,6 +529,15 @@ misused "a gamepad that can't be there" [
 misused "a stick that isn't there" [
     scene.hidden.frames: 1 "x" 100 100 [ stick 'middle ]
 ]
+misused "a uniform that isn't there" [
+    scene.hidden.frames: 1 "x" 100 100 [ uniform (shader mixFile) 'nowhere 1 ]
+]
+misused "a uniform that's a word" [
+    scene.hidden.frames: 1 "x" 100 100 [ uniform (shader mixFile) 'level "high" ]
+]
+misused "shaded, inside shaded" [
+    scene.hidden.frames: 1 "x" 100 100 .setup: [ s: shader mixFile ] [ shaded s [ shaded s [] ] ]
+]
 misused "a texture that isn't a rectangle" [
     scene.hidden.frames: 1 "x" 100 100 [ texture [[#red #red] [#red]] ]
 ]
@@ -508,8 +558,6 @@ check ~"a model that isn't there (|err\message|)" err\kind = raylibFileFailed
 err: failure [ scene.hidden.frames: 1 "x" 100 100 [ sound "nowhere.wav" ] ]
 check ~"a sound that isn't there (|err\message|)" err\kind = raylibFileFailed
 
-brokenFile: path\temp ++ "raylib-broken.fs"
-write "#version 330\nvoid main() { not at all }" brokenFile
 err: failure [ scene.hidden.frames: 1 "x" 100 100 [ shader brokenFile ] ]
 check ~"a shader that doesn't compile (|err\message|)" err\kind = raylibFileFailed
 

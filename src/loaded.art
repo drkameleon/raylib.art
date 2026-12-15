@@ -60,6 +60,7 @@ define :loadedShader [
         \kind: 'shader
         \raw: raw
         \file: file
+        \samplers: #[]                 ; (its textures: given again, every time it's used)
         \over?: false
     ]
     string: method [][

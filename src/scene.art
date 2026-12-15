@@ -45,6 +45,7 @@ define :scene extended [
         \frames: 0
         \drawing?: false
         \in3D?: false
+        \shading: null                 ; (inside a `shaded`: that shader)
         \stopped?: false
 
         \defaultFont: raylib\getFontDefault
@@ -234,6 +235,28 @@ define :scene extended [
     needsFrame: method [word][
         unless \drawing? ->
             throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup"
+    ]
+
+    ; whatever's drawn, colored by given shader
+    beginShaded: method [picked][
+        raw: \usable picked
+        unless null? \shading ->
+            throw.as: raylibMisused "one `shaded` at a time, please"
+        \raylib\beginShaderMode raw
+        \shading: picked
+        \bindSamplers picked
+    ]
+
+    bindSamplers: method [picked][
+        loop picked\samplers [name sheet] ->
+            \raylib\setShaderValueTexture picked\raw
+                \raylib\getShaderLocation picked\raw name
+                \usable sheet
+    ]
+
+    endShaded: method [][
+        \raylib\endShaderMode
+        \shading: null
     ]
 
     needs3D: method [word][

@@ -55,3 +55,15 @@ scaled: method.public.inline [_factor _action :block][
     do _action
     \raylib\rlPopMatrix
 ]
+
+shaded: method.public.inline [_shader :loadedShader _action :block][
+    ;; description: « draw whatever's in given block through given shader (see: `shader`)
+    ;; example: {
+    ;;      shaded glow [
+    ;;          circle.fill: #white 400 300 50
+    ;;      ]
+    ;; }
+    \beginShaded _shader
+    do _action
+    \endShaded
+]
