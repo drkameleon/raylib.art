@@ -47,12 +47,14 @@
       - [pressed?](#pressed)
       - [released?](#released)
       - [mouse](#mouse)
+      - [motion](#motion)
       - [mouse?](#mouse)
       - [gamepads](#gamepads)
       - [stick](#stick)
       - [wheel](#wheel)
       - [pointer](#pointer)
       - [typed](#typed)
+      - [dropped](#dropped)
    - [Drawing](#drawing)
       - [background](#background)
       - [circle](#circle)
@@ -285,6 +287,16 @@ x: x + aim\x * 200 * delta
 
 > [!TIP]
 > More than one gamepad? `gamepads` tells you how many there are - and `.gamepad: 1` (or 2, or 3) picks another one: e.g. `pressed?.gamepad: 1 'padA`.
+
+And a few more things to listen to:
+
+```arturo
+if pressed?.repeating 'down -> choice: choice + 1     ; (held down: again & again, like typing)
+if down? 'rightButton -> heading: heading + motion\x   ; (how far the mouse moved)
+loop dropped 'file -> pictures: pictures ++ @[texture file]     ; (files dropped on the window)
+```
+
+(As for the clipboard: that's Arturo's own `clip` & `unclip`.)
 
 #### Touching things
 
@@ -672,6 +684,7 @@ Has given key (or mouse button, or gamepad button) just been pressed - in this v
 | Option | Type | Description |
 |---|---|---|
 | `.gamepad` | *:integer* | for a gamepad button: which gamepad (default: 0 - the first one) |
+| `.repeating` | *:logical* | ...or held down long enough, that it repeats - like when typing (for keys) |
 
 ###### Returns
 
@@ -682,6 +695,7 @@ Has given key (or mouse button, or gamepad button) just been pressed - in this v
 ```arturo
 if pressed? 'space -> jump
 if pressed?.gamepad: 1 'padA -> jump        ; (on the second gamepad)
+if pressed?.repeating 'down -> choice: choice + 1
 ```
 
 ##### released?
@@ -732,6 +746,28 @@ Get position of the mouse (inside a `view`: where it points, in that world).
 
 ```arturo
 circle.fill: #red mouse\x mouse\y 10
+```
+
+##### motion
+
+###### Description
+
+Get how far the mouse moved, since the previous frame.
+
+###### Usage
+
+<pre>
+<b>motion</b>
+</pre>
+
+###### Returns
+
+- *:dictionary*
+
+###### Examples
+
+```arturo
+if down? 'rightButton -> heading: heading + motion\x       ; (dragging: turning)
 ```
 
 ##### mouse?
@@ -868,6 +904,28 @@ Get whatever has been typed since the previous frame - as it was typed (e.g. for
 
 ```arturo
 name: name ++ typed
+```
+
+##### dropped
+
+###### Description
+
+Get the files dropped on the window, since the previous frame: where they are (or none).
+
+###### Usage
+
+<pre>
+<b>dropped</b>
+</pre>
+
+###### Returns
+
+- *:block*
+
+###### Examples
+
+```arturo
+loop dropped 'file -> pictures: pictures ++ @[texture file]
 ```
 
 #### Drawing

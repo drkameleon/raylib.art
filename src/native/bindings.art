@@ -71,11 +71,13 @@ rlDrawRenderBatchActive: foreign 'rlDrawRenderBatchActive [] :nothing
 
 isKeyDown:               foreign 'IsKeyDown               [key :cint] :logical
 isKeyPressed:            foreign 'IsKeyPressed            [key :cint] :logical
+isKeyPressedRepeat:      foreign 'IsKeyPressedRepeat      [key :cint] :logical
 isKeyReleased:           foreign 'IsKeyReleased           [key :cint] :logical
 isMouseButtonDown:       foreign 'IsMouseButtonDown       [button :cint] :logical
 isMouseButtonPressed:    foreign 'IsMouseButtonPressed    [button :cint] :logical
 isMouseButtonReleased:   foreign 'IsMouseButtonReleased   [button :cint] :logical
 getMousePosition:        foreign 'GetMousePosition        [] :vector2
+getMouseDelta:           foreign 'GetMouseDelta           [] :vector2
 getMouseWheelMove:       foreign 'GetMouseWheelMove       [] :f32
 isGamepadAvailable:      foreign 'IsGamepadAvailable      [gamepad :cint] :logical
 isGamepadButtonDown:     foreign 'IsGamepadButtonDown     [gamepad :cint button :cint] :logical
@@ -86,6 +88,9 @@ showCursor:              foreign 'ShowCursor              [] :nothing
 hideCursor:              foreign 'HideCursor              [] :nothing
 isCursorHidden:          foreign 'IsCursorHidden          [] :logical
 getCharPressed:          foreign 'GetCharPressed          [] :cint
+isFileDropped:           foreign 'IsFileDropped           [] :logical
+loadDroppedFiles:        foreign 'LoadDroppedFiles        [] :filePathList
+unloadDroppedFiles:      foreign 'UnloadDroppedFiles      [files :filePathList] :nothing
 
 ;---------------------------
 ; Shapes
@@ -118,6 +123,9 @@ checkCollisionPointCircle: foreign 'CheckCollisionPointCircle [point :vector2 ce
 ; Text
 ;---------------------------
 
+; (`TextJoin` reads a list of C strings: one of them, on its own,
+; is how we read what C gives us - e.g. the files dropped)
+textJoin:       foreign 'TextJoin       [textList :csize count :cint delimiter :string] :string
 getFontDefault: foreign 'GetFontDefault [] :font
 loadFontEx:     foreign 'LoadFontEx     [fileName :string fontSize :cint codepoints :pointer codepointCount :cint] :font
 isFontValid:    foreign 'IsFontValid    [font :font] :logical
