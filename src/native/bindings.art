@@ -48,6 +48,8 @@ endDrawing:      foreign 'EndDrawing      [] :nothing
 clearBackground: foreign 'ClearBackground [color :rgba] :nothing
 beginMode3D:     foreign 'BeginMode3D     [camera :camera3D] :nothing
 endMode3D:       foreign 'EndMode3D       [] :nothing
+beginBlendMode:  foreign 'BeginBlendMode  [mode :cint] :nothing
+endBlendMode:    foreign 'EndBlendMode    [] :nothing
 
 ; (from rlgl.h - also part of the library)
 rlPushMatrix:            foreign 'rlPushMatrix            [] :nothing

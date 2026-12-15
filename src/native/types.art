@@ -60,6 +60,7 @@ configFlags: #[vsyncHint: 64 windowResizable: 4 windowHidden: 128 msaa4xHint: 32
 traceLogLevel: #[warning: 4 error: 5 none: 7]
 cameraProjection: #[perspective: 0 orthographic: 1]
 mouseButton: #[left: 0 right: 1 middle: 2]
+blendMode: #[alpha: 0 additive: 1 multiplied: 2 addColors: 3 subtractColors: 4]
 gamepadButton: #[
     leftFaceUp: 1   leftFaceRight: 2   leftFaceDown: 3   leftFaceLeft: 4
     rightFaceUp: 5  rightFaceRight: 6  rightFaceDown: 7  rightFaceLeft: 8
