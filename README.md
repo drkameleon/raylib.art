@@ -300,9 +300,12 @@ play theme
 
 #### Raylib, as it is
 
-Something that's not a word here? All of raylib is there too - every function in `raylib.h`, `rlgl.h` & `raymath.h`, with the same name (just in camelCase) & the same arguments, along with its enums - in `raylib`:
+Something that's not a word here? All of raylib is there too - every function in `raylib.h`, `rlgl.h` & `raymath.h`, with the same name (just in camelCase) & the same arguments, along with its enums - in `raylib`, once you ask for it:
 
 ```arturo
+import 'raylib!
+import "raylib/native"!
+
 scene "Raw" 800 600 [
     background #black
     raylib\drawCircleSectorLines @[400 300] 100.0 0.0 270.0 32 @[255 200 0 255]
@@ -311,6 +314,8 @@ scene "Raw" 800 600 [
 ```
 
 Structs are just blocks - or dictionaries: `@[400 300]` or `#[x: 400 y: 300]` for a `Vector2`, and `@[255 200 0 255]` for a `Color`.
+
+(`import "raylib/native"` needs Arturo 0.11.1 - or newer)
 
 #### When something goes wrong
 
