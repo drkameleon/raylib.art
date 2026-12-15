@@ -104,6 +104,26 @@ model: method.public [file :string][
     \keep to :loadedModel @[raw]
 ]
 
+shader: method.public [file :string][
+    ;; description: « load a shader: a little program, for the graphics card, that colors whatever's drawn with it (see: `shaded`)
+    ;; options: [
+    ;;      vertex: :string « ...& one that moves its corners, too
+    ;; ]
+    ;; returns: :loadedShader
+    ;; example: {
+    ;;      glow: shader "glow.fs"
+    ;;      waves: shader.vertex: "waves.vs" "waves.fs"
+    ;; }
+    vertex: attr 'vertex
+    \existing file
+    unless null? vertex -> \existing vertex
+
+    raw: \raylib\loadShader vertex file
+    unless \raylib\isShaderValid raw ->
+        throw.as: raylibFileFailed ~"couldn't load a shader from: |file| (does it compile?)"
+    \keep to :loadedShader @[raw file]
+]
+
 sound: method.public [source :string :binary][
     ;; description: « load a sound file (.wav, .ogg, .mp3...) - or a .wav, from its bytes
     ;; options: [

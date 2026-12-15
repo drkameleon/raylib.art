@@ -97,6 +97,7 @@ export module [
                     'sound   -> \raylib\unloadSound resource\raw
                     'music   -> \raylib\unloadMusicStream resource\raw
                     'model   -> \raylib\unloadModel resource\raw
+                    'shader  -> \raylib\unloadShader resource\raw
                 ]
             ]
             resource\over?: true

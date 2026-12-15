@@ -508,6 +508,11 @@ check ~"a model that isn't there (|err\message|)" err\kind = raylibFileFailed
 err: failure [ scene.hidden.frames: 1 "x" 100 100 [ sound "nowhere.wav" ] ]
 check ~"a sound that isn't there (|err\message|)" err\kind = raylibFileFailed
 
+brokenFile: path\temp ++ "raylib-broken.fs"
+write "#version 330\nvoid main() { not at all }" brokenFile
+err: failure [ scene.hidden.frames: 1 "x" 100 100 [ shader brokenFile ] ]
+check ~"a shader that doesn't compile (|err\message|)" err\kind = raylibFileFailed
+
 err: failure [
     scene.hidden.frames: 1 "x" 100 100 [ screenshot "/nowhere/at/all.png" ]
 ]
