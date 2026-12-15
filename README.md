@@ -469,9 +469,10 @@ All in the [examples](examples) folder - from the simplest, to... whole games:
 | 09 | [Mandelbrot](examples/09-mandelbrot.art) | Arturo's complex numbers, a texture - and a zoom with no end |
 | 10 | [3D](examples/10-3d.art) | a camera that goes round & round, and a wave of cubes |
 | 11 | [Arcade](examples/11-arcade.art) | catch the stars! a score, lives, levels - and sounds |
-| 12 | [Platformer](examples/12-platformer.art) | jumping from platform to platform: a sprite sheet that walks, gravity - and coins |
+| 12 | [Platformer](examples/12-platformer.art) | jumping from platform to platform: a sprite sheet that walks, gravity, coins - and a view that follows |
 | 13 | [Robot](examples/13-robot.art) | a 3D model that walks around, and waves at you |
 | 14 | [Slingshot](examples/14-slingshot.art) | pull, aim & let go: a pile of crates, and some physics |
+| 15 | [Lights](examples/15-lights.art) | a dark cellar & a torch: canvases, a shader, and colors that add up |
 
 To run any of them:
 

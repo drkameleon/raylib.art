@@ -15,7 +15,8 @@ screenshots?: key? args "screenshots"
 if screenshots? -> write.directory null ~"|root|/screenshots"
 
 ; (what they load, right where they expect it)
-copy.directory ~"|root|/examples/models" ~"|path\temp|models"
+loop select list ~"|root|/examples" 'entry -> directory? entry 'folder ->
+    copy.directory folder ~"|path\temp||last split.path folder|"
 
 examples: sort select list ~"|root|/examples" 'file -> suffix? file ".art"
 failed: 0
