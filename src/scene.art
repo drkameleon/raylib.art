@@ -75,7 +75,7 @@ define :scene extended [
             \last: \last + \step
             \feed
             \beginFrame
-            do _action
+            discard array _action       ; (whatever it leaves behind: gone - or, frame after frame, it'd pile up)
             \endFrame
         ]
     ]
