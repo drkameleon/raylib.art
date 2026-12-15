@@ -253,8 +253,13 @@ define :scene extended [
             throw.as: raylibMisused "one `onto` at a time, please"
         if \in3D? ->
             throw.as: raylibMisused "`onto` draws on a canvas: not inside a `camera`, please"
+        if or? \clipping? not? null? \viewing ->
+            throw.as: raylibMisused "`onto` draws on a canvas: not inside a `view` or a `clipped`, please (but: either of them, inside it)"
         if and? \drawing? not? null? \pixelCanvas ->
             \raylib\endTextureMode
+        ; (inside a `moved`, say: that's for the screen - not for what's on the canvas)
+        \raylib\rlPushMatrix
+        \raylib\rlLoadIdentity
         \raylib\beginTextureMode sheet\target
         \onCanvas: sheet
     ]
@@ -264,6 +269,11 @@ define :scene extended [
         \onCanvas: null
         if and? \drawing? not? null? \pixelCanvas ->
             \raylib\beginTextureMode \pixelCanvas
+        ; (raylib has just left what's `moved` for the view itself:
+        ; one more push & pop, & it's back to it)
+        \raylib\rlPushMatrix
+        \raylib\rlPopMatrix
+        \raylib\rlPopMatrix
     ]
 
     ; a 2D camera: given point, in the middle of the screen
