@@ -77,18 +77,29 @@ figure: method.public [shape :loadedModel position :block][
     ;;      turned: :integer :floating « turn it by given degrees, around its vertical axis
     ;;      tint: :color « multiply its colors by given one (default: #white = as it is)
     ;;      wires: :logical « just its wires
+    ;;      doing: :literal :string :integer « one of its animations, by name - or number (without it: the way it was left)
+    ;;      speed: :integer :floating « ...faster, or slower (default: 1)
+    ;;      since: :integer :floating « ...when it started (default: 0 - see: `elapsed`)
+    ;;      once: :logical « ...just once: & then, it stays there
     ;; ]
     ;; example: {
     ;;      figure ship [0 0 0]
     ;;      figure.scale: 2.turned: 90 * elapsed ship [3 0 0]
+    ;;      figure.doing: 'walk robot @[x 0 0]
+    ;;      figure.doing: 'jump.since: jumped.once robot [0 0 0]
     ;; }
     scale: (attr 'scale) ?? 1
     degrees: (attr 'turned) ?? 0
     tint: (attr 'tint) ?? #white
     wires: true = attr 'wires
+    doing: attr 'doing
+    speed: (attr 'speed) ?? 1
+    since: (attr 'since) ?? 0
+    once: true = attr 'once
     \needs3D "figure"
 
     raw: \usable shape
+    unless null? doing -> \pose shape doing speed * (\raylib\getTime - \start) - since once
     at: \vector3 position
     sizes: \vector3 ((block? scale)? -> scale -> @[scale scale scale])
     upright: \vector3 [0 1 0]
