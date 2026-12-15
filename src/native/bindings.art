@@ -158,6 +158,21 @@ drawModelEx:       foreign 'DrawModelEx       [model :model position :vector3 ro
 drawModelWiresEx:  foreign 'DrawModelWiresEx  [model :model position :vector3 rotationAxis :vector3 rotationAngle :f32 scale :vector3 tint :rgba] :nothing
 
 ;---------------------------
+; Shaders
+;---------------------------
+
+; (`SetShaderValue`: one C function, two ways to call it - with floats, or with integers)
+loadShader:            foreign 'LoadShader            [vsFileName :string fsFileName :string] :shader
+isShaderValid:         foreign 'IsShaderValid         [shader :shader] :logical
+unloadShader:          foreign 'UnloadShader          [shader :shader] :nothing
+getShaderLocation:     foreign 'GetShaderLocation     [shader :shader uniformName :string] :cint
+setShaderFloats:       foreign 'SetShaderValue        [shader :shader locIndex :cint value [:f32] uniformType :cint] :nothing
+setShaderInts:         foreign 'SetShaderValue        [shader :shader locIndex :cint value [:cint] uniformType :cint] :nothing
+setShaderValueTexture: foreign 'SetShaderValueTexture [shader :shader locIndex :cint texture :texture] :nothing
+beginShaderMode:       foreign 'BeginShaderMode       [shader :shader] :nothing
+endShaderMode:         foreign 'EndShaderMode         [] :nothing
+
+;---------------------------
 ; Audio
 ;---------------------------
 
