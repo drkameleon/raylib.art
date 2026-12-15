@@ -26,6 +26,7 @@
    - [Big pixels](#big-pixels)
    - [Listening](#listening)
    - [Touching things](#touching-things)
+   - [Letting things fall](#letting-things-fall)
    - [Textures, fonts & sounds](#textures-fonts--sounds)
    - [Shaders](#shaders)
    - [Raylib, as it is](#raylib-as-it-is)
@@ -85,6 +86,9 @@
       - [grid](#grid)
    - [Collisions](#collisions)
       - [touching?](#touching)
+   - [Physics](#physics)
+      - [body](#body)
+      - [simulate](#simulate)
    - [The screen](#the-screen)
       - [pixel](#pixel)
       - [screenshot](#screenshot)
@@ -325,6 +329,33 @@ if touching? @[mouse\x mouse\y] @[20 20 120 40] -> label 30 30 "click me!"
 if touching? @[ball\x ball\y 10] @[paddle 420 80 10] -> ball\dy: neg ball\dy
 ```
 
+#### Letting things fall
+
+Gravity, bouncing balls, crates that pile up - and topple over? Make a `body` out of each one - a circle `[x y radius]`, or a box `[x y width height]` - and let `simulate` do the rest, in every frame:
+
+```arturo
+scene "Falling" 800 450 .setup: [
+    ground: body.fixed [0 400 800 50]               ; (it won't move, whatever happens)
+    ball: body.bounce: 0.8 [400 50 20]
+    crate: body [300 50 40 40]
+    ball\dx: 120                                     ; (thrown, to the right)
+] [
+    simulate @[ground ball crate]
+
+    background #black
+    box.fill: #forestgreen 0 400 800 50
+    circle.fill: #tomato ball\x ball\y ball\radius
+    box.fill: #sienna crate\x crate\y crate\width crate\height
+]
+```
+
+A body is nothing but its numbers: where it is (`x` & `y`) and how fast it goes (`dx` & `dy`, in points per second) - so, change them whenever you like, and draw it however you like. And once they've moved, each one knows what it's `touching`, and if it's `grounded?` - say, to see if it can jump.
+
+Not gravity, but a game seen from above? `simulate.gravity: 0`.
+
+> [!NOTE]
+> Bodies don't spin, and a hundred of them or so, all bumping into each other, is fine - a thousand isn't.
+
 #### Textures, fonts & sounds
 
 ```arturo
@@ -440,6 +471,7 @@ All in the [examples](examples) folder - from the simplest, to... whole games:
 | 11 | [Arcade](examples/11-arcade.art) | catch the stars! a score, lives, levels - and sounds |
 | 12 | [Platformer](examples/12-platformer.art) | jumping from platform to platform: a sprite sheet that walks, gravity - and coins |
 | 13 | [Robot](examples/13-robot.art) | a 3D model that walks around, and waves at you |
+| 14 | [Slingshot](examples/14-slingshot.art) | pull, aim & let go: a pile of crates, and some physics |
 
 To run any of them:
 
@@ -1612,6 +1644,68 @@ Do given shapes touch? each one: a point [x y], a circle [x y radius] - or a box
 if touching? @[mouse\x mouse\y] @[x y 40 40] -> print "got it!"
 if touching? @[x y 40 40] @[enemy\x enemy\y 30 30] -> lives: lives - 1
 if touching? @[ball\x ball\y 10] @[paddle 420 80 10] -> bounce
+```
+
+#### Physics
+
+##### body
+
+###### Description
+
+Make something that falls, slides, bounces & bumps into others, with `simulate`: a circle [x y radius] - or a box [x y width height]. It has an `x` & a `y` (a box: of its top-left corner), a `dx` & a `dy` (its speed: points per second), a `radius` - or a `width` & `height`; after `simulate`, what it's `touching` - & if it's `grounded?`.
+
+###### Usage
+
+<pre>
+<b>body</b> <ins>shape</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.fixed` | *:logical* | it never moves, whatever bumps into it: the ground, a wall |
+| `.bounce` | *:integer*, *:floating* | how much of its speed it keeps, when it hits something: from 0 to 1 (default: 0) |
+| `.friction` | *:integer*, *:floating* | how fast it stops, sliding: from 0 - ice! - to 1 (default: 0.3) |
+| `.weight` | *:integer*, *:floating* | how hard it is to push (default: as much as its area) |
+
+###### Returns
+
+- *:body*
+
+###### Examples
+
+```arturo
+ground: body.fixed [0 400 800 50]
+ball: body.bounce: 0.8 [400 50 20]
+ball\dx: 200                        ; (thrown, to the right)
+```
+
+##### simulate
+
+###### Description
+
+Let time go by, for given bodies (made with `body`): they fall, slide, bounce & push each other around - until the next frame.
+
+###### Usage
+
+<pre>
+<b>simulate</b> <ins>bodies</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.gravity` | *:integer*, *:floating* | how fast they fall (default: 900 - with 0: seen from above, nothing does) |
+| `.seconds` | *:integer*, *:floating* | how much time goes by (default: `delta`) |
+
+###### Examples
+
+```arturo
+simulate @[ground ball crate]
+circle ball\x ball\y ball\radius
+box crate\x crate\y crate\width crate\height
 ```
 
 #### The screen

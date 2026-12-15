@@ -1,0 +1,65 @@
+;===============================================
+; Raylib.art
+;
+; Raylib wrapper
+; in Arturo
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file src/bodies.art
+;===============================================
+
+; what `simulate` moves around: a circle (x & y: its center), or
+; a box (x & y: its top-left corner - just as they're drawn)
+define :body [
+    init: method [shape options][
+        \x: to :floating shape\0
+        \y: to :floating shape\1
+        \radius: null
+        \width: null
+        \height: null
+
+        ; (& how far from its x & y it goes: left, up, right & down)
+        \before: 0
+        \above: 0
+        (3 = size shape)? [
+            \radius: shape\2
+            \before: \radius
+            \above: \radius
+            \after: \radius
+            \below: \radius
+        ][
+            \width: shape\2
+            \height: shape\3
+            \after: \width
+            \below: \height
+        ]
+
+        ; how fast it goes (in points per second), across & down
+        \dx: 0.0
+        \dy: 0.0
+
+        \bounce: (key? options 'bounce)? -> options\bounce -> 0
+        \friction: (key? options 'friction)? -> options\friction -> 0.3
+        \fixed?: (key? options 'fixed)? -> options\fixed -> false
+
+        ; (not its weight, but the opposite: what's fixed, has none
+        ; - & the bigger something is, the harder it is to push)
+        area: (null? \radius)? -> \width * \height -> pi * \radius * \radius
+        \lightness: (\fixed?)? -> 0.0 -> 1.0 // (key? options 'weight)? -> options\weight -> area
+
+        ; what it bumped into, last time - & is there something under it?
+        \touching: []
+        \grounded?: false
+    ]
+
+    ; (for `touching?`)
+    shape: method [][
+        (null? \radius)? -> @[\x \y \width \height] -> @[\x \y \radius]
+    ]
+
+    string: method [][
+        ~"<body: |\shape|>"
+    ]
+]

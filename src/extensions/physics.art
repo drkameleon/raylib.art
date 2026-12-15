@@ -1,0 +1,196 @@
+;===============================================
+; Raylib.art
+;
+; Raylib wrapper
+; in Arturo
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file src/extensions/physics.art
+;===============================================
+
+; (methods of :scene - it's extended with them, in scene.art)
+
+;-----------------------------------
+; Physics
+;-----------------------------------
+
+body: method.public [shape :block][
+    ;; description: « make something that falls, slides, bounces & bumps into others, with `simulate`: a circle [x y radius] - or a box [x y width height]. It has an `x` & a `y` (a box: of its top-left corner), a `dx` & a `dy` (its speed: points per second), a `radius` - or a `width` & `height`; after `simulate`, what it's `touching` - & if it's `grounded?`
+    ;; options: [
+    ;;      fixed: :logical « it never moves, whatever bumps into it: the ground, a wall
+    ;;      bounce: :integer :floating « how much of its speed it keeps, when it hits something: from 0 to 1 (default: 0)
+    ;;      friction: :integer :floating « how fast it stops, sliding: from 0 - ice! - to 1 (default: 0.3)
+    ;;      weight: :integer :floating « how hard it is to push (default: as much as its area)
+    ;; ]
+    ;; returns: :body
+    ;; example: {
+    ;;      ground: body.fixed [0 400 800 50]
+    ;;      ball: body.bounce: 0.8 [400 50 20]
+    ;;      ball\dx: 200                        ; (thrown, to the right)
+    ;; }
+    options: attrs
+    \shapely shape
+    if 2 = size shape ->
+        throw.as: raylibMisused "a body is a circle [x y radius] or a box [x y width height]: a point is too small to bump into"
+    to :body [shape options]
+]
+
+simulate: method.public [bodies :block][
+    ;; description: « let time go by, for given bodies (made with `body`): they fall, slide, bounce & push each other around - until the next frame
+    ;; options: [
+    ;;      gravity: :integer :floating « how fast they fall (default: 900 - with 0: seen from above, nothing does)
+    ;;      seconds: :integer :floating « how much time goes by (default: `delta`)
+    ;; ]
+    ;; example: {
+    ;;      simulate @[ground ball crate]
+    ;;      circle ball\x ball\y ball\radius
+    ;;      box crate\x crate\y crate\width crate\height
+    ;; }
+    gravity: (attr 'gravity) ?? 900
+    seconds: (attr 'seconds) ?? \step
+    unless every? bodies 'one -> is? :body one ->
+        throw.as: raylibMisused "`simulate` takes a block of bodies, made with `body`"
+
+    loop bodies 'one [
+        one\touching: []
+        one\grounded?: false
+    ]
+    ; (the lowest ones first: so that each one lands on something
+    ; that's already in its place - that's how things pile up)
+    moving: arrange (select bodies 'one -> not? one\fixed?) 'one -> neg one\y + one\below
+    still: select bodies 'one -> one\fixed?
+    tallest: max [0] ++ map moving 'one -> one\above + one\below
+
+    ; (a little at a time: so that nothing is fast enough to go through a wall)
+    fastest: max [0] ++ map moving 'one -> (abs one\dx) + (abs one\dy) + gravity * seconds
+    steps: max @[1 min @[8 to :integer ceil fastest * seconds / 8]]
+    moment: seconds // steps
+
+    loop 1..steps 'i [
+        loop moving 'one [
+            one\dy: one\dy + gravity * moment
+            one\x: one\x + one\dx * moment
+            one\y: one\y + one\dy * moment
+        ]
+        loop.with:'nth moving 'one [
+            loop still 'other -> \bump one other gravity * moment
+
+            ; (the rest are higher & higher: after a point, out of reach)
+            highest: one\y - one\above + tallest
+            [left right]: @[one\x - one\before, one\x + one\after]
+            next: nth + 1
+            while [next < size moving][
+                other: moving\[next]
+                if highest > other\y + other\below -> break
+                if and? right > other\x - other\before
+                        left < other\x + other\after -> \bump one other gravity * moment
+                next: next + 1
+            ]
+        ]
+    ]
+]
+
+; do these two touch? Then, apart they go - & each one, its own way
+bump: method [one other pull][
+    hit: \contact one other
+    unless null? hit [
+        [across down depth]: hit
+
+        one\touching: one\touching ++ other
+        other\touching: other\touching ++ one
+        if and? down > 0.5 or? other\fixed? other\grounded? -> one\grounded?: true
+        if and? down < neg 0.5 or? one\fixed? one\grounded? -> other\grounded?: true
+
+        ; whoever's lighter, moves more - unless they're on top
+        ; of one another: then, the one below has nowhere to go
+        light: one\lightness + other\lightness
+        mine: one\lightness / light
+        if and? other\grounded? down > 0.5 -> mine: 1
+        if and? one\grounded? down < neg 0.5 -> mine: 0
+        one\x: one\x - across * depth * mine
+        one\y: one\y - down * depth * mine
+        other\x: other\x + across * depth * 1 - mine
+        other\y: other\y + down * depth * 1 - mine
+
+        ; how fast are they coming closer?
+        dx: other\dx - one\dx
+        dy: other\dy - one\dy
+        closing: neg (dx * across) + dy * down
+        if closing > 0 [
+            ; (just lying there isn't bouncing)
+            bounce: (closing < 3 * pull)? -> 0 -> max @[one\bounce other\bounce]
+            push: closing * (1 + bounce) / light
+
+            ; ...& sliding along, they rub
+            along: (dy * across) - dx * down
+            most: (max @[one\friction other\friction]) * push
+            rub: max @[neg most, min @[most, along / light]]
+
+            toX: (push * across) + rub * down
+            toY: (push * down) - rub * across
+            one\dx: one\dx - toX * one\lightness
+            one\dy: one\dy - toY * one\lightness
+            other\dx: other\dx + toX * other\lightness
+            other\dy: other\dy + toY * other\lightness
+        ]
+    ]
+]
+
+; where two bodies touch: [across down depth] - which way is the second
+; one, seen from the first, & how deep they are into each other (or: null)
+contact: method [one other][
+    if and? null? one\radius not? null? other\radius [
+        hit: \contact other one
+        return (null? hit)? -> null -> @[neg hit\0 neg hit\1 hit\2]
+    ]
+
+    ; two boxes: the shortest way out
+    if null? one\radius [
+        right: (one\x + one\width) - other\x
+        left: (other\x + other\width) - one\x
+        if or? right =< 0 left =< 0 -> return null
+        bottom: (one\y + one\height) - other\y
+        top: (other\y + other\height) - one\y
+        if or? bottom =< 0 top =< 0 -> return null
+        return \shortest left right top bottom
+    ]
+
+    ; a circle & ...another one, or the nearest point of a box
+    nearX: other\x
+    nearY: other\y
+    reach: one\radius
+    (null? other\radius)? [
+        nearX: max @[other\x min @[one\x other\x + other\width]]
+        nearY: max @[other\y min @[one\y other\y + other\height]]
+    ][
+        reach: reach + other\radius
+    ]
+    across: nearX - one\x
+    down: nearY - one\y
+    away: (across * across) + down * down
+    if away >= reach * reach -> return null
+
+    if away > 0 [
+        away: sqrt away
+        return @[across / away down / away reach - away]
+    ]
+
+    ; (its center is inside the box - or they're both at the very same point)
+    if not? null? other\radius -> return @[0.0 1.0 reach]
+    \shortest (other\x + other\width) + reach - one\x
+              (one\x + reach) - other\x
+              (other\y + other\height) + reach - one\y
+              (one\y + reach) - other\y
+]
+
+shortest: method [left right top bottom][
+    depth: min @[left right top bottom]
+    when [
+        depth = bottom -> @[0.0 1.0 depth]
+        depth = top -> @[0.0 neg 1.0 depth]
+        depth = right -> @[1.0 0.0 depth]
+        true -> @[neg 1.0 0.0 depth]
+    ]
+]

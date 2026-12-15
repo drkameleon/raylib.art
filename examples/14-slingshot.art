@@ -1,0 +1,82 @@
+;===============================================
+; 14 · Slingshot
+;
+; Pull the ball back, aim - and let go: how many
+; balls, until there's nothing left on the shelf?
+; (enter: put everything back in its place)
+;===============================================
+
+import 'raylib!
+
+tints: [#sienna #peru #chocolate #burlywood]
+start: [150 300]
+side: 36
+
+scene "Slingshot" 800 450 .smooth.setup: [
+    ground: body.fixed.friction: 0.6 @[neg 2000 410 5000 200]
+    shelf: body.fixed.friction: 0.6 @[480 290 230 16]
+    post: body.fixed @[585 306 20 104]
+
+    ; a pyramid: 5 crates, then 4, then 3...
+    pyramid: function [][
+        flatten.once map 0..4 'row ->
+            map 1..5 - row 'i ->
+                body.friction: 0.6.weight: 1 @[
+                    484 + (row * 23) + (i - 1) * side + 9
+                    290 - side * row + 1
+                    side side
+                ]
+    ]
+    crates: pyramid
+    thrown: []
+    pulling?: false
+] [
+    ; aiming: from where we clicked, as far as it stretches
+    if pressed? 'leftButton -> pulling?: true
+    pullX: clamp to :integer mouse\x - start\0 (neg 110)..20
+    pullY: clamp to :integer mouse\y - start\1 (neg 80)..90
+    if and? pulling? released? 'leftButton [
+        ball: body.bounce: 0.4.weight: 6 @[start\0 + pullX, start\1 + pullY, 14]
+        ball\dx: neg 9 * pullX
+        ball\dy: neg 9 * pullY
+        thrown: thrown ++ ball
+        pulling?: false
+    ]
+    if pressed? 'enter [
+        crates: pyramid
+        thrown: []
+    ]
+
+    simulate crates ++ thrown ++ @[shelf post ground]
+    left: size select crates 'one -> one\y < 300
+
+    background #lightskyblue
+    circle.fill: #lemonchiffon 690 80 34
+    box.fill: #yellowgreen 0 410 width 40
+    box.fill: #saddlebrown post\x post\y post\width post\height
+    box.fill: #saddlebrown.rounded: 4 shelf\x shelf\y shelf\width shelf\height
+
+    loop.with: 'i crates 'one -> box.fill: tints\[i % size tints].stroke: #saddlebrown.thickness: 2 one\x one\y side side
+    loop thrown 'one -> circle.fill: #crimson.stroke: #maroon.thickness: 2 one\x one\y one\radius
+
+    ; the slingshot - & the ball in it
+    line.stroke: #saddlebrown.thickness: 10 start\0 410 start\0 start\1 + 14
+    ballX: start\0
+    ballY: start\1
+    if pulling? [
+        ballX: ballX + pullX
+        ballY: ballY + pullY
+        loop 1..12 'i [
+            moment: i * 0.07
+            circle.fill: #FFFFFFA0 ballX - 9 * pullX * moment
+                                   ballY + (450 * moment * moment) - 9 * pullY * moment
+                                   3
+        ]
+    ]
+    line.stroke: #maroon.thickness: 5 start\0 - 8 start\1 ballX ballY
+    line.stroke: #maroon.thickness: 5 start\0 + 8 start\1 ballX ballY
+    circle.fill: #crimson.stroke: #maroon.thickness: 2 ballX ballY 14
+
+    label.fill: #darkslategray 10 10 ~"crates on the shelf: |left| · balls: |size thrown|"
+    if zero? left -> label.centered.size: 40.fill: #darkslategray 400 200 "All gone!"
+]
