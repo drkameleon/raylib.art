@@ -329,6 +329,24 @@ scene.hidden.frames: 2.pixelated: 2 "clipped" 200 100 [
 ]
 check "...even .pixelated" and? clip\inside = #gold clip\outside = #navy
 
+; (red on navy: added up - or multiplied, black)
+blends: #[]
+scene.hidden.frames: 2 "blended" 200 100 [
+    background #navy
+    blended 'additive [ box.fill: #red 0 0 50 50 ]
+    blended 'multiplied [ box.fill: #red 50 0 50 50 ]
+    blended 'additive [
+        blended 'multiplied [ box.fill: #red 100 0 50 50 ]
+        box.fill: #red 150 0 50 50
+    ]
+    box.fill: #red 0 60 50 40
+    blends: @[pixel 25 25 pixel 75 25 pixel 125 25 pixel 175 25 pixel 25 80]
+]
+check "blended 'additive" blends\0 = #FF0080
+check "...& 'multiplied" blends\1 = #black
+check "...one inside the other: & back to the outer one, after" and? blends\2 = #black blends\3 = #FF0080
+check "...& back to normal, after all" blends\4 = #red
+
 [atTop atBottom]: seenAt [ box.gradient: [#red #blue] 0 0 200 100 ] [[100 2] [100 97]]
 [leftmost rightmost]: seenAt [ box.gradient: [#red #blue].across 0 0 200 100 ] [[2 50] [197 50]]
 reddish?: function [c][ (extract c)\red > (extract c)\blue ]
@@ -552,6 +570,9 @@ misused "a clipped inside a clipped" [
 ]
 misused "a clipped box, that isn't one" [
     scene.hidden.frames: 1 "x" 100 100 [ clipped 0 0 "wide" 50 [] ]
+]
+misused "blended, some way that isn't one" [
+    scene.hidden.frames: 1 "x" 100 100 [ blended 'sideways [] ]
 ]
 misused "a texture that isn't a rectangle" [
     scene.hidden.frames: 1 "x" 100 100 [ texture [[#red #red] [#red]] ]

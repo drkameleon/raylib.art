@@ -53,6 +53,8 @@ endMode2D:          foreign 'EndMode2D          [] :nothing
 getScreenToWorld2D: foreign 'GetScreenToWorld2D [position :vector2 camera :camera2D] :vector2
 beginScissorMode:   foreign 'BeginScissorMode   [x :cint y :cint width :cint height :cint] :nothing
 endScissorMode:     foreign 'EndScissorMode     [] :nothing
+beginBlendMode:     foreign 'BeginBlendMode     [mode :cint] :nothing
+endBlendMode:       foreign 'EndBlendMode       [] :nothing
 
 ; (from rlgl.h - also part of the library)
 rlPushMatrix:            foreign 'rlPushMatrix            [] :nothing

@@ -47,6 +47,7 @@ define :scene extended [
         \in3D?: false
         \viewing: null                 ; (inside a `view`: its 2D camera)
         \clipping?: false              ; (inside a `clipped`)
+        \blends: []                    ; (inside `blended` blocks: their ways, innermost last)
         \stopped?: false
 
         \defaultFont: raylib\getFontDefault
@@ -281,6 +282,23 @@ define :scene extended [
     endClip: method [][
         \raylib\endScissorMode
         \clipping?: false
+    ]
+
+    ; drawing blended, given way - & when its block is over,
+    ; back to the way before it (if it was inside another one)
+    beginBlend: method [way][
+        \needsFrame "blended"
+        ways: #[additive: "additive" multiplied: "multiplied"]
+        unless key? ways way ->
+            throw.as: raylibMisused ~"`blended` takes 'additive or 'multiplied - not |way|"
+        \blends: \blends ++ ways\[way]
+        \raylib\beginBlendMode \raylib\blendMode\[last \blends]
+    ]
+
+    endBlend: method [][
+        \blends: chop \blends
+        (empty? \blends)? -> \raylib\endBlendMode
+                          -> \raylib\beginBlendMode \raylib\blendMode\[last \blends]
     ]
 
     needs3D: method [word][
