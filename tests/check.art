@@ -201,6 +201,18 @@ scene.hidden.frames: 1 "pointer" 100 100 [
 ]
 check "pointer & mouse?: shown, hidden & shown again" pointing = @[true false true]
 
+; (raylib, as it is: there for everyone - structs as blocks, or dictionaries)
+sum: raylib\vector2Add @[1 2] #[x: 3 y: 4]
+check "raylib, as it is: for everyone" and? sum\x = 4.0 sum\y = 6.0
+check "...with its enums" raylib\keyboardKey\space = 32
+drawn: null
+scene.hidden.frames: 1 "raw" 100 100 [
+    background #navy
+    raylib\drawCircleV @[50 50] 10.0 @[255 0 0 255]
+    drawn: @[pixel 50 50 pixel 90 90]
+]
+check "...& inside a scene, too" drawn = @[#red #navy]
+
 ; (input: nothing's pressed, nobody's around)
 scene.hidden.frames: 1 "input" 100 100 [
     check "no key is down" not? down? 'space
