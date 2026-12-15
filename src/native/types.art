@@ -10,84 +10,349 @@
 ; @file src/native/types.art
 ;===============================================
 
-; raylib's structs & enums - as they are, in raylib.h
+; raylib's structs & enums - all of them, as they are in raylib.h,
+; rlgl.h & raymath.h: written by tools/bindings.art (so, don't
+; edit it - run that again)
+;
+; (`Color` is `:rgba` here: Arturo has a `:color` of its own - &
+; pointers in a struct are `:csize`s: they're just as wide - until
+; a struct can come back from C with a `:pointer` that's null)
+;
 ; (needs raylib already loaded: bindings.art does that)
+
+; (which raylib is it? `DrawEllipseV` is there only from 6 on)
+raylib6?: not? throws? [ foreign 'DrawEllipseV [] :nothing ]
 
 ;---------------------------
 ; Structs
 ;---------------------------
 
-; (`Color` is `:rgba` here: Arturo has a `:color` of its own)
-;
-; (pointers that C may leave NULL - and we never look at: they're
-; just as wide as a `:csize`, so they're one - until a struct can
-; come back from C with a `:pointer` that's null)
-define :rgba            [r :u8 g :u8 b :u8 a :u8]
-define :vector2         [x :f32 y :f32]
-define :vector3         [x :f32 y :f32 z :f32]
-define :rectangle       [x :f32 y :f32 width :f32 height :f32]
-define :image           [data :csize width :cint height :cint mipmaps :cint format :cint]
-define :texture         [id :cuint width :cint height :cint mipmaps :cint format :cint]
-define :renderTexture   [id :cuint texture :texture depth :texture]
-define :font            [baseSize :cint glyphCount :cint glyphPadding :cint texture :texture recs :csize glyphs :csize]
-define :camera3D        [position :vector3 target :vector3 up :vector3 fovy :f32 projection :cint]
-define :wave            [frameCount :cuint sampleRate :cuint sampleSize :cuint channels :cuint data :csize]
-define :audioStream     [buffer :csize processor :csize sampleRate :cuint sampleSize :cuint channels :cuint]
-define :sound           [stream :audioStream frameCount :cuint]
-define :music           [stream :audioStream frameCount :cuint looping :logical ctxType :cint ctxData :csize]
-define :matrix          [m0 :f32 m4 :f32 m8 :f32 m12 :f32  m1 :f32 m5 :f32 m9 :f32 m13 :f32
-                         m2 :f32 m6 :f32 m10 :f32 m14 :f32  m3 :f32 m7 :f32 m11 :f32 m15 :f32]
+define :vector2             [x :f32 y :f32]
 
-; (a `Model` ends differently, in raylib 6: bones became a skeleton - so,
-; which one is it? `DrawEllipseV` is there only from 6 on)
-raylib6?: not? throws? [ foreign 'DrawEllipseV [] :nothing ]
+define :vector3             [x :f32 y :f32 z :f32]
+
+define :vector4             [x :f32 y :f32 z :f32 w :f32]
+
+define :matrix              [m0 :f32 m4 :f32 m8 :f32 m12 :f32 m1 :f32 m5 :f32 m9 :f32 m13 :f32
+                             m2 :f32 m6 :f32 m10 :f32 m14 :f32 m3 :f32 m7 :f32 m11 :f32 m15 :f32]
+
+define :rgba                [r :u8 g :u8 b :u8 a :u8]
+
+define :rectangle           [x :f32 y :f32 width :f32 height :f32]
+
+define :image               [data :csize width :cint height :cint mipmaps :cint format :cint]
+
+define :texture             [id :cuint width :cint height :cint mipmaps :cint format :cint]
+
+define :renderTexture       [id :cuint texture :texture depth :texture]
+
+define :nPatchInfo          [source :rectangle left :cint top :cint right :cint bottom :cint
+                             layout :cint]
+
+define :glyphInfo           [value :cint offsetX :cint offsetY :cint advanceX :cint image :image]
+
+define :font                [baseSize :cint glyphCount :cint glyphPadding :cint texture :texture
+                             recs :csize glyphs :csize]
+
+define :camera3D            [position :vector3 target :vector3 up :vector3 fovy :f32
+                             projection :cint]
+
+define :camera2D            [offset :vector2 target :vector2 rotation :f32 zoom :f32]
+
 switch raylib6? [
-    define :modelSkeleton [boneCount :cuint bones :csize bindPose :csize]
-    define :model [transform :matrix meshCount :cint materialCount :cint
-                   meshes :csize materials :csize meshMaterial :csize
-                   skeleton :modelSkeleton currentPose :csize boneMatrices :csize]
+    define :mesh                [vertexCount :cint triangleCount :cint vertices :csize texcoords :csize
+                                 texcoords2 :csize normals :csize tangents :csize colors :csize
+                                 indices :csize boneCount :cint boneIndices :csize boneWeights :csize
+                                 animVertices :csize animNormals :csize vaoId :cuint vboId :csize]
 ][
-    define :model [transform :matrix meshCount :cint materialCount :cint
-                   meshes :csize materials :csize meshMaterial :csize
-                   boneCount :cint bones :csize bindPose :csize]
+    define :mesh                [vertexCount :cint triangleCount :cint vertices :csize texcoords :csize
+                                 texcoords2 :csize normals :csize tangents :csize colors :csize
+                                 indices :csize animVertices :csize animNormals :csize boneIds :csize
+                                 boneWeights :csize boneMatrices :csize boneCount :cint vaoId :cuint
+                                 vboId :csize]
 ]
+
+define :shader              [id :cuint locs :csize]
+
+define :materialMap         [texture :texture color :rgba value :f32]
+
+define :material            [shader :shader maps :csize params [4 :f32]]
+
+define :transform           [translation :vector3 rotation :vector4 scale :vector3]
+
+define :boneInfo            [name [32 :i8] parent :cint]
+
+if raylib6? [
+    define :modelSkeleton       [boneCount :cuint bones :csize bindPose :csize]
+]
+
+switch raylib6? [
+    define :model               [transform :matrix meshCount :cint materialCount :cint meshes :csize
+                                 materials :csize meshMaterial :csize skeleton :modelSkeleton
+                                 currentPose :csize boneMatrices :csize]
+][
+    define :model               [transform :matrix meshCount :cint materialCount :cint meshes :csize
+                                 materials :csize meshMaterial :csize boneCount :cint bones :csize
+                                 bindPose :csize]
+]
+
+switch raylib6? [
+    define :modelAnimation      [name [32 :i8] boneCount :cuint keyframeCount :cint keyframePoses :csize]
+][
+    define :modelAnimation      [boneCount :cint frameCount :cint bones :csize framePoses :csize
+                                 name [32 :i8]]
+]
+
+define :ray                 [position :vector3 direction :vector3]
+
+define :rayCollision        [hit :logical distance :f32 point :vector3 normal :vector3]
+
+define :boundingBox         [min :vector3 max :vector3]
+
+define :wave                [frameCount :cuint sampleRate :cuint sampleSize :cuint channels :cuint
+                             data :csize]
+
+define :audioStream         [buffer :csize processor :csize sampleRate :cuint sampleSize :cuint
+                             channels :cuint]
+
+define :sound               [stream :audioStream frameCount :cuint]
+
+define :music               [stream :audioStream frameCount :cuint looping :logical ctxType :cint
+                             ctxData :csize]
+
+define :vrDeviceInfo        [hResolution :cint vResolution :cint hScreenSize :f32 vScreenSize :f32
+                             eyeToScreenDistance :f32 lensSeparationDistance :f32
+                             interpupillaryDistance :f32 lensDistortionValues [4 :f32]
+                             chromaAbCorrection [4 :f32]]
+
+define :vrStereoConfig      [projection [2 :matrix] viewOffset [2 :matrix] leftLensCenter [2 :f32]
+                             rightLensCenter [2 :f32] leftScreenCenter [2 :f32]
+                             rightScreenCenter [2 :f32] scale [2 :f32] scaleIn [2 :f32]]
+
+switch raylib6? [
+    define :filePathList        [count :cuint paths :csize]
+][
+    define :filePathList        [capacity :cuint count :cuint paths :csize]
+]
+
+define :automationEvent     [frame :cuint type :cuint params [4 :cint]]
+
+define :automationEventList [capacity :cuint count :cuint events :csize]
+
+define :rlVertexBuffer      [elementCount :cint vertices :csize texcoords :csize normals :csize
+                             colors :csize indices :csize vaoId :cuint vboId [5 :cuint]]
+
+define :rlDrawCall          [mode :cint vertexCount :cint vertexAlignment :cint textureId :cuint]
+
+define :rlRenderBatch       [bufferCount :cint currentBuffer :cint vertexBuffer :csize draws :csize
+                             drawCounter :cint currentDepth :f32]
+
+define :float3              [v [3 :f32]]
+
+define :float16             [v [16 :f32]]
 
 ;---------------------------
 ; Enums
 ;---------------------------
 
-configFlags: #[vsyncHint: 64 windowResizable: 4 windowHidden: 128 msaa4xHint: 32]
-traceLogLevel: #[warning: 4 error: 5 none: 7]
-cameraProjection: #[perspective: 0 orthographic: 1]
-mouseButton: #[left: 0 right: 1 middle: 2]
-gamepadButton: #[
-    leftFaceUp: 1   leftFaceRight: 2   leftFaceDown: 3   leftFaceLeft: 4
-    rightFaceUp: 5  rightFaceRight: 6  rightFaceDown: 7  rightFaceLeft: 8
-    leftTrigger1: 9 leftTrigger2: 10   rightTrigger1: 11 rightTrigger2: 12
-    middleLeft: 13  middleRight: 15    leftThumb: 16     rightThumb: 17
+configFlags: #[
+    vsyncHint: 64                  fullscreenMode: 2              windowResizable: 4
+    windowUndecorated: 8           windowHidden: 128              windowMinimized: 512
+    windowMaximized: 1024          windowUnfocused: 2048          windowTopmost: 4096
+    windowAlwaysRun: 256           windowTransparent: 16          windowHighdpi: 8192
+    windowMousePassthrough: 16384  borderlessWindowedMode: 32768  msaa4xHint: 32
+    interlacedHint: 65536
 ]
-gamepadAxis: #[leftX: 0 leftY: 1 rightX: 2 rightY: 3]
+
+traceLogLevel: #[all: 0 trace: 1 debug: 2 info: 3 warning: 4 error: 5 fatal: 6 none: 7]
 
 keyboardKey: #[
-    apostrophe:   39    comma:        44    minus:        45    period:       46    slash:        47
-    zero:         48    one:          49    two:          50    three:        51    four:         52
-    five:         53    six:          54    seven:        55    eight:        56    nine:         57
-    semicolon:    59    equal:        61    a:            65    b:            66    c:            67
-    d:            68    e:            69    f:            70    g:            71    h:            72
-    i:            73    j:            74    k:            75    l:            76    m:            77
-    n:            78    o:            79    p:            80    q:            81    r:            82
-    s:            83    t:            84    u:            85    v:            86    w:            87
-    x:            88    y:            89    z:            90    leftBracket:  91    backslash:    92
-    rightBracket: 93    grave:        96    space:        32    escape:       256   enter:        257
-    tab:          258   backspace:    259   insert:       260   delete:       261   right:        262
-    left:         263   down:         264   up:           265   pageUp:       266   pageDown:     267
-    home:         268   end:          269   capsLock:     280   scrollLock:   281   numLock:      282
-    printScreen:  283   pause:        284   f1:           290   f2:           291   f3:           292
-    f4:           293   f5:           294   f6:           295   f7:           296   f8:           297
-    f9:           298   f10:          299   f11:          300   f12:          301   leftShift:    340
-    leftControl:  341   leftAlt:      342   leftSuper:    343   rightShift:   344   rightControl: 345
-    rightAlt:     346   rightSuper:   347   kbMenu:       348   kp0:          320   kp1:          321
-    kp2:          322   kp3:          323   kp4:          324   kp5:          325   kp6:          326
-    kp7:          327   kp8:          328   kp9:          329   kpDecimal:    330   kpDivide:     331
-    kpMultiply:   332   kpSubtract:   333   kpAdd:        334   kpEnter:      335   kpEqual:      336
+    null: 0            apostrophe: 39     comma: 44          minus: 45          period: 46
+    slash: 47          zero: 48           one: 49            two: 50            three: 51
+    four: 52           five: 53           six: 54            seven: 55          eight: 56
+    nine: 57           semicolon: 59      equal: 61          a: 65              b: 66
+    c: 67              d: 68              e: 69              f: 70              g: 71
+    h: 72              i: 73              j: 74              k: 75              l: 76
+    m: 77              n: 78              o: 79              p: 80              q: 81
+    r: 82              s: 83              t: 84              u: 85              v: 86
+    w: 87              x: 88              y: 89              z: 90              leftBracket: 91
+    backslash: 92      rightBracket: 93   grave: 96          space: 32          escape: 256
+    enter: 257         tab: 258           backspace: 259     insert: 260        delete: 261
+    right: 262         left: 263          down: 264          up: 265            pageUp: 266
+    pageDown: 267      home: 268          end: 269           capsLock: 280      scrollLock: 281
+    numLock: 282       printScreen: 283   pause: 284         f1: 290            f2: 291
+    f3: 292            f4: 293            f5: 294            f6: 295            f7: 296
+    f8: 297            f9: 298            f10: 299           f11: 300           f12: 301
+    leftShift: 340     leftControl: 341   leftAlt: 342       leftSuper: 343     rightShift: 344
+    rightControl: 345  rightAlt: 346      rightSuper: 347    kbMenu: 348        kp0: 320
+    kp1: 321           kp2: 322           kp3: 323           kp4: 324           kp5: 325
+    kp6: 326           kp7: 327           kp8: 328           kp9: 329           kpDecimal: 330
+    kpDivide: 331      kpMultiply: 332    kpSubtract: 333    kpAdd: 334         kpEnter: 335
+    kpEqual: 336       back: 4            menu: 5            volumeUp: 24       volumeDown: 25
 ]
+
+mouseButton: #[left: 0 right: 1 middle: 2 side: 3 extra: 4 forward: 5 back: 6]
+
+mouseCursor: #[
+    default: 0       arrow: 1         ibeam: 2         crosshair: 3     pointingHand: 4
+    resizeEw: 5      resizeNs: 6      resizeNwse: 7    resizeNesw: 8    resizeAll: 9
+    notAllowed: 10
+]
+
+gamepadButton: #[
+    unknown: 0         leftFaceUp: 1      leftFaceRight: 2   leftFaceDown: 3    leftFaceLeft: 4
+    rightFaceUp: 5     rightFaceRight: 6  rightFaceDown: 7   rightFaceLeft: 8   leftTrigger1: 9
+    leftTrigger2: 10   rightTrigger1: 11  rightTrigger2: 12  middleLeft: 13     middle: 14
+    middleRight: 15    leftThumb: 16      rightThumb: 17
+]
+
+gamepadAxis: #[leftX: 0 leftY: 1 rightX: 2 rightY: 3 leftTrigger: 4 rightTrigger: 5]
+
+materialMapIndex: #[
+    albedo: 0      metalness: 1   normal: 2      roughness: 3   occlusion: 4   emission: 5
+    height: 6      cubemap: 7     irradiance: 8  prefilter: 9   brdf: 10
+]
+
+switch raylib6? [
+    shaderLocationIndex: #[
+        vertexPosition: 0            vertexTexcoord01: 1          vertexTexcoord02: 2
+        vertexNormal: 3              vertexTangent: 4             vertexColor: 5
+        matrixMvp: 6                 matrixView: 7                matrixProjection: 8
+        matrixModel: 9               matrixNormal: 10             vectorView: 11
+        colorDiffuse: 12             colorSpecular: 13            colorAmbient: 14
+        mapAlbedo: 15                mapMetalness: 16             mapNormal: 17
+        mapRoughness: 18             mapOcclusion: 19             mapEmission: 20
+        mapHeight: 21                mapCubemap: 22               mapIrradiance: 23
+        mapPrefilter: 24             mapBrdf: 25                  vertexBoneids: 26
+        vertexBoneweights: 27        matrixBonetransforms: 28     vertexInstancetransform: 29
+    ]
+][
+    shaderLocationIndex: #[
+        vertexPosition: 0      vertexTexcoord01: 1    vertexTexcoord02: 2    vertexNormal: 3
+        vertexTangent: 4       vertexColor: 5         matrixMvp: 6           matrixView: 7
+        matrixProjection: 8    matrixModel: 9         matrixNormal: 10       vectorView: 11
+        colorDiffuse: 12       colorSpecular: 13      colorAmbient: 14       mapAlbedo: 15
+        mapMetalness: 16       mapNormal: 17          mapRoughness: 18       mapOcclusion: 19
+        mapEmission: 20        mapHeight: 21          mapCubemap: 22         mapIrradiance: 23
+        mapPrefilter: 24       mapBrdf: 25            vertexBoneids: 26      vertexBoneweights: 27
+        boneMatrices: 28
+    ]
+]
+
+switch raylib6? [
+    shaderUniformDataType: #[
+        float: 0       vec2: 1        vec3: 2        vec4: 3        int: 4         ivec2: 5
+        ivec3: 6       ivec4: 7       uint: 8        uivec2: 9      uivec3: 10     uivec4: 11
+        sampler2d: 12
+    ]
+][
+    shaderUniformDataType: #[
+        float: 0      vec2: 1       vec3: 2       vec4: 3       int: 4        ivec2: 5
+        ivec3: 6      ivec4: 7      sampler2d: 8
+    ]
+]
+
+shaderAttributeDataType: #[float: 0 vec2: 1 vec3: 2 vec4: 3]
+
+pixelFormat: #[
+    uncompressedGrayscale: 1      uncompressedGrayAlpha: 2      uncompressedR5g6b5: 3
+    uncompressedR8g8b8: 4         uncompressedR5g5b5a1: 5       uncompressedR4g4b4a4: 6
+    uncompressedR8g8b8a8: 7       uncompressedR32: 8            uncompressedR32g32b32: 9
+    uncompressedR32g32b32a32: 10  uncompressedR16: 11           uncompressedR16g16b16: 12
+    uncompressedR16g16b16a16: 13  compressedDxt1Rgb: 14         compressedDxt1Rgba: 15
+    compressedDxt3Rgba: 16        compressedDxt5Rgba: 17        compressedEtc1Rgb: 18
+    compressedEtc2Rgb: 19         compressedEtc2EacRgba: 20     compressedPvrtRgb: 21
+    compressedPvrtRgba: 22
+]
+
+textureFilter: #[
+    point: 0           bilinear: 1        trilinear: 2       anisotropic4x: 3   anisotropic8x: 4
+    anisotropic16x: 5
+]
+
+textureWrap: #[repeat: 0 clamp: 1 mirrorRepeat: 2 mirrorClamp: 3]
+
+cubemapLayout: #[
+    autoDetect: 0        lineVertical: 1      lineHorizontal: 2    crossThreeByFour: 3
+    crossFourByThree: 4
+]
+
+fontType: #[default: 0 bitmap: 1 sdf: 2]
+
+blendMode: #[
+    alpha: 0             additive: 1          multiplied: 2        addColors: 3
+    subtractColors: 4    alphaPremultiply: 5  custom: 6            customSeparate: 7
+]
+
+gesture: #[
+    none: 0         tap: 1          doubletap: 2    hold: 4         drag: 8         swipeRight: 16
+    swipeLeft: 32   swipeUp: 64     swipeDown: 128  pinchIn: 256    pinchOut: 512
+]
+
+cameraMode: #[custom: 0 free: 1 orbital: 2 firstPerson: 3 thirdPerson: 4]
+
+cameraProjection: #[perspective: 0 orthographic: 1]
+
+nPatchLayout: #[ninePatch: 0 threePatchVertical: 1 threePatchHorizontal: 2]
+
+switch raylib6? [
+    rlGlVersion: #[
+        openglSoftware: 0  opengl11: 1        opengl21: 2        opengl33: 3        opengl43: 4
+        openglEs20: 5      openglEs30: 6
+    ]
+][
+    rlGlVersion: #[opengl11: 1 opengl21: 2 opengl33: 3 opengl43: 4 openglEs20: 5 openglEs30: 6]
+]
+
+rlTraceLogLevel: #[all: 0 trace: 1 debug: 2 info: 3 warning: 4 error: 5 fatal: 6 none: 7]
+
+rlPixelFormat: #[
+    uncompressedGrayscale: 1      uncompressedGrayAlpha: 2      uncompressedR5g6b5: 3
+    uncompressedR8g8b8: 4         uncompressedR5g5b5a1: 5       uncompressedR4g4b4a4: 6
+    uncompressedR8g8b8a8: 7       uncompressedR32: 8            uncompressedR32g32b32: 9
+    uncompressedR32g32b32a32: 10  uncompressedR16: 11           uncompressedR16g16b16: 12
+    uncompressedR16g16b16a16: 13  compressedDxt1Rgb: 14         compressedDxt1Rgba: 15
+    compressedDxt3Rgba: 16        compressedDxt5Rgba: 17        compressedEtc1Rgb: 18
+    compressedEtc2Rgb: 19         compressedEtc2EacRgba: 20     compressedPvrtRgb: 21
+    compressedPvrtRgba: 22
+]
+
+rlTextureFilter: #[
+    point: 0           bilinear: 1        trilinear: 2       anisotropic4x: 3   anisotropic8x: 4
+    anisotropic16x: 5
+]
+
+rlBlendMode: #[
+    alpha: 0             additive: 1          multiplied: 2        addColors: 3
+    subtractColors: 4    alphaPremultiply: 5  custom: 6            customSeparate: 7
+]
+
+rlShaderLocationIndex: #[
+    vertexPosition: 0    vertexTexcoord01: 1  vertexTexcoord02: 2  vertexNormal: 3
+    vertexTangent: 4     vertexColor: 5       matrixMvp: 6         matrixView: 7
+    matrixProjection: 8  matrixModel: 9       matrixNormal: 10     vectorView: 11
+    colorDiffuse: 12     colorSpecular: 13    colorAmbient: 14     mapAlbedo: 15
+    mapMetalness: 16     mapNormal: 17        mapRoughness: 18     mapOcclusion: 19
+    mapEmission: 20      mapHeight: 21        mapCubemap: 22       mapIrradiance: 23
+    mapPrefilter: 24     mapBrdf: 25
+]
+
+rlShaderUniformDataType: #[
+    float: 0       vec2: 1        vec3: 2        vec4: 3        int: 4         ivec2: 5
+    ivec3: 6       ivec4: 7       uint: 8        uivec2: 9      uivec3: 10     uivec4: 11
+    sampler2d: 12
+]
+
+rlShaderAttributeDataType: #[float: 0 vec2: 1 vec3: 2 vec4: 3]
+
+rlFramebufferAttachType: #[
+    colorChannel0: 0  colorChannel1: 1  colorChannel2: 2  colorChannel3: 3  colorChannel4: 4
+    colorChannel5: 5  colorChannel6: 6  colorChannel7: 7  depth: 100        stencil: 200
+]
+
+rlFramebufferAttachTextureType: #[
+    cubemapPositiveX: 0  cubemapNegativeX: 1  cubemapPositiveY: 2  cubemapNegativeY: 3
+    cubemapPositiveZ: 4  cubemapNegativeZ: 5  texture2d: 100       renderbuffer: 200
+]
+
+rlCullMode: #[front: 0 back: 1]

@@ -10,177 +10,1163 @@
 ; @file src/native/bindings.art
 ;===============================================
 
-; raylib, as it is
-; (https://www.raylib.com/cheatsheet/cheatsheet.html)
+; raylib, as it is - all of it: every function in raylib.h, rlgl.h
+; & raymath.h, with the same name & the same arguments - in the same
+; order - as there (just in camelCase): written by tools/bindings.art
+; (so, don't edit it - run that again)
 ;
-; Every function: the same name, the same arguments - in
-; the same order - as in raylib.h (just in camelCase).
-; Only what we use.
+; (except those taking a callback: raylib calls them from wherever
+; it likes - its audio thread, say - & that's no place for Arturo)
+;   SetTraceLogCallback, SetLoadFileDataCallback, SetSaveFileDataCallback
+;   SetLoadFileTextCallback, SetSaveFileTextCallback, SetAudioStreamCallback
+;   AttachAudioStreamProcessor, DetachAudioStreamProcessor, AttachAudioMixedProcessor
+;   DetachAudioMixedProcessor
 
 import.library "raylib"
 import ./"types.art"
 
 ;---------------------------
-; Window & timing
+; raylib.h
 ;---------------------------
 
-initWindow:         foreign 'InitWindow         [width :cint height :cint title :string] :nothing
-closeWindow:        foreign 'CloseWindow        [] :nothing
-windowShouldClose:  foreign 'WindowShouldClose  [] :logical
-isWindowReady:      foreign 'IsWindowReady      [] :logical
-getScreenWidth:     foreign 'GetScreenWidth     [] :cint
-getScreenHeight:    foreign 'GetScreenHeight    [] :cint
-setWindowTitle:     foreign 'SetWindowTitle     [title :string] :nothing
-toggleFullscreen:   foreign 'ToggleFullscreen   [] :nothing
-isWindowFullscreen: foreign 'IsWindowFullscreen [] :logical
-setConfigFlags:     foreign 'SetConfigFlags     [flags :cuint] :nothing
-setTraceLogLevel:   foreign 'SetTraceLogLevel   [logLevel :cint] :nothing
-setTargetFPS:       foreign 'SetTargetFPS       [fps :cint] :nothing
-getTime:            foreign 'GetTime            [] :f64
-getFPS:             foreign 'GetFPS             [] :cint
+; Window-related functions
+initWindow:               foreign 'InitWindow               [width :cint height :cint title :string] :nothing
+closeWindow:              foreign 'CloseWindow              [] :nothing
+windowShouldClose:        foreign 'WindowShouldClose        [] :logical
+isWindowReady:            foreign 'IsWindowReady            [] :logical
+isWindowFullscreen:       foreign 'IsWindowFullscreen       [] :logical
+isWindowHidden:           foreign 'IsWindowHidden           [] :logical
+isWindowMinimized:        foreign 'IsWindowMinimized        [] :logical
+isWindowMaximized:        foreign 'IsWindowMaximized        [] :logical
+isWindowFocused:          foreign 'IsWindowFocused          [] :logical
+isWindowResized:          foreign 'IsWindowResized          [] :logical
+isWindowState:            foreign 'IsWindowState            [flag :cuint] :logical
+setWindowState:           foreign 'SetWindowState           [flags :cuint] :nothing
+clearWindowState:         foreign 'ClearWindowState         [flags :cuint] :nothing
+toggleFullscreen:         foreign 'ToggleFullscreen         [] :nothing
+toggleBorderlessWindowed: foreign 'ToggleBorderlessWindowed [] :nothing
+maximizeWindow:           foreign 'MaximizeWindow           [] :nothing
+minimizeWindow:           foreign 'MinimizeWindow           [] :nothing
+restoreWindow:            foreign 'RestoreWindow            [] :nothing
+setWindowIcon:            foreign 'SetWindowIcon            [image :image] :nothing
+setWindowIcons:           foreign 'SetWindowIcons           [images [:image] count :cint] :nothing
+setWindowTitle:           foreign 'SetWindowTitle           [title :string] :nothing
+setWindowPosition:        foreign 'SetWindowPosition        [x :cint y :cint] :nothing
+setWindowMonitor:         foreign 'SetWindowMonitor         [monitor :cint] :nothing
+setWindowMinSize:         foreign 'SetWindowMinSize         [width :cint height :cint] :nothing
+setWindowMaxSize:         foreign 'SetWindowMaxSize         [width :cint height :cint] :nothing
+setWindowSize:            foreign 'SetWindowSize            [width :cint height :cint] :nothing
+setWindowOpacity:         foreign 'SetWindowOpacity         [opacity :f32] :nothing
+setWindowFocused:         foreign 'SetWindowFocused         [] :nothing
+getWindowHandle:          foreign 'GetWindowHandle          [] :pointer
+getScreenWidth:           foreign 'GetScreenWidth           [] :cint
+getScreenHeight:          foreign 'GetScreenHeight          [] :cint
+getRenderWidth:           foreign 'GetRenderWidth           [] :cint
+getRenderHeight:          foreign 'GetRenderHeight          [] :cint
+getMonitorCount:          foreign 'GetMonitorCount          [] :cint
+getCurrentMonitor:        foreign 'GetCurrentMonitor        [] :cint
+getMonitorPosition:       foreign 'GetMonitorPosition       [monitor :cint] :vector2
+getMonitorWidth:          foreign 'GetMonitorWidth          [monitor :cint] :cint
+getMonitorHeight:         foreign 'GetMonitorHeight         [monitor :cint] :cint
+getMonitorPhysicalWidth:  foreign 'GetMonitorPhysicalWidth  [monitor :cint] :cint
+getMonitorPhysicalHeight: foreign 'GetMonitorPhysicalHeight [monitor :cint] :cint
+getMonitorRefreshRate:    foreign 'GetMonitorRefreshRate    [monitor :cint] :cint
+getWindowPosition:        foreign 'GetWindowPosition        [] :vector2
+getWindowScaleDPI:        foreign 'GetWindowScaleDPI        [] :vector2
+getMonitorName:           foreign 'GetMonitorName           [monitor :cint] :string
+setClipboardText:         foreign 'SetClipboardText         [text :string] :nothing
+getClipboardText:         foreign 'GetClipboardText         [] :string
+getClipboardImage:        foreign 'GetClipboardImage        [] :image
+enableEventWaiting:       foreign 'EnableEventWaiting       [] :nothing
+disableEventWaiting:      foreign 'DisableEventWaiting      [] :nothing
 
-;---------------------------
-; Drawing
-;---------------------------
+; Cursor-related functions
+showCursor:       foreign 'ShowCursor       [] :nothing
+hideCursor:       foreign 'HideCursor       [] :nothing
+isCursorHidden:   foreign 'IsCursorHidden   [] :logical
+enableCursor:     foreign 'EnableCursor     [] :nothing
+disableCursor:    foreign 'DisableCursor    [] :nothing
+isCursorOnScreen: foreign 'IsCursorOnScreen [] :logical
 
-beginDrawing:    foreign 'BeginDrawing    [] :nothing
-endDrawing:      foreign 'EndDrawing      [] :nothing
-clearBackground: foreign 'ClearBackground [color :rgba] :nothing
-beginMode3D:     foreign 'BeginMode3D     [camera :camera3D] :nothing
-endMode3D:       foreign 'EndMode3D       [] :nothing
+; Drawing-related functions
+clearBackground:   foreign 'ClearBackground   [color :rgba] :nothing
+beginDrawing:      foreign 'BeginDrawing      [] :nothing
+endDrawing:        foreign 'EndDrawing        [] :nothing
+beginMode2D:       foreign 'BeginMode2D       [camera :camera2D] :nothing
+endMode2D:         foreign 'EndMode2D         [] :nothing
+beginMode3D:       foreign 'BeginMode3D       [camera :camera3D] :nothing
+endMode3D:         foreign 'EndMode3D         [] :nothing
+beginTextureMode:  foreign 'BeginTextureMode  [target :renderTexture] :nothing
+endTextureMode:    foreign 'EndTextureMode    [] :nothing
+beginShaderMode:   foreign 'BeginShaderMode   [shader :shader] :nothing
+endShaderMode:     foreign 'EndShaderMode     [] :nothing
+beginBlendMode:    foreign 'BeginBlendMode    [mode :cint] :nothing
+endBlendMode:      foreign 'EndBlendMode      [] :nothing
+beginScissorMode:  foreign 'BeginScissorMode  [x :cint y :cint width :cint height :cint] :nothing
+endScissorMode:    foreign 'EndScissorMode    [] :nothing
+beginVrStereoMode: foreign 'BeginVrStereoMode [config :vrStereoConfig] :nothing
+endVrStereoMode:   foreign 'EndVrStereoMode   [] :nothing
 
-; (from rlgl.h - also part of the library)
-rlPushMatrix:            foreign 'rlPushMatrix            [] :nothing
-rlPopMatrix:             foreign 'rlPopMatrix             [] :nothing
-rlTranslatef:            foreign 'rlTranslatef            [x :f32 y :f32 z :f32] :nothing
-rlRotatef:               foreign 'rlRotatef               [angle :f32 x :f32 y :f32 z :f32] :nothing
-rlScalef:                foreign 'rlScalef                [x :f32 y :f32 z :f32] :nothing
-rlDrawRenderBatchActive: foreign 'rlDrawRenderBatchActive [] :nothing
+; VR stereo config functions for VR simulator
+loadVrStereoConfig:   foreign 'LoadVrStereoConfig   [device :vrDeviceInfo] :vrStereoConfig
+unloadVrStereoConfig: foreign 'UnloadVrStereoConfig [config :vrStereoConfig] :nothing
 
-;---------------------------
-; Input
-;---------------------------
+; Shader management functions
+loadShader:              foreign 'LoadShader              [vsFileName :string fsFileName :string] :shader
+loadShaderFromMemory:    foreign 'LoadShaderFromMemory    [vsCode :string fsCode :string] :shader
+isShaderValid:           foreign 'IsShaderValid           [shader :shader] :logical
+getShaderLocation:       foreign 'GetShaderLocation       [shader :shader uniformName :string] :cint
+getShaderLocationAttrib: foreign 'GetShaderLocationAttrib [shader :shader attribName :string] :cint
+setShaderValue:          foreign 'SetShaderValue          [shader :shader locIndex :cint value :binary uniformType :cint] :nothing
+setShaderValueV:         foreign 'SetShaderValueV         [shader :shader locIndex :cint value :binary uniformType :cint count :cint] :nothing
+setShaderValueMatrix:    foreign 'SetShaderValueMatrix    [shader :shader locIndex :cint mat :matrix] :nothing
+setShaderValueTexture:   foreign 'SetShaderValueTexture   [shader :shader locIndex :cint texture :texture] :nothing
+unloadShader:            foreign 'UnloadShader            [shader :shader] :nothing
 
-isKeyDown:               foreign 'IsKeyDown               [key :cint] :logical
-isKeyPressed:            foreign 'IsKeyPressed            [key :cint] :logical
-isKeyReleased:           foreign 'IsKeyReleased           [key :cint] :logical
-isMouseButtonDown:       foreign 'IsMouseButtonDown       [button :cint] :logical
-isMouseButtonPressed:    foreign 'IsMouseButtonPressed    [button :cint] :logical
-isMouseButtonReleased:   foreign 'IsMouseButtonReleased   [button :cint] :logical
-getMousePosition:        foreign 'GetMousePosition        [] :vector2
-getMouseWheelMove:       foreign 'GetMouseWheelMove       [] :f32
+; Screen-space-related functions
+getScreenToWorldRay:   foreign 'GetScreenToWorldRay   [position :vector2 camera :camera3D] :ray
+getScreenToWorldRayEx: foreign 'GetScreenToWorldRayEx [position :vector2 camera :camera3D width :cint height :cint] :ray
+getWorldToScreen:      foreign 'GetWorldToScreen      [position :vector3 camera :camera3D] :vector2
+getWorldToScreenEx:    foreign 'GetWorldToScreenEx    [position :vector3 camera :camera3D width :cint height :cint] :vector2
+getWorldToScreen2D:    foreign 'GetWorldToScreen2D    [position :vector2 camera :camera2D] :vector2
+getScreenToWorld2D:    foreign 'GetScreenToWorld2D    [position :vector2 camera :camera2D] :vector2
+getCameraMatrix:       foreign 'GetCameraMatrix       [camera :camera3D] :matrix
+getCameraMatrix2D:     foreign 'GetCameraMatrix2D     [camera :camera2D] :matrix
+
+; Timing-related functions
+setTargetFPS: foreign 'SetTargetFPS [fps :cint] :nothing
+getFrameTime: foreign 'GetFrameTime [] :f32
+getTime:      foreign 'GetTime      [] :f64
+getFPS:       foreign 'GetFPS       [] :cint
+
+; Custom frame control functions
+swapScreenBuffer: foreign 'SwapScreenBuffer [] :nothing
+pollInputEvents:  foreign 'PollInputEvents  [] :nothing
+waitTime:         foreign 'WaitTime         [seconds :f64] :nothing
+
+; Random values generation functions
+setRandomSeed:        foreign 'SetRandomSeed        [seed :cuint] :nothing
+getRandomValue:       foreign 'GetRandomValue       [min :cint max :cint] :cint
+loadRandomSequence:   foreign 'LoadRandomSequence   [count :cuint min :cint max :cint] :pointer
+unloadRandomSequence: foreign 'UnloadRandomSequence [sequence :pointer] :nothing
+
+; Misc. functions
+takeScreenshot: foreign 'TakeScreenshot [fileName :string] :nothing
+setConfigFlags: foreign 'SetConfigFlags [flags :cuint] :nothing
+openURL:        foreign 'OpenURL        [url :string] :nothing
+
+; Logging system
+setTraceLogLevel: foreign 'SetTraceLogLevel [logLevel :cint] :nothing
+traceLog:         foreign 'TraceLog         [logLevel :cint text :string ...] :nothing
+
+; Memory management, using internal allocators
+memAlloc:   foreign 'MemAlloc   [size :cuint] :pointer
+memRealloc: foreign 'MemRealloc [ptr :pointer size :cuint] :pointer
+memFree:    foreign 'MemFree    [ptr :pointer] :nothing
+
+; File system management functions
+loadFileData:     foreign 'LoadFileData     [fileName :string 'dataSize :cint] :pointer
+unloadFileData:   foreign 'UnloadFileData   [data :pointer] :nothing
+saveFileData:     foreign 'SaveFileData     [fileName :string data :binary dataSize :cint] :logical
+exportDataAsCode: foreign 'ExportDataAsCode [data :binary dataSize :cint fileName :string] :logical
+loadFileText:     foreign 'LoadFileText     [fileName :string] :pointer
+unloadFileText:   foreign 'UnloadFileText   [text :pointer] :nothing
+saveFileText:     foreign 'SaveFileText     [fileName :string text :string] :logical
+
+fileExists:              foreign 'FileExists              [fileName :string] :logical
+directoryExists:         foreign 'DirectoryExists         [dirPath :string] :logical
+isFileExtension:         foreign 'IsFileExtension         [fileName :string ext :string] :logical
+getFileLength:           foreign 'GetFileLength           [fileName :string] :cint
+getFileModTime:          foreign 'GetFileModTime          [fileName :string] :clong
+getFileExtension:        foreign 'GetFileExtension        [fileName :string] :string
+getFileName:             foreign 'GetFileName             [filePath :string] :string
+getFileNameWithoutExt:   foreign 'GetFileNameWithoutExt   [filePath :string] :string
+getDirectoryPath:        foreign 'GetDirectoryPath        [filePath :string] :string
+getPrevDirectoryPath:    foreign 'GetPrevDirectoryPath    [dirPath :string] :string
+getWorkingDirectory:     foreign 'GetWorkingDirectory     [] :string
+getApplicationDirectory: foreign 'GetApplicationDirectory [] :string
+makeDirectory:           foreign 'MakeDirectory           [dirPath :string] :cint
+isPathFile:              foreign 'IsPathFile              [path :string] :logical
+isFileNameValid:         foreign 'IsFileNameValid         [fileName :string] :logical
+loadDirectoryFiles:      foreign 'LoadDirectoryFiles      [dirPath :string] :filePathList
+loadDirectoryFilesEx:    foreign 'LoadDirectoryFilesEx    [basePath :string filter :string scanSubdirs :logical] :filePathList
+unloadDirectoryFiles:    foreign 'UnloadDirectoryFiles    [files :filePathList] :nothing
+isFileDropped:           foreign 'IsFileDropped           [] :logical
+loadDroppedFiles:        foreign 'LoadDroppedFiles        [] :filePathList
+unloadDroppedFiles:      foreign 'UnloadDroppedFiles      [files :filePathList] :nothing
+switch raylib6? [
+    fileRename:              foreign 'FileRename              [fileName :string fileRename :string] :cint
+    fileRemove:              foreign 'FileRemove              [fileName :string] :cint
+    fileCopy:                foreign 'FileCopy                [srcPath :string dstPath :string] :cint
+    fileMove:                foreign 'FileMove                [srcPath :string dstPath :string] :cint
+    fileTextReplace:         foreign 'FileTextReplace         [fileName :string search :string replacement :string] :cint
+    fileTextFindIndex:       foreign 'FileTextFindIndex       [fileName :string search :string] :cint
+    isFileHidden:            foreign 'IsFileHidden            [filePath :string] :logical
+    changeDirectory:         foreign 'ChangeDirectory         [dirPath :string] :cint
+    isPathDirectory:         foreign 'IsPathDirectory         [path :string] :logical
+    isPathAbsolute:          foreign 'IsPathAbsolute          [path :string] :logical
+    getDirectoryFileCount:   foreign 'GetDirectoryFileCount   [dirPath :string] :cuint
+    getDirectoryFileCountEx: foreign 'GetDirectoryFileCountEx [basePath :string filter :string scanSubdirs :logical] :cuint
+][
+    changeDirectory: foreign 'ChangeDirectory [dir :string] :logical
+]
+
+; Compression/Encoding functionality
+compressData:     foreign 'CompressData     [data :binary dataSize :cint 'compDataSize :cint] :pointer
+decompressData:   foreign 'DecompressData   [compData :binary compDataSize :cint 'dataSize :cint] :pointer
+encodeDataBase64: foreign 'EncodeDataBase64 [data :binary dataSize :cint 'outputSize :cint] :string
+decodeDataBase64: foreign 'DecodeDataBase64 [text :string 'outputSize :cint] :pointer
+computeCRC32:     foreign 'ComputeCRC32     [data :binary dataSize :cint] :cuint
+computeMD5:       foreign 'ComputeMD5       [data :binary dataSize :cint] :pointer
+computeSHA1:      foreign 'ComputeSHA1      [data :binary dataSize :cint] :pointer
+if raylib6? [
+    computeSHA256: foreign 'ComputeSHA256 [data :binary dataSize :cint] :pointer
+]
+
+; Automation events functionality
+loadAutomationEventList:       foreign 'LoadAutomationEventList       [fileName :string] :automationEventList
+unloadAutomationEventList:     foreign 'UnloadAutomationEventList     [list :automationEventList] :nothing
+exportAutomationEventList:     foreign 'ExportAutomationEventList     [list :automationEventList fileName :string] :logical
+setAutomationEventList:        foreign 'SetAutomationEventList        ['list :automationEventList] :nothing
+setAutomationEventBaseFrame:   foreign 'SetAutomationEventBaseFrame   [frame :cint] :nothing
+startAutomationEventRecording: foreign 'StartAutomationEventRecording [] :nothing
+stopAutomationEventRecording:  foreign 'StopAutomationEventRecording  [] :nothing
+playAutomationEvent:           foreign 'PlayAutomationEvent           [event :automationEvent] :nothing
+
+; Input-related functions: keyboard
+isKeyPressed:       foreign 'IsKeyPressed       [key :cint] :logical
+isKeyPressedRepeat: foreign 'IsKeyPressedRepeat [key :cint] :logical
+isKeyDown:          foreign 'IsKeyDown          [key :cint] :logical
+isKeyReleased:      foreign 'IsKeyReleased      [key :cint] :logical
+isKeyUp:            foreign 'IsKeyUp            [key :cint] :logical
+getKeyPressed:      foreign 'GetKeyPressed      [] :cint
+getCharPressed:     foreign 'GetCharPressed     [] :cint
+setExitKey:         foreign 'SetExitKey         [key :cint] :nothing
+if raylib6? [
+    getKeyName: foreign 'GetKeyName [key :cint] :string
+]
+
+; Input-related functions: gamepads
 isGamepadAvailable:      foreign 'IsGamepadAvailable      [gamepad :cint] :logical
-isGamepadButtonDown:     foreign 'IsGamepadButtonDown     [gamepad :cint button :cint] :logical
+getGamepadName:          foreign 'GetGamepadName          [gamepad :cint] :string
 isGamepadButtonPressed:  foreign 'IsGamepadButtonPressed  [gamepad :cint button :cint] :logical
+isGamepadButtonDown:     foreign 'IsGamepadButtonDown     [gamepad :cint button :cint] :logical
 isGamepadButtonReleased: foreign 'IsGamepadButtonReleased [gamepad :cint button :cint] :logical
+isGamepadButtonUp:       foreign 'IsGamepadButtonUp       [gamepad :cint button :cint] :logical
+getGamepadButtonPressed: foreign 'GetGamepadButtonPressed [] :cint
+getGamepadAxisCount:     foreign 'GetGamepadAxisCount     [gamepad :cint] :cint
 getGamepadAxisMovement:  foreign 'GetGamepadAxisMovement  [gamepad :cint axis :cint] :f32
-showCursor:              foreign 'ShowCursor              [] :nothing
-hideCursor:              foreign 'HideCursor              [] :nothing
-isCursorHidden:          foreign 'IsCursorHidden          [] :logical
-getCharPressed:          foreign 'GetCharPressed          [] :cint
+setGamepadMappings:      foreign 'SetGamepadMappings      [mappings :string] :cint
+setGamepadVibration:     foreign 'SetGamepadVibration     [gamepad :cint leftMotor :f32 rightMotor :f32 duration :f32] :nothing
 
-;---------------------------
-; Shapes
-;---------------------------
+; Input-related functions: mouse
+isMouseButtonPressed:  foreign 'IsMouseButtonPressed  [button :cint] :logical
+isMouseButtonDown:     foreign 'IsMouseButtonDown     [button :cint] :logical
+isMouseButtonReleased: foreign 'IsMouseButtonReleased [button :cint] :logical
+isMouseButtonUp:       foreign 'IsMouseButtonUp       [button :cint] :logical
+getMouseX:             foreign 'GetMouseX             [] :cint
+getMouseY:             foreign 'GetMouseY             [] :cint
+getMousePosition:      foreign 'GetMousePosition      [] :vector2
+getMouseDelta:         foreign 'GetMouseDelta         [] :vector2
+setMousePosition:      foreign 'SetMousePosition      [x :cint y :cint] :nothing
+setMouseOffset:        foreign 'SetMouseOffset        [offsetX :cint offsetY :cint] :nothing
+setMouseScale:         foreign 'SetMouseScale         [scaleX :f32 scaleY :f32] :nothing
+getMouseWheelMove:     foreign 'GetMouseWheelMove     [] :f32
+getMouseWheelMoveV:    foreign 'GetMouseWheelMoveV    [] :vector2
+setMouseCursor:        foreign 'SetMouseCursor        [cursor :cint] :nothing
 
+; Input-related functions: touch
+getTouchX:                 foreign 'GetTouchX                 [] :cint
+getTouchY:                 foreign 'GetTouchY                 [] :cint
+getTouchPosition:          foreign 'GetTouchPosition          [index :cint] :vector2
+getTouchPointId:           foreign 'GetTouchPointId           [index :cint] :cint
+getTouchPointCount:        foreign 'GetTouchPointCount        [] :cint
+setGesturesEnabled:        foreign 'SetGesturesEnabled        [flags :cuint] :nothing
+isGestureDetected:         foreign 'IsGestureDetected         [gesture :cuint] :logical
+getGestureDetected:        foreign 'GetGestureDetected        [] :cint
+getGestureHoldDuration:    foreign 'GetGestureHoldDuration    [] :f32
+getGestureDragVector:      foreign 'GetGestureDragVector      [] :vector2
+getGestureDragAngle:       foreign 'GetGestureDragAngle       [] :f32
+getGesturePinchVector:     foreign 'GetGesturePinchVector     [] :vector2
+getGesturePinchAngle:      foreign 'GetGesturePinchAngle      [] :f32
+updateCamera:              foreign 'UpdateCamera              ['camera :camera3D mode :cint] :nothing
+updateCameraPro:           foreign 'UpdateCameraPro           ['camera :camera3D movement :vector3 rotation :vector3 zoom :f32] :nothing
+setShapesTexture:          foreign 'SetShapesTexture          [texture :texture rec :rectangle] :nothing
+getShapesTexture:          foreign 'GetShapesTexture          [] :texture
+getShapesTextureRectangle: foreign 'GetShapesTextureRectangle [] :rectangle
+
+; Basic shapes drawing functions
+drawPixel:                   foreign 'DrawPixel                   [posX :cint posY :cint color :rgba] :nothing
+drawPixelV:                  foreign 'DrawPixelV                  [position :vector2 color :rgba] :nothing
+drawLine:                    foreign 'DrawLine                    [startPosX :cint startPosY :cint endPosX :cint endPosY :cint color :rgba] :nothing
+drawLineV:                   foreign 'DrawLineV                   [startPos :vector2 endPos :vector2 color :rgba] :nothing
 drawLineEx:                  foreign 'DrawLineEx                  [startPos :vector2 endPos :vector2 thick :f32 color :rgba] :nothing
+drawLineStrip:               foreign 'DrawLineStrip               [points [:vector2] pointCount :cint color :rgba] :nothing
+drawLineBezier:              foreign 'DrawLineBezier              [startPos :vector2 endPos :vector2 thick :f32 color :rgba] :nothing
+drawTriangle:                foreign 'DrawTriangle                [v1 :vector2 v2 :vector2 v3 :vector2 color :rgba] :nothing
+drawTriangleLines:           foreign 'DrawTriangleLines           [v1 :vector2 v2 :vector2 v3 :vector2 color :rgba] :nothing
 drawTriangleFan:             foreign 'DrawTriangleFan             [points [:vector2] pointCount :cint color :rgba] :nothing
-drawSplineLinear:            foreign 'DrawSplineLinear            [points [:vector2] pointCount :cint thick :f32 color :rgba] :nothing
+drawTriangleStrip:           foreign 'DrawTriangleStrip           [points [:vector2] pointCount :cint color :rgba] :nothing
+drawRectangle:               foreign 'DrawRectangle               [posX :cint posY :cint width :cint height :cint color :rgba] :nothing
+drawRectangleV:              foreign 'DrawRectangleV              [position :vector2 size :vector2 color :rgba] :nothing
 drawRectangleRec:            foreign 'DrawRectangleRec            [rec :rectangle color :rgba] :nothing
-drawRectangleLinesEx:        foreign 'DrawRectangleLinesEx        [rec :rectangle lineThick :f32 color :rgba] :nothing
+drawRectanglePro:            foreign 'DrawRectanglePro            [rec :rectangle origin :vector2 rotation :f32 color :rgba] :nothing
 drawRectangleGradientV:      foreign 'DrawRectangleGradientV      [posX :cint posY :cint width :cint height :cint top :rgba bottom :rgba] :nothing
 drawRectangleGradientH:      foreign 'DrawRectangleGradientH      [posX :cint posY :cint width :cint height :cint left :rgba right :rgba] :nothing
+drawRectangleGradientEx:     foreign 'DrawRectangleGradientEx     [rec :rectangle col1 :rgba col2 :rgba col3 :rgba col4 :rgba] :nothing
+drawRectangleLines:          foreign 'DrawRectangleLines          [posX :cint posY :cint width :cint height :cint color :rgba] :nothing
+drawRectangleLinesEx:        foreign 'DrawRectangleLinesEx        [rec :rectangle thick :f32 color :rgba] :nothing
 drawRectangleRounded:        foreign 'DrawRectangleRounded        [rec :rectangle roundness :f32 segments :cint color :rgba] :nothing
-drawRectangleRoundedLinesEx: foreign 'DrawRectangleRoundedLinesEx [rec :rectangle roundness :f32 segments :cint lineThick :f32 color :rgba] :nothing
+drawRectangleRoundedLines:   foreign 'DrawRectangleRoundedLines   [rec :rectangle roundness :f32 segments :cint color :rgba] :nothing
+drawRectangleRoundedLinesEx: foreign 'DrawRectangleRoundedLinesEx [rec :rectangle roundness :f32 segments :cint thick :f32 color :rgba] :nothing
+drawPoly:                    foreign 'DrawPoly                    [center :vector2 sides :cint radius :f32 rotation :f32 color :rgba] :nothing
+drawPolyLines:               foreign 'DrawPolyLines               [center :vector2 sides :cint radius :f32 rotation :f32 color :rgba] :nothing
+drawPolyLinesEx:             foreign 'DrawPolyLinesEx             [center :vector2 sides :cint radius :f32 rotation :f32 thick :f32 color :rgba] :nothing
+drawCircle:                  foreign 'DrawCircle                  [centerX :cint centerY :cint radius :f32 color :rgba] :nothing
 drawCircleV:                 foreign 'DrawCircleV                 [center :vector2 radius :f32 color :rgba] :nothing
-drawRing:                    foreign 'DrawRing                    [center :vector2 innerRadius :f32 outerRadius :f32 startAngle :f32 endAngle :f32 segments :cint color :rgba] :nothing
+drawCircleSector:            foreign 'DrawCircleSector            [center :vector2 radius :f32 startAngle :f32 endAngle :f32 segments :cint color :rgba] :nothing
+drawCircleSectorLines:       foreign 'DrawCircleSectorLines       [center :vector2 radius :f32 startAngle :f32 endAngle :f32 segments :cint color :rgba] :nothing
+drawCircleLines:             foreign 'DrawCircleLines             [centerX :cint centerY :cint radius :f32 color :rgba] :nothing
+drawCircleLinesV:            foreign 'DrawCircleLinesV            [center :vector2 radius :f32 color :rgba] :nothing
 drawEllipse:                 foreign 'DrawEllipse                 [centerX :cint centerY :cint radiusH :f32 radiusV :f32 color :rgba] :nothing
+drawEllipseLines:            foreign 'DrawEllipseLines            [centerX :cint centerY :cint radiusH :f32 radiusV :f32 color :rgba] :nothing
+drawRing:                    foreign 'DrawRing                    [center :vector2 innerRadius :f32 outerRadius :f32 startAngle :f32 endAngle :f32 segments :cint color :rgba] :nothing
+drawRingLines:               foreign 'DrawRingLines               [center :vector2 innerRadius :f32 outerRadius :f32 startAngle :f32 endAngle :f32 segments :cint color :rgba] :nothing
+switch raylib6? [
+    drawLineDashed:          foreign 'DrawLineDashed          [startPos :vector2 endPos :vector2 dashSize :cint spaceSize :cint color :rgba] :nothing
+    drawTriangleGradient:    foreign 'DrawTriangleGradient    [v1 :vector2 v2 :vector2 v3 :vector2 c1 :rgba c2 :rgba c3 :rgba] :nothing
+    drawTriangleLinesEx:     foreign 'DrawTriangleLinesEx     [v1 :vector2 v2 :vector2 v3 :vector2 thick :f32 color :rgba] :nothing
+    drawCircleGradient:      foreign 'DrawCircleGradient      [center :vector2 radius :f32 inner :rgba outer :rgba] :nothing
+    drawCircleSectorLinesEx: foreign 'DrawCircleSectorLinesEx [center :vector2 radius :f32 startAngle :f32 endAngle :f32 segments :cint thick :f32 color :rgba] :nothing
+    drawCircleLinesEx:       foreign 'DrawCircleLinesEx       [center :vector2 radius :f32 thick :f32 color :rgba] :nothing
+    drawEllipseV:            foreign 'DrawEllipseV            [center :vector2 radiusH :f32 radiusV :f32 color :rgba] :nothing
+    drawEllipseLinesV:       foreign 'DrawEllipseLinesV       [center :vector2 radiusH :f32 radiusV :f32 color :rgba] :nothing
+    drawEllipseLinesEx:      foreign 'DrawEllipseLinesEx      [center :vector2 radiusH :f32 radiusV :f32 thick :f32 color :rgba] :nothing
+    drawRingLinesEx:         foreign 'DrawRingLinesEx         [center :vector2 innerRadius :f32 outerRadius :f32 startAngle :f32 endAngle :f32 segments :cint thick :f32 color :rgba] :nothing
+][
+    drawCircleGradient: foreign 'DrawCircleGradient [centerX :cint centerY :cint radius :f32 inner :rgba outer :rgba] :nothing
+]
 
-;---------------------------
-; Collisions
-;---------------------------
+; Splines drawing functions
+drawSplineLinear:                 foreign 'DrawSplineLinear                 [points [:vector2] pointCount :cint thick :f32 color :rgba] :nothing
+drawSplineBasis:                  foreign 'DrawSplineBasis                  [points [:vector2] pointCount :cint thick :f32 color :rgba] :nothing
+drawSplineCatmullRom:             foreign 'DrawSplineCatmullRom             [points [:vector2] pointCount :cint thick :f32 color :rgba] :nothing
+drawSplineBezierQuadratic:        foreign 'DrawSplineBezierQuadratic        [points [:vector2] pointCount :cint thick :f32 color :rgba] :nothing
+drawSplineBezierCubic:            foreign 'DrawSplineBezierCubic            [points [:vector2] pointCount :cint thick :f32 color :rgba] :nothing
+drawSplineSegmentLinear:          foreign 'DrawSplineSegmentLinear          [p1 :vector2 p2 :vector2 thick :f32 color :rgba] :nothing
+drawSplineSegmentBasis:           foreign 'DrawSplineSegmentBasis           [p1 :vector2 p2 :vector2 p3 :vector2 p4 :vector2 thick :f32 color :rgba] :nothing
+drawSplineSegmentCatmullRom:      foreign 'DrawSplineSegmentCatmullRom      [p1 :vector2 p2 :vector2 p3 :vector2 p4 :vector2 thick :f32 color :rgba] :nothing
+drawSplineSegmentBezierQuadratic: foreign 'DrawSplineSegmentBezierQuadratic [p1 :vector2 c2 :vector2 p3 :vector2 thick :f32 color :rgba] :nothing
+drawSplineSegmentBezierCubic:     foreign 'DrawSplineSegmentBezierCubic     [p1 :vector2 c2 :vector2 c3 :vector2 p4 :vector2 thick :f32 color :rgba] :nothing
 
-checkCollisionRecs:        foreign 'CheckCollisionRecs        [rec1 :rectangle rec2 :rectangle] :logical
-checkCollisionPointRec:    foreign 'CheckCollisionPointRec    [point :vector2 rec :rectangle] :logical
-checkCollisionCircles:     foreign 'CheckCollisionCircles     [center1 :vector2 radius1 :f32 center2 :vector2 radius2 :f32] :logical
-checkCollisionCircleRec:   foreign 'CheckCollisionCircleRec   [center :vector2 radius :f32 rec :rectangle] :logical
-checkCollisionPointCircle: foreign 'CheckCollisionPointCircle [point :vector2 center :vector2 radius :f32] :logical
+; Spline segment point evaluation functions, for a provided t [0.0f .. 1.0f]
+getSplinePointLinear:      foreign 'GetSplinePointLinear      [startPos :vector2 endPos :vector2 t :f32] :vector2
+getSplinePointBasis:       foreign 'GetSplinePointBasis       [p1 :vector2 p2 :vector2 p3 :vector2 p4 :vector2 t :f32] :vector2
+getSplinePointCatmullRom:  foreign 'GetSplinePointCatmullRom  [p1 :vector2 p2 :vector2 p3 :vector2 p4 :vector2 t :f32] :vector2
+getSplinePointBezierCubic: foreign 'GetSplinePointBezierCubic [p1 :vector2 c2 :vector2 c3 :vector2 p4 :vector2 t :f32] :vector2
+if raylib6? [
+    getSplinePointBezierQuadratic: foreign 'GetSplinePointBezierQuadratic [p1 :vector2 c2 :vector2 p3 :vector2 t :f32] :vector2
+]
 
-;---------------------------
-; Text
-;---------------------------
+; Spline segment point evaluation functions, for a given t [0.0f .. 1.0f]
+unless raylib6? [
+    getSplinePointBezierQuad: foreign 'GetSplinePointBezierQuad [p1 :vector2 c2 :vector2 p3 :vector2 t :f32] :vector2
+]
 
-getFontDefault: foreign 'GetFontDefault [] :font
-loadFontEx:     foreign 'LoadFontEx     [fileName :string fontSize :cint codepoints :pointer codepointCount :cint] :font
-isFontValid:    foreign 'IsFontValid    [font :font] :logical
-unloadFont:     foreign 'UnloadFont     [font :font] :nothing
-drawTextPro:    foreign 'DrawTextPro    [font :font text :string position :vector2 origin :vector2 rotation :f32 fontSize :f32 spacing :f32 tint :rgba] :nothing
-measureTextEx:  foreign 'MeasureTextEx  [font :font text :string fontSize :f32 spacing :f32] :vector2
+; Basic shapes collision detection functions
+checkCollisionRecs:          foreign 'CheckCollisionRecs          [rec1 :rectangle rec2 :rectangle] :logical
+checkCollisionCircles:       foreign 'CheckCollisionCircles       [center1 :vector2 radius1 :f32 center2 :vector2 radius2 :f32] :logical
+checkCollisionCircleRec:     foreign 'CheckCollisionCircleRec     [center :vector2 radius :f32 rec :rectangle] :logical
+checkCollisionCircleLine:    foreign 'CheckCollisionCircleLine    [center :vector2 radius :f32 p1 :vector2 p2 :vector2] :logical
+checkCollisionPointRec:      foreign 'CheckCollisionPointRec      [point :vector2 rec :rectangle] :logical
+checkCollisionPointCircle:   foreign 'CheckCollisionPointCircle   [point :vector2 center :vector2 radius :f32] :logical
+checkCollisionPointTriangle: foreign 'CheckCollisionPointTriangle [point :vector2 p1 :vector2 p2 :vector2 p3 :vector2] :logical
+checkCollisionPointLine:     foreign 'CheckCollisionPointLine     [point :vector2 p1 :vector2 p2 :vector2 threshold :cint] :logical
+checkCollisionPointPoly:     foreign 'CheckCollisionPointPoly     [point :vector2 points [:vector2] pointCount :cint] :logical
+checkCollisionLines:         foreign 'CheckCollisionLines         [startPos1 :vector2 endPos1 :vector2 startPos2 :vector2 endPos2 :vector2 'collisionPoint :vector2] :logical
+getCollisionRec:             foreign 'GetCollisionRec             [rec1 :rectangle rec2 :rectangle] :rectangle
 
-;---------------------------
-; Images & textures
-;---------------------------
+; Image loading functions
+loadImage:               foreign 'LoadImage               [fileName :string] :image
+loadImageRaw:            foreign 'LoadImageRaw            [fileName :string width :cint height :cint format :cint headerSize :cint] :image
+loadImageAnim:           foreign 'LoadImageAnim           [fileName :string 'frames :cint] :image
+loadImageAnimFromMemory: foreign 'LoadImageAnimFromMemory [fileType :string fileData :binary dataSize :cint 'frames :cint] :image
+loadImageFromMemory:     foreign 'LoadImageFromMemory     [fileType :string fileData :binary dataSize :cint] :image
+loadImageFromTexture:    foreign 'LoadImageFromTexture    [texture :texture] :image
+loadImageFromScreen:     foreign 'LoadImageFromScreen     [] :image
+isImageValid:            foreign 'IsImageValid            [image :image] :logical
+unloadImage:             foreign 'UnloadImage             [image :image] :nothing
+exportImage:             foreign 'ExportImage             [image :image fileName :string] :logical
+exportImageToMemory:     foreign 'ExportImageToMemory     [image :image fileType :string 'fileSize :cint] :pointer
+exportImageAsCode:       foreign 'ExportImageAsCode       [image :image fileName :string] :logical
 
-genImageColor:        foreign 'GenImageColor        [width :cint height :cint color :rgba] :image
-loadImageFromScreen:  foreign 'LoadImageFromScreen  [] :image
-loadImageFromTexture: foreign 'LoadImageFromTexture [texture :texture] :image
-getImageColor:        foreign 'GetImageColor        [image :image x :cint y :cint] :rgba
-exportImage:          foreign 'ExportImage          [image :image fileName :string] :logical
-unloadImage:          foreign 'UnloadImage          [image :image] :nothing
+; Image generation functions
+genImageColor:          foreign 'GenImageColor          [width :cint height :cint color :rgba] :image
+genImageGradientLinear: foreign 'GenImageGradientLinear [width :cint height :cint direction :cint start :rgba end :rgba] :image
+genImageGradientRadial: foreign 'GenImageGradientRadial [width :cint height :cint density :f32 inner :rgba outer :rgba] :image
+genImageGradientSquare: foreign 'GenImageGradientSquare [width :cint height :cint density :f32 inner :rgba outer :rgba] :image
+genImageChecked:        foreign 'GenImageChecked        [width :cint height :cint checksX :cint checksY :cint col1 :rgba col2 :rgba] :image
+genImageWhiteNoise:     foreign 'GenImageWhiteNoise     [width :cint height :cint factor :f32] :image
+genImagePerlinNoise:    foreign 'GenImagePerlinNoise    [width :cint height :cint offsetX :cint offsetY :cint scale :f32] :image
+genImageCellular:       foreign 'GenImageCellular       [width :cint height :cint tileSize :cint] :image
+genImageText:           foreign 'GenImageText           [width :cint height :cint text :string] :image
 
+; Image manipulation functions
+imageCopy:              foreign 'ImageCopy              [image :image] :image
+imageFromImage:         foreign 'ImageFromImage         [image :image rec :rectangle] :image
+imageFromChannel:       foreign 'ImageFromChannel       [image :image selectedChannel :cint] :image
+imageText:              foreign 'ImageText              [text :string fontSize :cint color :rgba] :image
+imageTextEx:            foreign 'ImageTextEx            [font :font text :string fontSize :f32 spacing :f32 tint :rgba] :image
+imageFormat:            foreign 'ImageFormat            ['image :image newFormat :cint] :nothing
+imageToPOT:             foreign 'ImageToPOT             ['image :image fill :rgba] :nothing
+imageCrop:              foreign 'ImageCrop              ['image :image crop :rectangle] :nothing
+imageAlphaCrop:         foreign 'ImageAlphaCrop         ['image :image threshold :f32] :nothing
+imageAlphaClear:        foreign 'ImageAlphaClear        ['image :image color :rgba threshold :f32] :nothing
+imageAlphaMask:         foreign 'ImageAlphaMask         ['image :image alphaMask :image] :nothing
+imageAlphaPremultiply:  foreign 'ImageAlphaPremultiply  ['image :image] :nothing
+imageBlurGaussian:      foreign 'ImageBlurGaussian      ['image :image blurSize :cint] :nothing
+imageKernelConvolution: foreign 'ImageKernelConvolution ['image :image kernel [:f32] kernelSize :cint] :nothing
+imageResize:            foreign 'ImageResize            ['image :image newWidth :cint newHeight :cint] :nothing
+imageResizeNN:          foreign 'ImageResizeNN          ['image :image newWidth :cint newHeight :cint] :nothing
+imageResizeCanvas:      foreign 'ImageResizeCanvas      ['image :image newWidth :cint newHeight :cint offsetX :cint offsetY :cint fill :rgba] :nothing
+imageMipmaps:           foreign 'ImageMipmaps           ['image :image] :nothing
+imageDither:            foreign 'ImageDither            ['image :image rBpp :cint gBpp :cint bBpp :cint aBpp :cint] :nothing
+imageFlipVertical:      foreign 'ImageFlipVertical      ['image :image] :nothing
+imageFlipHorizontal:    foreign 'ImageFlipHorizontal    ['image :image] :nothing
+imageRotate:            foreign 'ImageRotate            ['image :image degrees :cint] :nothing
+imageRotateCW:          foreign 'ImageRotateCW          ['image :image] :nothing
+imageRotateCCW:         foreign 'ImageRotateCCW         ['image :image] :nothing
+imageColorTint:         foreign 'ImageColorTint         ['image :image color :rgba] :nothing
+imageColorInvert:       foreign 'ImageColorInvert       ['image :image] :nothing
+imageColorGrayscale:    foreign 'ImageColorGrayscale    ['image :image] :nothing
+imageColorBrightness:   foreign 'ImageColorBrightness   ['image :image brightness :cint] :nothing
+imageColorReplace:      foreign 'ImageColorReplace      ['image :image color :rgba replace :rgba] :nothing
+loadImageColors:        foreign 'LoadImageColors        [image :image] :pointer
+loadImagePalette:       foreign 'LoadImagePalette       [image :image maxPaletteSize :cint 'colorCount :cint] :pointer
+unloadImageColors:      foreign 'UnloadImageColors      [colors :pointer] :nothing
+unloadImagePalette:     foreign 'UnloadImagePalette     [colors :pointer] :nothing
+getImageAlphaBorder:    foreign 'GetImageAlphaBorder    [image :image threshold :f32] :rectangle
+getImageColor:          foreign 'GetImageColor          [image :image x :cint y :cint] :rgba
+switch raylib6? [
+    imageColorContrast: foreign 'ImageColorContrast ['image :image contrast :cint] :nothing
+][
+    imageColorContrast: foreign 'ImageColorContrast ['image :image contrast :f32] :nothing
+]
+
+; Image drawing functions
+imageClearBackground:   foreign 'ImageClearBackground   ['dst :image color :rgba] :nothing
+imageDrawPixel:         foreign 'ImageDrawPixel         ['dst :image posX :cint posY :cint color :rgba] :nothing
+imageDrawPixelV:        foreign 'ImageDrawPixelV        ['dst :image position :vector2 color :rgba] :nothing
+imageDrawLine:          foreign 'ImageDrawLine          ['dst :image startPosX :cint startPosY :cint endPosX :cint endPosY :cint color :rgba] :nothing
+imageDrawLineV:         foreign 'ImageDrawLineV         ['dst :image start :vector2 end :vector2 color :rgba] :nothing
+imageDrawLineEx:        foreign 'ImageDrawLineEx        ['dst :image start :vector2 end :vector2 thick :cint color :rgba] :nothing
+imageDrawTriangle:      foreign 'ImageDrawTriangle      ['dst :image v1 :vector2 v2 :vector2 v3 :vector2 color :rgba] :nothing
+imageDrawTriangleLines: foreign 'ImageDrawTriangleLines ['dst :image v1 :vector2 v2 :vector2 v3 :vector2 color :rgba] :nothing
+imageDrawTriangleFan:   foreign 'ImageDrawTriangleFan   ['dst :image points [:vector2] pointCount :cint color :rgba] :nothing
+imageDrawTriangleStrip: foreign 'ImageDrawTriangleStrip ['dst :image points [:vector2] pointCount :cint color :rgba] :nothing
+imageDrawRectangle:     foreign 'ImageDrawRectangle     ['dst :image posX :cint posY :cint width :cint height :cint color :rgba] :nothing
+imageDrawRectangleV:    foreign 'ImageDrawRectangleV    ['dst :image position :vector2 size :vector2 color :rgba] :nothing
+imageDrawRectangleRec:  foreign 'ImageDrawRectangleRec  ['dst :image rec :rectangle color :rgba] :nothing
+imageDrawCircle:        foreign 'ImageDrawCircle        ['dst :image centerX :cint centerY :cint radius :cint color :rgba] :nothing
+imageDrawCircleV:       foreign 'ImageDrawCircleV       ['dst :image center :vector2 radius :cint color :rgba] :nothing
+imageDrawCircleLines:   foreign 'ImageDrawCircleLines   ['dst :image centerX :cint centerY :cint radius :cint color :rgba] :nothing
+imageDrawCircleLinesV:  foreign 'ImageDrawCircleLinesV  ['dst :image center :vector2 radius :cint color :rgba] :nothing
+switch raylib6? [
+    imageDrawLineStrip:           foreign 'ImageDrawLineStrip           ['dst :image points [:vector2] pointCount :cint color :rgba] :nothing
+    imageDrawTriangleGradient:    foreign 'ImageDrawTriangleGradient    ['dst :image v1 :vector2 v2 :vector2 v3 :vector2 c1 :rgba c2 :rgba c3 :rgba] :nothing
+    imageDrawRectanglePro:        foreign 'ImageDrawRectanglePro        ['dst :image rec :rectangle origin :vector2 rotation :f32 color :rgba] :nothing
+    imageDrawRectangleLines:      foreign 'ImageDrawRectangleLines      ['dst :image posX :cint posY :cint width :cint height :cint color :rgba] :nothing
+    imageDrawRectangleLinesEx:    foreign 'ImageDrawRectangleLinesEx    ['dst :image rec :rectangle thick :cint color :rgba] :nothing
+    imageDrawRectangleGradientEx: foreign 'ImageDrawRectangleGradientEx ['dst :image rec :rectangle col1 :rgba col2 :rgba col3 :rgba col4 :rgba] :nothing
+    imageDrawCircleGradient:      foreign 'ImageDrawCircleGradient      ['dst :image center :vector2 radius :f32 inner :rgba outer :rgba] :nothing
+][
+    imageDrawTriangleEx:     foreign 'ImageDrawTriangleEx     ['dst :image v1 :vector2 v2 :vector2 v3 :vector2 c1 :rgba c2 :rgba c3 :rgba] :nothing
+    imageDraw:               foreign 'ImageDraw               ['dst :image src :image srcRec :rectangle dstRec :rectangle tint :rgba] :nothing
+    imageDrawRectangleLines: foreign 'ImageDrawRectangleLines ['dst :image rec :rectangle thick :cint color :rgba] :nothing
+]
+
+imageDrawText:   foreign 'ImageDrawText   ['dst :image text :string posX :cint posY :cint fontSize :cint color :rgba] :nothing
+imageDrawTextEx: foreign 'ImageDrawTextEx ['dst :image font :font text :string position :vector2 fontSize :f32 spacing :f32 tint :rgba] :nothing
+if raylib6? [
+    imageDrawImage:    foreign 'ImageDrawImage    ['dst :image src :image posX :cint posY :cint tint :rgba] :nothing
+    imageDrawImageEx:  foreign 'ImageDrawImageEx  ['dst :image src :image position :vector2 rotation :f32 scale :f32 tint :rgba] :nothing
+    imageDrawImageRec: foreign 'ImageDrawImageRec ['dst :image src :image srcRec :rectangle position :vector2 tint :rgba] :nothing
+    imageDrawImagePro: foreign 'ImageDrawImagePro ['dst :image src :image srcRec :rectangle dstRec :rectangle origin :vector2 rotation :f32 tint :rgba] :nothing
+    imageDrawTextPro:  foreign 'ImageDrawTextPro  ['dst :image font :font text :string position :vector2 origin :vector2 rotation :f32 fontSize :f32 spacing :f32 tint :rgba] :nothing
+]
+
+; Texture loading functions
 loadTexture:          foreign 'LoadTexture          [fileName :string] :texture
+loadTextureFromImage: foreign 'LoadTextureFromImage [image :image] :texture
+loadTextureCubemap:   foreign 'LoadTextureCubemap   [image :image layout :cint] :texture
 loadRenderTexture:    foreign 'LoadRenderTexture    [width :cint height :cint] :renderTexture
+isTextureValid:       foreign 'IsTextureValid       [texture :texture] :logical
+unloadTexture:        foreign 'UnloadTexture        [texture :texture] :nothing
 isRenderTextureValid: foreign 'IsRenderTextureValid [target :renderTexture] :logical
 unloadRenderTexture:  foreign 'UnloadRenderTexture  [target :renderTexture] :nothing
-beginTextureMode:     foreign 'BeginTextureMode     [target :renderTexture] :nothing
-endTextureMode:       foreign 'EndTextureMode       [] :nothing
-loadTextureFromImage: foreign 'LoadTextureFromImage [image :image] :texture
-isTextureValid:       foreign 'IsTextureValid       [texture :texture] :logical
 updateTexture:        foreign 'UpdateTexture        [texture :texture pixels :binary] :nothing
-unloadTexture:        foreign 'UnloadTexture        [texture :texture] :nothing
-drawTexturePro:       foreign 'DrawTexturePro       [texture :texture source :rectangle dest :rectangle origin :vector2 rotation :f32 tint :rgba] :nothing
+updateTextureRec:     foreign 'UpdateTextureRec     [texture :texture rec :rectangle pixels :binary] :nothing
+if raylib6? [
+    loadRenderTextureEx: foreign 'LoadRenderTextureEx [width :cint height :cint format :cint] :renderTexture
+]
+
+; Texture configuration functions
+genTextureMipmaps: foreign 'GenTextureMipmaps ['texture :texture] :nothing
+setTextureFilter:  foreign 'SetTextureFilter  [texture :texture filter :cint] :nothing
+setTextureWrap:    foreign 'SetTextureWrap    [texture :texture wrap :cint] :nothing
+
+; Texture drawing functions
+drawTexture:       foreign 'DrawTexture       [texture :texture posX :cint posY :cint tint :rgba] :nothing
+drawTextureV:      foreign 'DrawTextureV      [texture :texture position :vector2 tint :rgba] :nothing
+drawTextureEx:     foreign 'DrawTextureEx     [texture :texture position :vector2 rotation :f32 scale :f32 tint :rgba] :nothing
+drawTextureRec:    foreign 'DrawTextureRec    [texture :texture rec :rectangle position :vector2 tint :rgba] :nothing
+drawTexturePro:    foreign 'DrawTexturePro    [texture :texture srcrec :rectangle dstrec :rectangle origin :vector2 rotation :f32 tint :rgba] :nothing
+drawTextureNPatch: foreign 'DrawTextureNPatch [texture :texture nPatchInfo :nPatchInfo dstrec :rectangle origin :vector2 rotation :f32 tint :rgba] :nothing
+
+; Color/pixel related functions
+colorIsEqual:        foreign 'ColorIsEqual        [col1 :rgba col2 :rgba] :logical
+fade:                foreign 'Fade                [color :rgba alpha :f32] :rgba
+colorToInt:          foreign 'ColorToInt          [color :rgba] :cint
+colorNormalize:      foreign 'ColorNormalize      [color :rgba] :vector4
+colorFromNormalized: foreign 'ColorFromNormalized [normalized :vector4] :rgba
+colorToHSV:          foreign 'ColorToHSV          [color :rgba] :vector3
+colorFromHSV:        foreign 'ColorFromHSV        [hue :f32 saturation :f32 value :f32] :rgba
+colorTint:           foreign 'ColorTint           [color :rgba tint :rgba] :rgba
+colorBrightness:     foreign 'ColorBrightness     [color :rgba factor :f32] :rgba
+colorContrast:       foreign 'ColorContrast       [color :rgba contrast :f32] :rgba
+colorAlpha:          foreign 'ColorAlpha          [color :rgba alpha :f32] :rgba
+colorAlphaBlend:     foreign 'ColorAlphaBlend     [dst :rgba src :rgba tint :rgba] :rgba
+colorLerp:           foreign 'ColorLerp           [color1 :rgba color2 :rgba factor :f32] :rgba
+getColor:            foreign 'GetColor            [hexValue :cuint] :rgba
+getPixelColor:       foreign 'GetPixelColor       [srcPtr :binary format :cint] :rgba
+setPixelColor:       foreign 'SetPixelColor       [dstPtr :pointer color :rgba format :cint] :nothing
+getPixelDataSize:    foreign 'GetPixelDataSize    [width :cint height :cint format :cint] :cint
+
+; Font loading/unloading functions
+getFontDefault:     foreign 'GetFontDefault     [] :font
+loadFont:           foreign 'LoadFont           [fileName :string] :font
+loadFontEx:         foreign 'LoadFontEx         [fileName :string fontSize :cint codepoints [:cint] codepointCount :cint] :font
+loadFontFromImage:  foreign 'LoadFontFromImage  [image :image key :rgba firstChar :cint] :font
+loadFontFromMemory: foreign 'LoadFontFromMemory [fileType :string fileData :binary dataSize :cint fontSize :cint codepoints [:cint] codepointCount :cint] :font
+isFontValid:        foreign 'IsFontValid        [font :font] :logical
+genImageFontAtlas:  foreign 'GenImageFontAtlas  [glyphs [:glyphInfo] glyphRecs :pointer glyphCount :cint fontSize :cint padding :cint packMethod :cint] :image
+unloadFontData:     foreign 'UnloadFontData     [glyphs :pointer glyphCount :cint] :nothing
+unloadFont:         foreign 'UnloadFont         [font :font] :nothing
+exportFontAsCode:   foreign 'ExportFontAsCode   [font :font fileName :string] :logical
+switch raylib6? [
+    loadFontData: foreign 'LoadFontData [fileData :binary dataSize :cint fontSize :cint codepoints [:cint] codepointCount :cint type :cint 'glyphCount :cint] :pointer
+][
+    loadFontData: foreign 'LoadFontData [fileData :binary dataSize :cint fontSize :cint codepoints [:cint] codepointCount :cint type :cint] :pointer
+]
+
+; Text drawing functions
+drawFPS:            foreign 'DrawFPS            [posX :cint posY :cint] :nothing
+drawText:           foreign 'DrawText           [text :string posX :cint posY :cint fontSize :cint color :rgba] :nothing
+drawTextEx:         foreign 'DrawTextEx         [font :font text :string position :vector2 fontSize :f32 spacing :f32 tint :rgba] :nothing
+drawTextPro:        foreign 'DrawTextPro        [font :font text :string position :vector2 origin :vector2 rotation :f32 fontSize :f32 spacing :f32 tint :rgba] :nothing
+drawTextCodepoint:  foreign 'DrawTextCodepoint  [font :font codepoint :cint position :vector2 fontSize :f32 tint :rgba] :nothing
+drawTextCodepoints: foreign 'DrawTextCodepoints [font :font codepoints [:cint] codepointCount :cint position :vector2 fontSize :f32 spacing :f32 tint :rgba] :nothing
+
+; Text font info functions
+setTextLineSpacing: foreign 'SetTextLineSpacing [spacing :cint] :nothing
+measureText:        foreign 'MeasureText        [text :string fontSize :cint] :cint
+measureTextEx:      foreign 'MeasureTextEx      [font :font text :string fontSize :f32 spacing :f32] :vector2
+getGlyphIndex:      foreign 'GetGlyphIndex      [font :font codepoint :cint] :cint
+getGlyphInfo:       foreign 'GetGlyphInfo       [font :font codepoint :cint] :glyphInfo
+getGlyphAtlasRec:   foreign 'GetGlyphAtlasRec   [font :font codepoint :cint] :rectangle
+if raylib6? [
+    measureTextCodepoints: foreign 'MeasureTextCodepoints [font :font codepoints [:cint] length :cint fontSize :f32 spacing :f32] :vector2
+]
+
+; Text codepoints management functions (unicode characters)
+loadUTF8:             foreign 'LoadUTF8             [codepoints [:cint] length :cint] :pointer
+unloadUTF8:           foreign 'UnloadUTF8           [text :pointer] :nothing
+loadCodepoints:       foreign 'LoadCodepoints       [text :string 'count :cint] :pointer
+unloadCodepoints:     foreign 'UnloadCodepoints     [codepoints :pointer] :nothing
+getCodepointCount:    foreign 'GetCodepointCount    [text :string] :cint
+getCodepoint:         foreign 'GetCodepoint         [text :string 'codepointSize :cint] :cint
+getCodepointNext:     foreign 'GetCodepointNext     [text :string 'codepointSize :cint] :cint
+getCodepointPrevious: foreign 'GetCodepointPrevious [text :string 'codepointSize :cint] :cint
+codepointToUTF8:      foreign 'CodepointToUTF8      [codepoint :cint 'utf8Size :cint] :string
+
+; Text strings management functions (no UTF-8 strings, only byte chars)
+textCopy:      foreign 'TextCopy      [dst :pointer src :string] :cint
+textIsEqual:   foreign 'TextIsEqual   [text1 :string text2 :string] :logical
+textLength:    foreign 'TextLength    [text :string] :cuint
+textFormat:    foreign 'TextFormat    [text :string ...] :string
+textSubtext:   foreign 'TextSubtext   [text :string position :cint length :cint] :string
+textReplace:   foreign 'TextReplace   [text :string search :string replacement :string] :string
+textInsert:    foreign 'TextInsert    [text :string insert :string position :cint] :string
+textJoin:      foreign 'TextJoin      [textList :pointer count :cint delimiter :string] :string
+textSplit:     foreign 'TextSplit     [text :string delimiter :i8 'count :cint] :pointer
+textAppend:    foreign 'TextAppend    [text :pointer append :string 'position :cint] :nothing
+textFindIndex: foreign 'TextFindIndex [text :string search :string] :cint
+textToUpper:   foreign 'TextToUpper   [text :string] :string
+textToLower:   foreign 'TextToLower   [text :string] :string
+textToPascal:  foreign 'TextToPascal  [text :string] :string
+textToSnake:   foreign 'TextToSnake   [text :string] :string
+textToCamel:   foreign 'TextToCamel   [text :string] :string
+textToInteger: foreign 'TextToInteger [text :string] :cint
+textToFloat:   foreign 'TextToFloat   [text :string] :f32
+if raylib6? [
+    loadTextLines:           foreign 'LoadTextLines           [text :string 'count :cint] :pointer
+    unloadTextLines:         foreign 'UnloadTextLines         [text :pointer lineCount :cint] :nothing
+    textRemoveSpaces:        foreign 'TextRemoveSpaces        [text :string] :string
+    getTextBetween:          foreign 'GetTextBetween          [text :string begin :string end :string] :string
+    textReplaceAlloc:        foreign 'TextReplaceAlloc        [text :string search :string replacement :string] :string
+    textReplaceBetween:      foreign 'TextReplaceBetween      [text :string begin :string end :string replacement :string] :string
+    textReplaceBetweenAlloc: foreign 'TextReplaceBetweenAlloc [text :string begin :string end :string replacement :string] :string
+    textInsertAlloc:         foreign 'TextInsertAlloc         [text :string insert :string position :cint] :string
+]
+
+; Basic geometric 3D shapes drawing functions
+drawLine3D:          foreign 'DrawLine3D          [startPos :vector3 endPos :vector3 color :rgba] :nothing
+drawPoint3D:         foreign 'DrawPoint3D         [position :vector3 color :rgba] :nothing
+drawCircle3D:        foreign 'DrawCircle3D        [center :vector3 radius :f32 rotationAxis :vector3 rotationAngle :f32 color :rgba] :nothing
+drawTriangle3D:      foreign 'DrawTriangle3D      [v1 :vector3 v2 :vector3 v3 :vector3 color :rgba] :nothing
+drawTriangleStrip3D: foreign 'DrawTriangleStrip3D [points [:vector3] pointCount :cint color :rgba] :nothing
+drawCube:            foreign 'DrawCube            [position :vector3 width :f32 height :f32 length :f32 color :rgba] :nothing
+drawCubeV:           foreign 'DrawCubeV           [position :vector3 size :vector3 color :rgba] :nothing
+drawCubeWires:       foreign 'DrawCubeWires       [position :vector3 width :f32 height :f32 length :f32 color :rgba] :nothing
+drawCubeWiresV:      foreign 'DrawCubeWiresV      [position :vector3 size :vector3 color :rgba] :nothing
+drawSphere:          foreign 'DrawSphere          [centerPos :vector3 radius :f32 color :rgba] :nothing
+drawSphereEx:        foreign 'DrawSphereEx        [centerPos :vector3 radius :f32 rings :cint slices :cint color :rgba] :nothing
+drawSphereWires:     foreign 'DrawSphereWires     [centerPos :vector3 radius :f32 rings :cint slices :cint color :rgba] :nothing
+drawCylinder:        foreign 'DrawCylinder        [position :vector3 radiusTop :f32 radiusBottom :f32 height :f32 sides :cint color :rgba] :nothing
+drawCylinderEx:      foreign 'DrawCylinderEx      [startPos :vector3 endPos :vector3 startRadius :f32 endRadius :f32 sides :cint color :rgba] :nothing
+drawCylinderWires:   foreign 'DrawCylinderWires   [position :vector3 radiusTop :f32 radiusBottom :f32 height :f32 sides :cint color :rgba] :nothing
+drawCylinderWiresEx: foreign 'DrawCylinderWiresEx [startPos :vector3 endPos :vector3 startRadius :f32 endRadius :f32 sides :cint color :rgba] :nothing
+drawCapsule:         foreign 'DrawCapsule         [startPos :vector3 endPos :vector3 radius :f32 rings :cint slices :cint color :rgba] :nothing
+drawCapsuleWires:    foreign 'DrawCapsuleWires    [startPos :vector3 endPos :vector3 radius :f32 rings :cint slices :cint color :rgba] :nothing
+drawPlane:           foreign 'DrawPlane           [centerPos :vector3 size :vector2 color :rgba] :nothing
+drawRay:             foreign 'DrawRay             [ray :ray color :rgba] :nothing
+drawGrid:            foreign 'DrawGrid            [slices :cint spacing :f32] :nothing
+
+; Model management functions
+loadModel:           foreign 'LoadModel           [fileName :string] :model
+loadModelFromMesh:   foreign 'LoadModelFromMesh   [mesh :mesh] :model
+isModelValid:        foreign 'IsModelValid        [model :model] :logical
+unloadModel:         foreign 'UnloadModel         [model :model] :nothing
+getModelBoundingBox: foreign 'GetModelBoundingBox [model :model] :boundingBox
+
+; Model drawing functions
+drawModel:        foreign 'DrawModel        [model :model position :vector3 scale :f32 tint :rgba] :nothing
+drawModelEx:      foreign 'DrawModelEx      [model :model position :vector3 rotationAxis :vector3 rotationAngle :f32 scale :vector3 tint :rgba] :nothing
+drawModelWires:   foreign 'DrawModelWires   [model :model position :vector3 scale :f32 tint :rgba] :nothing
+drawModelWiresEx: foreign 'DrawModelWiresEx [model :model position :vector3 rotationAxis :vector3 rotationAngle :f32 scale :vector3 tint :rgba] :nothing
+drawBoundingBox:  foreign 'DrawBoundingBox  [box :boundingBox color :rgba] :nothing
+drawBillboard:    foreign 'DrawBillboard    [camera :camera3D texture :texture position :vector3 scale :f32 tint :rgba] :nothing
+drawBillboardRec: foreign 'DrawBillboardRec [camera :camera3D texture :texture rec :rectangle position :vector3 size :vector2 tint :rgba] :nothing
+drawBillboardPro: foreign 'DrawBillboardPro [camera :camera3D texture :texture rec :rectangle position :vector3 up :vector3 size :vector2 origin :vector2 rotation :f32 tint :rgba] :nothing
+unless raylib6? [
+    drawModelPoints:   foreign 'DrawModelPoints   [model :model position :vector3 scale :f32 tint :rgba] :nothing
+    drawModelPointsEx: foreign 'DrawModelPointsEx [model :model position :vector3 rotationAxis :vector3 rotationAngle :f32 scale :vector3 tint :rgba] :nothing
+]
+
+; Mesh management functions
+uploadMesh:         foreign 'UploadMesh         ['mesh :mesh dynamic :logical] :nothing
+updateMeshBuffer:   foreign 'UpdateMeshBuffer   [mesh :mesh index :cint data :binary dataSize :cint offset :cint] :nothing
+unloadMesh:         foreign 'UnloadMesh         [mesh :mesh] :nothing
+drawMesh:           foreign 'DrawMesh           [mesh :mesh material :material transform :matrix] :nothing
+drawMeshInstanced:  foreign 'DrawMeshInstanced  [mesh :mesh material :material transforms [:matrix] instances :cint] :nothing
+getMeshBoundingBox: foreign 'GetMeshBoundingBox [mesh :mesh] :boundingBox
+genMeshTangents:    foreign 'GenMeshTangents    ['mesh :mesh] :nothing
+exportMesh:         foreign 'ExportMesh         [mesh :mesh fileName :string] :logical
+exportMeshAsCode:   foreign 'ExportMeshAsCode   [mesh :mesh fileName :string] :logical
+
+; Mesh generation functions
+genMeshPoly:       foreign 'GenMeshPoly       [sides :cint radius :f32] :mesh
+genMeshPlane:      foreign 'GenMeshPlane      [width :f32 length :f32 resX :cint resZ :cint] :mesh
+genMeshCube:       foreign 'GenMeshCube       [width :f32 height :f32 length :f32] :mesh
+genMeshSphere:     foreign 'GenMeshSphere     [radius :f32 rings :cint slices :cint] :mesh
+genMeshHemiSphere: foreign 'GenMeshHemiSphere [radius :f32 rings :cint slices :cint] :mesh
+genMeshCylinder:   foreign 'GenMeshCylinder   [radius :f32 height :f32 slices :cint] :mesh
+genMeshCone:       foreign 'GenMeshCone       [radius :f32 height :f32 slices :cint] :mesh
+genMeshTorus:      foreign 'GenMeshTorus      [radius :f32 size :f32 radSeg :cint sides :cint] :mesh
+genMeshKnot:       foreign 'GenMeshKnot       [radius :f32 size :f32 radSeg :cint sides :cint] :mesh
+genMeshHeightmap:  foreign 'GenMeshHeightmap  [heightmap :image size :vector3] :mesh
+genMeshCubicmap:   foreign 'GenMeshCubicmap   [cubicmap :image cubeSize :vector3] :mesh
+
+; Material loading/unloading functions
+loadMaterials:        foreign 'LoadMaterials        [fileName :string 'materialCount :cint] :pointer
+loadMaterialDefault:  foreign 'LoadMaterialDefault  [] :material
+isMaterialValid:      foreign 'IsMaterialValid      [material :material] :logical
+unloadMaterial:       foreign 'UnloadMaterial       [material :material] :nothing
+setMaterialTexture:   foreign 'SetMaterialTexture   ['material :material mapType :cint texture :texture] :nothing
+setModelMeshMaterial: foreign 'SetModelMeshMaterial ['model :model meshId :cint materialId :cint] :nothing
+
+; Model animations loading/unloading functions
+loadModelAnimations:   foreign 'LoadModelAnimations   [fileName :string 'animCount :cint] :pointer
+unloadModelAnimations: foreign 'UnloadModelAnimations [animations :pointer animCount :cint] :nothing
+isModelAnimationValid: foreign 'IsModelAnimationValid [model :model anim :modelAnimation] :logical
+switch raylib6? [
+    updateModelAnimation:   foreign 'UpdateModelAnimation   [model :model anim :modelAnimation frame :f32] :nothing
+    updateModelAnimationEx: foreign 'UpdateModelAnimationEx [model :model animA :modelAnimation frameA :f32 animB :modelAnimation frameB :f32 blend :f32] :nothing
+][
+    updateModelAnimation:      foreign 'UpdateModelAnimation      [model :model anim :modelAnimation frame :cint] :nothing
+    updateModelAnimationBones: foreign 'UpdateModelAnimationBones [model :model anim :modelAnimation frame :cint] :nothing
+    unloadModelAnimation:      foreign 'UnloadModelAnimation      [anim :modelAnimation] :nothing
+]
+
+; Collision detection functions
+checkCollisionSpheres:   foreign 'CheckCollisionSpheres   [center1 :vector3 radius1 :f32 center2 :vector3 radius2 :f32] :logical
+checkCollisionBoxes:     foreign 'CheckCollisionBoxes     [box1 :boundingBox box2 :boundingBox] :logical
+checkCollisionBoxSphere: foreign 'CheckCollisionBoxSphere [box :boundingBox center :vector3 radius :f32] :logical
+getRayCollisionSphere:   foreign 'GetRayCollisionSphere   [ray :ray center :vector3 radius :f32] :rayCollision
+getRayCollisionBox:      foreign 'GetRayCollisionBox      [ray :ray box :boundingBox] :rayCollision
+getRayCollisionMesh:     foreign 'GetRayCollisionMesh     [ray :ray mesh :mesh transform :matrix] :rayCollision
+getRayCollisionTriangle: foreign 'GetRayCollisionTriangle [ray :ray p1 :vector3 p2 :vector3 p3 :vector3] :rayCollision
+getRayCollisionQuad:     foreign 'GetRayCollisionQuad     [ray :ray p1 :vector3 p2 :vector3 p3 :vector3 p4 :vector3] :rayCollision
+
+; Audio device management functions
+initAudioDevice:    foreign 'InitAudioDevice    [] :nothing
+closeAudioDevice:   foreign 'CloseAudioDevice   [] :nothing
+isAudioDeviceReady: foreign 'IsAudioDeviceReady [] :logical
+setMasterVolume:    foreign 'SetMasterVolume    [volume :f32] :nothing
+getMasterVolume:    foreign 'GetMasterVolume    [] :f32
+
+; Wave/Sound loading/unloading functions
+loadWave:           foreign 'LoadWave           [fileName :string] :wave
+loadWaveFromMemory: foreign 'LoadWaveFromMemory [fileType :string fileData :binary dataSize :cint] :wave
+isWaveValid:        foreign 'IsWaveValid        [wave :wave] :logical
+loadSound:          foreign 'LoadSound          [fileName :string] :sound
+loadSoundFromWave:  foreign 'LoadSoundFromWave  [wave :wave] :sound
+loadSoundAlias:     foreign 'LoadSoundAlias     [source :sound] :sound
+isSoundValid:       foreign 'IsSoundValid       [sound :sound] :logical
+updateSound:        foreign 'UpdateSound        [sound :sound data :binary frameCount :cint] :nothing
+unloadWave:         foreign 'UnloadWave         [wave :wave] :nothing
+unloadSound:        foreign 'UnloadSound        [sound :sound] :nothing
+unloadSoundAlias:   foreign 'UnloadSoundAlias   [alias :sound] :nothing
+exportWave:         foreign 'ExportWave         [wave :wave fileName :string] :logical
+exportWaveAsCode:   foreign 'ExportWaveAsCode   [wave :wave fileName :string] :logical
+
+; Wave/Sound management functions
+playSound:         foreign 'PlaySound         [sound :sound] :nothing
+stopSound:         foreign 'StopSound         [sound :sound] :nothing
+pauseSound:        foreign 'PauseSound        [sound :sound] :nothing
+resumeSound:       foreign 'ResumeSound       [sound :sound] :nothing
+isSoundPlaying:    foreign 'IsSoundPlaying    [sound :sound] :logical
+setSoundVolume:    foreign 'SetSoundVolume    [sound :sound volume :f32] :nothing
+setSoundPitch:     foreign 'SetSoundPitch     [sound :sound pitch :f32] :nothing
+setSoundPan:       foreign 'SetSoundPan       [sound :sound pan :f32] :nothing
+waveCopy:          foreign 'WaveCopy          [wave :wave] :wave
+waveCrop:          foreign 'WaveCrop          ['wave :wave initFrame :cint finalFrame :cint] :nothing
+waveFormat:        foreign 'WaveFormat        ['wave :wave sampleRate :cint sampleSize :cint channels :cint] :nothing
+loadWaveSamples:   foreign 'LoadWaveSamples   [wave :wave] :pointer
+unloadWaveSamples: foreign 'UnloadWaveSamples [samples :pointer] :nothing
+
+; Music management functions
+loadMusicStream:           foreign 'LoadMusicStream           [fileName :string] :music
+loadMusicStreamFromMemory: foreign 'LoadMusicStreamFromMemory [fileType :string data :binary dataSize :cint] :music
+isMusicValid:              foreign 'IsMusicValid              [music :music] :logical
+unloadMusicStream:         foreign 'UnloadMusicStream         [music :music] :nothing
+playMusicStream:           foreign 'PlayMusicStream           [music :music] :nothing
+isMusicStreamPlaying:      foreign 'IsMusicStreamPlaying      [music :music] :logical
+updateMusicStream:         foreign 'UpdateMusicStream         [music :music] :nothing
+stopMusicStream:           foreign 'StopMusicStream           [music :music] :nothing
+pauseMusicStream:          foreign 'PauseMusicStream          [music :music] :nothing
+resumeMusicStream:         foreign 'ResumeMusicStream         [music :music] :nothing
+seekMusicStream:           foreign 'SeekMusicStream           [music :music position :f32] :nothing
+setMusicVolume:            foreign 'SetMusicVolume            [music :music volume :f32] :nothing
+setMusicPitch:             foreign 'SetMusicPitch             [music :music pitch :f32] :nothing
+setMusicPan:               foreign 'SetMusicPan               [music :music pan :f32] :nothing
+getMusicTimeLength:        foreign 'GetMusicTimeLength        [music :music] :f32
+getMusicTimePlayed:        foreign 'GetMusicTimePlayed        [music :music] :f32
+
+; AudioStream management functions
+loadAudioStream:                 foreign 'LoadAudioStream                 [sampleRate :cuint sampleSize :cuint channels :cuint] :audioStream
+isAudioStreamValid:              foreign 'IsAudioStreamValid              [stream :audioStream] :logical
+unloadAudioStream:               foreign 'UnloadAudioStream               [stream :audioStream] :nothing
+updateAudioStream:               foreign 'UpdateAudioStream               [stream :audioStream data :binary frameCount :cint] :nothing
+isAudioStreamProcessed:          foreign 'IsAudioStreamProcessed          [stream :audioStream] :logical
+playAudioStream:                 foreign 'PlayAudioStream                 [stream :audioStream] :nothing
+pauseAudioStream:                foreign 'PauseAudioStream                [stream :audioStream] :nothing
+resumeAudioStream:               foreign 'ResumeAudioStream               [stream :audioStream] :nothing
+isAudioStreamPlaying:            foreign 'IsAudioStreamPlaying            [stream :audioStream] :logical
+stopAudioStream:                 foreign 'StopAudioStream                 [stream :audioStream] :nothing
+setAudioStreamVolume:            foreign 'SetAudioStreamVolume            [stream :audioStream volume :f32] :nothing
+setAudioStreamPitch:             foreign 'SetAudioStreamPitch             [stream :audioStream pitch :f32] :nothing
+setAudioStreamPan:               foreign 'SetAudioStreamPan               [stream :audioStream pan :f32] :nothing
+setAudioStreamBufferSizeDefault: foreign 'SetAudioStreamBufferSizeDefault [size :cint] :nothing
 
 ;---------------------------
-; 3D
+; rlgl.h
 ;---------------------------
 
-drawCube:          foreign 'DrawCube          [position :vector3 width :f32 height :f32 length :f32 color :rgba] :nothing
-drawCubeWires:     foreign 'DrawCubeWires     [position :vector3 width :f32 height :f32 length :f32 color :rgba] :nothing
-drawSphere:        foreign 'DrawSphere        [centerPos :vector3 radius :f32 color :rgba] :nothing
-drawSphereWires:   foreign 'DrawSphereWires   [centerPos :vector3 radius :f32 rings :cint slices :cint color :rgba] :nothing
-drawCylinder:      foreign 'DrawCylinder      [position :vector3 radiusTop :f32 radiusBottom :f32 height :f32 slices :cint color :rgba] :nothing
-drawCylinderWires: foreign 'DrawCylinderWires [position :vector3 radiusTop :f32 radiusBottom :f32 height :f32 slices :cint color :rgba] :nothing
-drawGrid:          foreign 'DrawGrid          [slices :cint spacing :f32] :nothing
-loadModel:         foreign 'LoadModel         [fileName :string] :model
-isModelValid:      foreign 'IsModelValid      [model :model] :logical
-unloadModel:       foreign 'UnloadModel       [model :model] :nothing
-drawModelEx:       foreign 'DrawModelEx       [model :model position :vector3 rotationAxis :vector3 rotationAngle :f32 scale :vector3 tint :rgba] :nothing
-drawModelWiresEx:  foreign 'DrawModelWiresEx  [model :model position :vector3 rotationAxis :vector3 rotationAngle :f32 scale :vector3 tint :rgba] :nothing
+rlMatrixMode:          foreign 'rlMatrixMode          [mode :cint] :nothing
+rlPushMatrix:          foreign 'rlPushMatrix          [] :nothing
+rlPopMatrix:           foreign 'rlPopMatrix           [] :nothing
+rlLoadIdentity:        foreign 'rlLoadIdentity        [] :nothing
+rlTranslatef:          foreign 'rlTranslatef          [x :f32 y :f32 z :f32] :nothing
+rlRotatef:             foreign 'rlRotatef             [angle :f32 x :f32 y :f32 z :f32] :nothing
+rlScalef:              foreign 'rlScalef              [x :f32 y :f32 z :f32] :nothing
+rlMultMatrixf:         foreign 'rlMultMatrixf         [matf [:f32]] :nothing
+rlFrustum:             foreign 'rlFrustum             [left :f64 right :f64 bottom :f64 top :f64 znear :f64 zfar :f64] :nothing
+rlOrtho:               foreign 'rlOrtho               [left :f64 right :f64 bottom :f64 top :f64 znear :f64 zfar :f64] :nothing
+rlViewport:            foreign 'rlViewport            [x :cint y :cint width :cint height :cint] :nothing
+rlSetClipPlanes:       foreign 'rlSetClipPlanes       [nearPlane :f64 farPlane :f64] :nothing
+rlGetCullDistanceNear: foreign 'rlGetCullDistanceNear [] :f64
+rlGetCullDistanceFar:  foreign 'rlGetCullDistanceFar  [] :f64
+rlBegin:               foreign 'rlBegin               [mode :cint] :nothing
+rlEnd:                 foreign 'rlEnd                 [] :nothing
+rlVertex2i:            foreign 'rlVertex2i            [x :cint y :cint] :nothing
+rlVertex2f:            foreign 'rlVertex2f            [x :f32 y :f32] :nothing
+rlVertex3f:            foreign 'rlVertex3f            [x :f32 y :f32 z :f32] :nothing
+rlTexCoord2f:          foreign 'rlTexCoord2f          [x :f32 y :f32] :nothing
+rlNormal3f:            foreign 'rlNormal3f            [x :f32 y :f32 z :f32] :nothing
+rlColor4ub:            foreign 'rlColor4ub            [r :u8 g :u8 b :u8 a :u8] :nothing
+rlColor3f:             foreign 'rlColor3f             [x :f32 y :f32 z :f32] :nothing
+rlColor4f:             foreign 'rlColor4f             [x :f32 y :f32 z :f32 w :f32] :nothing
+
+; Vertex buffers state
+rlEnableVertexArray:          foreign 'rlEnableVertexArray          [vaoId :cuint] :logical
+rlDisableVertexArray:         foreign 'rlDisableVertexArray         [] :nothing
+rlEnableVertexBuffer:         foreign 'rlEnableVertexBuffer         [id :cuint] :nothing
+rlDisableVertexBuffer:        foreign 'rlDisableVertexBuffer        [] :nothing
+rlEnableVertexBufferElement:  foreign 'rlEnableVertexBufferElement  [id :cuint] :nothing
+rlDisableVertexBufferElement: foreign 'rlDisableVertexBufferElement [] :nothing
+rlEnableVertexAttribute:      foreign 'rlEnableVertexAttribute      [index :cuint] :nothing
+rlDisableVertexAttribute:     foreign 'rlDisableVertexAttribute     [index :cuint] :nothing
+
+; Textures state
+rlActiveTextureSlot:     foreign 'rlActiveTextureSlot     [slot :cint] :nothing
+rlEnableTexture:         foreign 'rlEnableTexture         [id :cuint] :nothing
+rlDisableTexture:        foreign 'rlDisableTexture        [] :nothing
+rlEnableTextureCubemap:  foreign 'rlEnableTextureCubemap  [id :cuint] :nothing
+rlDisableTextureCubemap: foreign 'rlDisableTextureCubemap [] :nothing
+rlTextureParameters:     foreign 'rlTextureParameters     [id :cuint param :cint value :cint] :nothing
+rlCubemapParameters:     foreign 'rlCubemapParameters     [id :cuint param :cint value :cint] :nothing
+
+; Shader state
+rlEnableShader:  foreign 'rlEnableShader  [id :cuint] :nothing
+rlDisableShader: foreign 'rlDisableShader [] :nothing
+
+; Framebuffer state
+rlEnableFramebuffer:    foreign 'rlEnableFramebuffer    [id :cuint] :nothing
+rlDisableFramebuffer:   foreign 'rlDisableFramebuffer   [] :nothing
+rlGetActiveFramebuffer: foreign 'rlGetActiveFramebuffer [] :cuint
+rlActiveDrawBuffers:    foreign 'rlActiveDrawBuffers    [count :cint] :nothing
+rlBlitFramebuffer:      foreign 'rlBlitFramebuffer      [srcX :cint srcY :cint srcWidth :cint srcHeight :cint dstX :cint dstY :cint dstWidth :cint dstHeight :cint bufferMask :cint] :nothing
+rlBindFramebuffer:      foreign 'rlBindFramebuffer      [target :cuint framebuffer :cuint] :nothing
+
+; General render state
+rlEnableColorBlend:       foreign 'rlEnableColorBlend       [] :nothing
+rlDisableColorBlend:      foreign 'rlDisableColorBlend      [] :nothing
+rlEnableDepthTest:        foreign 'rlEnableDepthTest        [] :nothing
+rlDisableDepthTest:       foreign 'rlDisableDepthTest       [] :nothing
+rlEnableDepthMask:        foreign 'rlEnableDepthMask        [] :nothing
+rlDisableDepthMask:       foreign 'rlDisableDepthMask       [] :nothing
+rlEnableBackfaceCulling:  foreign 'rlEnableBackfaceCulling  [] :nothing
+rlDisableBackfaceCulling: foreign 'rlDisableBackfaceCulling [] :nothing
+rlColorMask:              foreign 'rlColorMask              [r :logical g :logical b :logical a :logical] :nothing
+rlSetCullFace:            foreign 'rlSetCullFace            [mode :cint] :nothing
+rlEnableScissorTest:      foreign 'rlEnableScissorTest      [] :nothing
+rlDisableScissorTest:     foreign 'rlDisableScissorTest     [] :nothing
+rlScissor:                foreign 'rlScissor                [x :cint y :cint width :cint height :cint] :nothing
+rlEnablePointMode:        foreign 'rlEnablePointMode        [] :nothing
+rlEnableWireMode:         foreign 'rlEnableWireMode         [] :nothing
+rlDisableWireMode:        foreign 'rlDisableWireMode        [] :nothing
+rlSetLineWidth:           foreign 'rlSetLineWidth           [width :f32] :nothing
+rlGetLineWidth:           foreign 'rlGetLineWidth           [] :f32
+rlEnableSmoothLines:      foreign 'rlEnableSmoothLines      [] :nothing
+rlDisableSmoothLines:     foreign 'rlDisableSmoothLines     [] :nothing
+rlEnableStereoRender:     foreign 'rlEnableStereoRender     [] :nothing
+rlDisableStereoRender:    foreign 'rlDisableStereoRender    [] :nothing
+rlIsStereoRenderEnabled:  foreign 'rlIsStereoRenderEnabled  [] :logical
+if raylib6? [
+    rlDisablePointMode: foreign 'rlDisablePointMode [] :nothing
+    rlSetPointSize:     foreign 'rlSetPointSize     [size :f32] :nothing
+    rlGetPointSize:     foreign 'rlGetPointSize     [] :f32
+]
+
+rlClearColor:              foreign 'rlClearColor              [r :u8 g :u8 b :u8 a :u8] :nothing
+rlClearScreenBuffers:      foreign 'rlClearScreenBuffers      [] :nothing
+rlCheckErrors:             foreign 'rlCheckErrors             [] :nothing
+rlSetBlendMode:            foreign 'rlSetBlendMode            [mode :cint] :nothing
+rlSetBlendFactors:         foreign 'rlSetBlendFactors         [glSrcFactor :cint glDstFactor :cint glEquation :cint] :nothing
+rlSetBlendFactorsSeparate: foreign 'rlSetBlendFactorsSeparate [glSrcRGB :cint glDstRGB :cint glSrcAlpha :cint glDstAlpha :cint glEqRGB :cint glEqAlpha :cint] :nothing
+rlglInit:                  foreign 'rlglInit                  [width :cint height :cint] :nothing
+rlglClose:                 foreign 'rlglClose                 [] :nothing
+rlLoadExtensions:          foreign 'rlLoadExtensions          [loader :pointer] :nothing
+rlGetVersion:              foreign 'rlGetVersion              [] :cint
+rlSetFramebufferWidth:     foreign 'rlSetFramebufferWidth     [width :cint] :nothing
+rlGetFramebufferWidth:     foreign 'rlGetFramebufferWidth     [] :cint
+rlSetFramebufferHeight:    foreign 'rlSetFramebufferHeight    [height :cint] :nothing
+rlGetFramebufferHeight:    foreign 'rlGetFramebufferHeight    [] :cint
+if raylib6? [
+    rlGetProcAddress: foreign 'rlGetProcAddress [procName :string] :pointer
+]
+
+rlGetTextureIdDefault:  foreign 'rlGetTextureIdDefault  [] :cuint
+rlGetShaderIdDefault:   foreign 'rlGetShaderIdDefault   [] :cuint
+rlGetShaderLocsDefault: foreign 'rlGetShaderLocsDefault [] :pointer
+
+; Render batch management
+rlLoadRenderBatch:       foreign 'rlLoadRenderBatch       [numBuffers :cint bufferElements :cint] :rlRenderBatch
+rlUnloadRenderBatch:     foreign 'rlUnloadRenderBatch     [batch :rlRenderBatch] :nothing
+rlDrawRenderBatch:       foreign 'rlDrawRenderBatch       ['batch :rlRenderBatch] :nothing
+rlSetRenderBatchActive:  foreign 'rlSetRenderBatchActive  ['batch :rlRenderBatch] :nothing
+rlDrawRenderBatchActive: foreign 'rlDrawRenderBatchActive [] :nothing
+rlCheckRenderBatchLimit: foreign 'rlCheckRenderBatchLimit [vCount :cint] :logical
+
+rlSetTexture: foreign 'rlSetTexture [id :cuint] :nothing
+
+; Vertex buffers management
+rlLoadVertexArray:                  foreign 'rlLoadVertexArray                  [] :cuint
+rlLoadVertexBuffer:                 foreign 'rlLoadVertexBuffer                 [buffer :binary size :cint dynamic :logical] :cuint
+rlLoadVertexBufferElement:          foreign 'rlLoadVertexBufferElement          [buffer :binary size :cint dynamic :logical] :cuint
+rlUpdateVertexBuffer:               foreign 'rlUpdateVertexBuffer               [bufferId :cuint data :binary dataSize :cint offset :cint] :nothing
+rlUpdateVertexBufferElements:       foreign 'rlUpdateVertexBufferElements       [id :cuint data :binary dataSize :cint offset :cint] :nothing
+rlUnloadVertexArray:                foreign 'rlUnloadVertexArray                [vaoId :cuint] :nothing
+rlUnloadVertexBuffer:               foreign 'rlUnloadVertexBuffer               [vboId :cuint] :nothing
+rlSetVertexAttribute:               foreign 'rlSetVertexAttribute               [index :cuint compSize :cint type :cint normalized :logical stride :cint offset :cint] :nothing
+rlSetVertexAttributeDivisor:        foreign 'rlSetVertexAttributeDivisor        [index :cuint divisor :cint] :nothing
+rlSetVertexAttributeDefault:        foreign 'rlSetVertexAttributeDefault        [locIndex :cint value :binary attribType :cint count :cint] :nothing
+rlDrawVertexArray:                  foreign 'rlDrawVertexArray                  [offset :cint count :cint] :nothing
+rlDrawVertexArrayElements:          foreign 'rlDrawVertexArrayElements          [offset :cint count :cint buffer :binary] :nothing
+rlDrawVertexArrayInstanced:         foreign 'rlDrawVertexArrayInstanced         [offset :cint count :cint instances :cint] :nothing
+rlDrawVertexArrayElementsInstanced: foreign 'rlDrawVertexArrayElementsInstanced [offset :cint count :cint buffer :binary instances :cint] :nothing
+
+; Textures management
+rlLoadTexture:         foreign 'rlLoadTexture         [data :binary width :cint height :cint format :cint mipmapCount :cint] :cuint
+rlLoadTextureDepth:    foreign 'rlLoadTextureDepth    [width :cint height :cint useRenderBuffer :logical] :cuint
+rlLoadTextureCubemap:  foreign 'rlLoadTextureCubemap  [data :binary size :cint format :cint mipmapCount :cint] :cuint
+rlUpdateTexture:       foreign 'rlUpdateTexture       [id :cuint offsetX :cint offsetY :cint width :cint height :cint format :cint data :binary] :nothing
+rlGetGlTextureFormats: foreign 'rlGetGlTextureFormats [format :cint 'glInternalFormat :cuint 'glFormat :cuint 'glType :cuint] :nothing
+rlGetPixelFormatName:  foreign 'rlGetPixelFormatName  [format :cuint] :string
+rlUnloadTexture:       foreign 'rlUnloadTexture       [id :cuint] :nothing
+rlGenTextureMipmaps:   foreign 'rlGenTextureMipmaps   [id :cuint width :cint height :cint format :cint 'mipmaps :cint] :nothing
+rlReadTexturePixels:   foreign 'rlReadTexturePixels   [id :cuint width :cint height :cint format :cint] :pointer
+rlReadScreenPixels:    foreign 'rlReadScreenPixels    [width :cint height :cint] :pointer
+
+; Framebuffer management (fbo)
+rlLoadFramebuffer:     foreign 'rlLoadFramebuffer     [] :cuint
+rlFramebufferAttach:   foreign 'rlFramebufferAttach   [id :cuint texId :cuint attachType :cint texType :cint mipLevel :cint] :nothing
+rlFramebufferComplete: foreign 'rlFramebufferComplete [id :cuint] :logical
+rlUnloadFramebuffer:   foreign 'rlUnloadFramebuffer   [id :cuint] :nothing
+if raylib6? [
+    rlCopyFramebuffer:   foreign 'rlCopyFramebuffer   [x :cint y :cint width :cint height :cint format :cint pixels :pointer] :nothing
+    rlResizeFramebuffer: foreign 'rlResizeFramebuffer [width :cint height :cint] :nothing
+]
+
+; Shaders management
+rlUnloadShaderProgram: foreign 'rlUnloadShaderProgram [id :cuint] :nothing
+rlGetLocationUniform:  foreign 'rlGetLocationUniform  [id :cuint uniformName :string] :cint
+rlGetLocationAttrib:   foreign 'rlGetLocationAttrib   [id :cuint attribName :string] :cint
+rlSetUniform:          foreign 'rlSetUniform          [locIndex :cint value :binary uniformType :cint count :cint] :nothing
+rlSetUniformMatrix:    foreign 'rlSetUniformMatrix    [locIndex :cint mat :matrix] :nothing
+rlSetUniformMatrices:  foreign 'rlSetUniformMatrices  [locIndex :cint mat [:matrix] count :cint] :nothing
+rlSetUniformSampler:   foreign 'rlSetUniformSampler   [locIndex :cint textureId :cuint] :nothing
+rlSetShader:           foreign 'rlSetShader           [id :cuint 'locs :cint] :nothing
+switch raylib6? [
+    rlLoadShader:               foreign 'rlLoadShader               [code :string type :cint] :cuint
+    rlLoadShaderProgram:        foreign 'rlLoadShaderProgram        [vsCode :string fsCode :string] :cuint
+    rlLoadShaderProgramEx:      foreign 'rlLoadShaderProgramEx      [vsId :cuint fsId :cuint] :cuint
+    rlLoadShaderProgramCompute: foreign 'rlLoadShaderProgramCompute [csId :cuint] :cuint
+    rlUnloadShader:             foreign 'rlUnloadShader             [id :cuint] :nothing
+][
+    rlLoadShaderCode:    foreign 'rlLoadShaderCode    [vsCode :string fsCode :string] :cuint
+    rlCompileShader:     foreign 'rlCompileShader     [shaderCode :string type :cint] :cuint
+    rlLoadShaderProgram: foreign 'rlLoadShaderProgram [vShaderId :cuint fShaderId :cuint] :cuint
+]
+
+; Compute shader management
+rlComputeShaderDispatch: foreign 'rlComputeShaderDispatch [groupX :cuint groupY :cuint groupZ :cuint] :nothing
+unless raylib6? [
+    rlLoadComputeShaderProgram: foreign 'rlLoadComputeShaderProgram [shaderId :cuint] :cuint
+]
+
+; Shader buffer storage object management (ssbo)
+rlLoadShaderBuffer:    foreign 'rlLoadShaderBuffer    [size :cuint data :binary usageHint :cint] :cuint
+rlUnloadShaderBuffer:  foreign 'rlUnloadShaderBuffer  [ssboId :cuint] :nothing
+rlUpdateShaderBuffer:  foreign 'rlUpdateShaderBuffer  [id :cuint data :binary dataSize :cuint offset :cuint] :nothing
+rlBindShaderBuffer:    foreign 'rlBindShaderBuffer    [id :cuint index :cuint] :nothing
+rlReadShaderBuffer:    foreign 'rlReadShaderBuffer    [id :cuint dest :pointer count :cuint offset :cuint] :nothing
+rlCopyShaderBuffer:    foreign 'rlCopyShaderBuffer    [destId :cuint srcId :cuint destOffset :cuint srcOffset :cuint count :cuint] :nothing
+rlGetShaderBufferSize: foreign 'rlGetShaderBufferSize [id :cuint] :cuint
+
+; Buffer management
+rlBindImageTexture: foreign 'rlBindImageTexture [id :cuint index :cuint format :cint readonly :logical] :nothing
+
+; Matrix state management
+rlGetMatrixModelview:        foreign 'rlGetMatrixModelview        [] :matrix
+rlGetMatrixProjection:       foreign 'rlGetMatrixProjection       [] :matrix
+rlGetMatrixTransform:        foreign 'rlGetMatrixTransform        [] :matrix
+rlGetMatrixProjectionStereo: foreign 'rlGetMatrixProjectionStereo [eye :cint] :matrix
+rlGetMatrixViewOffsetStereo: foreign 'rlGetMatrixViewOffsetStereo [eye :cint] :matrix
+rlSetMatrixProjection:       foreign 'rlSetMatrixProjection       [proj :matrix] :nothing
+rlSetMatrixModelview:        foreign 'rlSetMatrixModelview        [view :matrix] :nothing
+rlSetMatrixProjectionStereo: foreign 'rlSetMatrixProjectionStereo [right :matrix left :matrix] :nothing
+rlSetMatrixViewOffsetStereo: foreign 'rlSetMatrixViewOffsetStereo [right :matrix left :matrix] :nothing
+
+; Quick and dirty cube/quad buffers load->draw->unload
+rlLoadDrawCube: foreign 'rlLoadDrawCube [] :nothing
+rlLoadDrawQuad: foreign 'rlLoadDrawQuad [] :nothing
 
 ;---------------------------
-; Audio
+; raymath.h
 ;---------------------------
 
-initAudioDevice:      foreign 'InitAudioDevice      [] :nothing
-closeAudioDevice:     foreign 'CloseAudioDevice     [] :nothing
-isAudioDeviceReady:   foreign 'IsAudioDeviceReady   [] :logical
-loadSound:            foreign 'LoadSound            [fileName :string] :sound
-loadWaveFromMemory:   foreign 'LoadWaveFromMemory   [fileType :string fileData :binary dataSize :cint] :wave
-loadSoundFromWave:    foreign 'LoadSoundFromWave    [wave :wave] :sound
-unloadWave:           foreign 'UnloadWave           [wave :wave] :nothing
-isSoundValid:         foreign 'IsSoundValid         [sound :sound] :logical
-unloadSound:          foreign 'UnloadSound          [sound :sound] :nothing
-playSound:            foreign 'PlaySound            [sound :sound] :nothing
-isSoundPlaying:       foreign 'IsSoundPlaying       [sound :sound] :logical
-stopSound:            foreign 'StopSound            [sound :sound] :nothing
-setSoundVolume:       foreign 'SetSoundVolume       [sound :sound volume :f32] :nothing
-setSoundPitch:        foreign 'SetSoundPitch        [sound :sound pitch :f32] :nothing
-loadMusicStream:      foreign 'LoadMusicStream      [fileName :string] :music
-isMusicValid:         foreign 'IsMusicValid         [music :music] :logical
-unloadMusicStream:    foreign 'UnloadMusicStream    [music :music] :nothing
-playMusicStream:      foreign 'PlayMusicStream      [music :music] :nothing
-isMusicStreamPlaying: foreign 'IsMusicStreamPlaying [music :music] :logical
-updateMusicStream:    foreign 'UpdateMusicStream    [music :music] :nothing
-stopMusicStream:      foreign 'StopMusicStream      [music :music] :nothing
-setMusicVolume:       foreign 'SetMusicVolume       [music :music volume :f32] :nothing
-setMusicPitch:        foreign 'SetMusicPitch        [music :music pitch :f32] :nothing
+; Utils math
+clamp:       foreign 'Clamp       [value :f32 min :f32 max :f32] :f32
+lerp:        foreign 'Lerp        [start :f32 end :f32 amount :f32] :f32
+normalize:   foreign 'Normalize   [value :f32 start :f32 end :f32] :f32
+remap:       foreign 'Remap       [value :f32 inputStart :f32 inputEnd :f32 outputStart :f32 outputEnd :f32] :f32
+wrap:        foreign 'Wrap        [value :f32 min :f32 max :f32] :f32
+floatEquals: foreign 'FloatEquals [x :f32 y :f32] :cint
+
+; Vector2 math
+vector2Zero:          foreign 'Vector2Zero          [] :vector2
+vector2One:           foreign 'Vector2One           [] :vector2
+vector2Add:           foreign 'Vector2Add           [v1 :vector2 v2 :vector2] :vector2
+vector2AddValue:      foreign 'Vector2AddValue      [v :vector2 add :f32] :vector2
+vector2Subtract:      foreign 'Vector2Subtract      [v1 :vector2 v2 :vector2] :vector2
+vector2SubtractValue: foreign 'Vector2SubtractValue [v :vector2 sub :f32] :vector2
+vector2Length:        foreign 'Vector2Length        [v :vector2] :f32
+vector2LengthSqr:     foreign 'Vector2LengthSqr     [v :vector2] :f32
+vector2DotProduct:    foreign 'Vector2DotProduct    [v1 :vector2 v2 :vector2] :f32
+vector2Distance:      foreign 'Vector2Distance      [v1 :vector2 v2 :vector2] :f32
+vector2DistanceSqr:   foreign 'Vector2DistanceSqr   [v1 :vector2 v2 :vector2] :f32
+vector2Angle:         foreign 'Vector2Angle         [v1 :vector2 v2 :vector2] :f32
+vector2LineAngle:     foreign 'Vector2LineAngle     [start :vector2 end :vector2] :f32
+vector2Scale:         foreign 'Vector2Scale         [v :vector2 scale :f32] :vector2
+vector2Multiply:      foreign 'Vector2Multiply      [v1 :vector2 v2 :vector2] :vector2
+vector2Negate:        foreign 'Vector2Negate        [v :vector2] :vector2
+vector2Divide:        foreign 'Vector2Divide        [v1 :vector2 v2 :vector2] :vector2
+vector2Normalize:     foreign 'Vector2Normalize     [v :vector2] :vector2
+vector2Transform:     foreign 'Vector2Transform     [v :vector2 mat :matrix] :vector2
+vector2Lerp:          foreign 'Vector2Lerp          [v1 :vector2 v2 :vector2 amount :f32] :vector2
+vector2Reflect:       foreign 'Vector2Reflect       [v :vector2 normal :vector2] :vector2
+vector2Min:           foreign 'Vector2Min           [v1 :vector2 v2 :vector2] :vector2
+vector2Max:           foreign 'Vector2Max           [v1 :vector2 v2 :vector2] :vector2
+vector2Rotate:        foreign 'Vector2Rotate        [v :vector2 angle :f32] :vector2
+vector2MoveTowards:   foreign 'Vector2MoveTowards   [v :vector2 target :vector2 maxDistance :f32] :vector2
+vector2Invert:        foreign 'Vector2Invert        [v :vector2] :vector2
+vector2Clamp:         foreign 'Vector2Clamp         [v :vector2 min :vector2 max :vector2] :vector2
+vector2ClampValue:    foreign 'Vector2ClampValue    [v :vector2 min :f32 max :f32] :vector2
+vector2Equals:        foreign 'Vector2Equals        [p :vector2 q :vector2] :cint
+vector2Refract:       foreign 'Vector2Refract       [v :vector2 n :vector2 r :f32] :vector2
+if raylib6? [
+    vector2CrossProduct: foreign 'Vector2CrossProduct [v1 :vector2 v2 :vector2] :f32
+]
+
+; Vector3 math
+vector3Zero:               foreign 'Vector3Zero               [] :vector3
+vector3One:                foreign 'Vector3One                [] :vector3
+vector3Add:                foreign 'Vector3Add                [v1 :vector3 v2 :vector3] :vector3
+vector3AddValue:           foreign 'Vector3AddValue           [v :vector3 add :f32] :vector3
+vector3Subtract:           foreign 'Vector3Subtract           [v1 :vector3 v2 :vector3] :vector3
+vector3SubtractValue:      foreign 'Vector3SubtractValue      [v :vector3 sub :f32] :vector3
+vector3Scale:              foreign 'Vector3Scale              [v :vector3 scalar :f32] :vector3
+vector3Multiply:           foreign 'Vector3Multiply           [v1 :vector3 v2 :vector3] :vector3
+vector3CrossProduct:       foreign 'Vector3CrossProduct       [v1 :vector3 v2 :vector3] :vector3
+vector3Perpendicular:      foreign 'Vector3Perpendicular      [v :vector3] :vector3
+vector3Length:             foreign 'Vector3Length             [v :vector3] :f32
+vector3LengthSqr:          foreign 'Vector3LengthSqr          [v :vector3] :f32
+vector3DotProduct:         foreign 'Vector3DotProduct         [v1 :vector3 v2 :vector3] :f32
+vector3Distance:           foreign 'Vector3Distance           [v1 :vector3 v2 :vector3] :f32
+vector3DistanceSqr:        foreign 'Vector3DistanceSqr        [v1 :vector3 v2 :vector3] :f32
+vector3Angle:              foreign 'Vector3Angle              [v1 :vector3 v2 :vector3] :f32
+vector3Negate:             foreign 'Vector3Negate             [v :vector3] :vector3
+vector3Divide:             foreign 'Vector3Divide             [v1 :vector3 v2 :vector3] :vector3
+vector3Normalize:          foreign 'Vector3Normalize          [v :vector3] :vector3
+vector3Project:            foreign 'Vector3Project            [v1 :vector3 v2 :vector3] :vector3
+vector3Reject:             foreign 'Vector3Reject             [v1 :vector3 v2 :vector3] :vector3
+vector3OrthoNormalize:     foreign 'Vector3OrthoNormalize     ['v1 :vector3 'v2 :vector3] :nothing
+vector3Transform:          foreign 'Vector3Transform          [v :vector3 mat :matrix] :vector3
+vector3RotateByQuaternion: foreign 'Vector3RotateByQuaternion [v :vector3 q :vector4] :vector3
+vector3RotateByAxisAngle:  foreign 'Vector3RotateByAxisAngle  [v :vector3 axis :vector3 angle :f32] :vector3
+vector3MoveTowards:        foreign 'Vector3MoveTowards        [v :vector3 target :vector3 maxDistance :f32] :vector3
+vector3Lerp:               foreign 'Vector3Lerp               [v1 :vector3 v2 :vector3 amount :f32] :vector3
+vector3CubicHermite:       foreign 'Vector3CubicHermite       [v1 :vector3 tangent1 :vector3 v2 :vector3 tangent2 :vector3 amount :f32] :vector3
+vector3Reflect:            foreign 'Vector3Reflect            [v :vector3 normal :vector3] :vector3
+vector3Min:                foreign 'Vector3Min                [v1 :vector3 v2 :vector3] :vector3
+vector3Max:                foreign 'Vector3Max                [v1 :vector3 v2 :vector3] :vector3
+vector3Barycenter:         foreign 'Vector3Barycenter         [p :vector3 a :vector3 b :vector3 c :vector3] :vector3
+vector3Unproject:          foreign 'Vector3Unproject          [source :vector3 projection :matrix view :matrix] :vector3
+vector3ToFloatV:           foreign 'Vector3ToFloatV           [v :vector3] :float3
+vector3Invert:             foreign 'Vector3Invert             [v :vector3] :vector3
+vector3Clamp:              foreign 'Vector3Clamp              [v :vector3 min :vector3 max :vector3] :vector3
+vector3ClampValue:         foreign 'Vector3ClampValue         [v :vector3 min :f32 max :f32] :vector3
+vector3Equals:             foreign 'Vector3Equals             [p :vector3 q :vector3] :cint
+vector3Refract:            foreign 'Vector3Refract            [v :vector3 n :vector3 r :f32] :vector3
+
+; Vector4 math
+vector4Zero:          foreign 'Vector4Zero          [] :vector4
+vector4One:           foreign 'Vector4One           [] :vector4
+vector4Add:           foreign 'Vector4Add           [v1 :vector4 v2 :vector4] :vector4
+vector4AddValue:      foreign 'Vector4AddValue      [v :vector4 add :f32] :vector4
+vector4Subtract:      foreign 'Vector4Subtract      [v1 :vector4 v2 :vector4] :vector4
+vector4SubtractValue: foreign 'Vector4SubtractValue [v :vector4 add :f32] :vector4
+vector4Length:        foreign 'Vector4Length        [v :vector4] :f32
+vector4LengthSqr:     foreign 'Vector4LengthSqr     [v :vector4] :f32
+vector4DotProduct:    foreign 'Vector4DotProduct    [v1 :vector4 v2 :vector4] :f32
+vector4Distance:      foreign 'Vector4Distance      [v1 :vector4 v2 :vector4] :f32
+vector4DistanceSqr:   foreign 'Vector4DistanceSqr   [v1 :vector4 v2 :vector4] :f32
+vector4Scale:         foreign 'Vector4Scale         [v :vector4 scale :f32] :vector4
+vector4Multiply:      foreign 'Vector4Multiply      [v1 :vector4 v2 :vector4] :vector4
+vector4Negate:        foreign 'Vector4Negate        [v :vector4] :vector4
+vector4Divide:        foreign 'Vector4Divide        [v1 :vector4 v2 :vector4] :vector4
+vector4Normalize:     foreign 'Vector4Normalize     [v :vector4] :vector4
+vector4Min:           foreign 'Vector4Min           [v1 :vector4 v2 :vector4] :vector4
+vector4Max:           foreign 'Vector4Max           [v1 :vector4 v2 :vector4] :vector4
+vector4Lerp:          foreign 'Vector4Lerp          [v1 :vector4 v2 :vector4 amount :f32] :vector4
+vector4MoveTowards:   foreign 'Vector4MoveTowards   [v :vector4 target :vector4 maxDistance :f32] :vector4
+vector4Invert:        foreign 'Vector4Invert        [v :vector4] :vector4
+vector4Equals:        foreign 'Vector4Equals        [p :vector4 q :vector4] :cint
+
+; Matrix math
+matrixDeterminant: foreign 'MatrixDeterminant [mat :matrix] :f32
+matrixTrace:       foreign 'MatrixTrace       [mat :matrix] :f32
+matrixTranspose:   foreign 'MatrixTranspose   [mat :matrix] :matrix
+matrixInvert:      foreign 'MatrixInvert      [mat :matrix] :matrix
+matrixIdentity:    foreign 'MatrixIdentity    [] :matrix
+matrixAdd:         foreign 'MatrixAdd         [left :matrix right :matrix] :matrix
+matrixSubtract:    foreign 'MatrixSubtract    [left :matrix right :matrix] :matrix
+matrixMultiply:    foreign 'MatrixMultiply    [left :matrix right :matrix] :matrix
+matrixTranslate:   foreign 'MatrixTranslate   [x :f32 y :f32 z :f32] :matrix
+matrixRotate:      foreign 'MatrixRotate      [axis :vector3 angle :f32] :matrix
+matrixRotateX:     foreign 'MatrixRotateX     [angle :f32] :matrix
+matrixRotateY:     foreign 'MatrixRotateY     [angle :f32] :matrix
+matrixRotateZ:     foreign 'MatrixRotateZ     [angle :f32] :matrix
+matrixRotateXYZ:   foreign 'MatrixRotateXYZ   [angle :vector3] :matrix
+matrixRotateZYX:   foreign 'MatrixRotateZYX   [angle :vector3] :matrix
+matrixScale:       foreign 'MatrixScale       [x :f32 y :f32 z :f32] :matrix
+matrixFrustum:     foreign 'MatrixFrustum     [left :f64 right :f64 bottom :f64 top :f64 nearPlane :f64 farPlane :f64] :matrix
+matrixPerspective: foreign 'MatrixPerspective [fovY :f64 aspect :f64 nearPlane :f64 farPlane :f64] :matrix
+matrixOrtho:       foreign 'MatrixOrtho       [left :f64 right :f64 bottom :f64 top :f64 nearPlane :f64 farPlane :f64] :matrix
+matrixLookAt:      foreign 'MatrixLookAt      [eye :vector3 target :vector3 up :vector3] :matrix
+matrixToFloatV:    foreign 'MatrixToFloatV    [mat :matrix] :float16
+if raylib6? [
+    matrixMultiplyValue: foreign 'MatrixMultiplyValue [left :matrix value :f32] :matrix
+]
+
+; Quaternion math
+quaternionAdd:                  foreign 'QuaternionAdd                  [q1 :vector4 q2 :vector4] :vector4
+quaternionAddValue:             foreign 'QuaternionAddValue             [q :vector4 add :f32] :vector4
+quaternionSubtract:             foreign 'QuaternionSubtract             [q1 :vector4 q2 :vector4] :vector4
+quaternionSubtractValue:        foreign 'QuaternionSubtractValue        [q :vector4 sub :f32] :vector4
+quaternionIdentity:             foreign 'QuaternionIdentity             [] :vector4
+quaternionLength:               foreign 'QuaternionLength               [q :vector4] :f32
+quaternionNormalize:            foreign 'QuaternionNormalize            [q :vector4] :vector4
+quaternionInvert:               foreign 'QuaternionInvert               [q :vector4] :vector4
+quaternionMultiply:             foreign 'QuaternionMultiply             [q1 :vector4 q2 :vector4] :vector4
+quaternionScale:                foreign 'QuaternionScale                [q :vector4 mul :f32] :vector4
+quaternionDivide:               foreign 'QuaternionDivide               [q1 :vector4 q2 :vector4] :vector4
+quaternionLerp:                 foreign 'QuaternionLerp                 [q1 :vector4 q2 :vector4 amount :f32] :vector4
+quaternionNlerp:                foreign 'QuaternionNlerp                [q1 :vector4 q2 :vector4 amount :f32] :vector4
+quaternionSlerp:                foreign 'QuaternionSlerp                [q1 :vector4 q2 :vector4 amount :f32] :vector4
+quaternionCubicHermiteSpline:   foreign 'QuaternionCubicHermiteSpline   [q1 :vector4 outTangent1 :vector4 q2 :vector4 inTangent2 :vector4 t :f32] :vector4
+quaternionFromVector3ToVector3: foreign 'QuaternionFromVector3ToVector3 [from :vector3 to :vector3] :vector4
+quaternionFromMatrix:           foreign 'QuaternionFromMatrix           [mat :matrix] :vector4
+quaternionToMatrix:             foreign 'QuaternionToMatrix             [q :vector4] :matrix
+quaternionFromAxisAngle:        foreign 'QuaternionFromAxisAngle        [axis :vector3 angle :f32] :vector4
+quaternionToAxisAngle:          foreign 'QuaternionToAxisAngle          [q :vector4 'outAxis :vector3 'outAngle :f32] :nothing
+quaternionFromEuler:            foreign 'QuaternionFromEuler            [pitch :f32 yaw :f32 roll :f32] :vector4
+quaternionToEuler:              foreign 'QuaternionToEuler              [q :vector4] :vector3
+quaternionTransform:            foreign 'QuaternionTransform            [q :vector4 mat :matrix] :vector4
+quaternionEquals:               foreign 'QuaternionEquals               [p :vector4 q :vector4] :cint
+matrixDecompose:                foreign 'MatrixDecompose                [mat :matrix 'translation :vector3 'rotation :vector4 'scale :vector3] :nothing
+if raylib6? [
+    matrixCompose: foreign 'MatrixCompose [translation :vector3 rotation :vector4 scale :vector3] :matrix
+]
