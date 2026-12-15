@@ -427,6 +427,7 @@ define :scene extended [
     ./"extensions/moving.art"
     ./"extensions/3d.art"
     ./"extensions/touching.art"
+    ./"extensions/physics.art"
     ./"extensions/screen.art"
     ./"extensions/resources.art"
 ]
