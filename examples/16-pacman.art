@@ -1,0 +1,354 @@
+;===============================================
+; 16 · Pac-Man
+;
+; The good old one: a maze, lots of dots - and four
+; ghosts, each with a mind of its own. Unless we've
+; had one of the big dots: then, it's our turn!
+; (arrows - or a gamepad: move · enter: play again)
+;===============================================
+
+import 'raylib!
+
+; the maze: its left half - the right one's the same, mirrored
+; (#: a wall · .: a dot · o: a big one · -: the ghosts' door)
+maze: map [
+    "##########"
+    "#........#"
+    "#o##.###.#"
+    "#........."
+    "#.##.#.###"
+    "#....#...#"
+    "####.### #"
+    "   #.#    "
+    "####.# ##-"
+    "    .  #  "
+    "####.# ###"
+    "   #.#    "
+    "####.# ###"
+    "#........#"
+    "#.##.###.#"
+    "#o.#......"
+    "##.#.#.###"
+    "#....#...#"
+    "#.######.#"
+    "#........."
+    "##########"
+] 'row -> row ++ reverse chop row
+
+side: 24                ; (of a tile)
+top: 40                 ; (above the maze: the score)
+columns: size first maze
+rows: size maze
+
+ways: #[left: @[neg 1 0]  right: [1 0]  up: @[0 neg 1]  down: [0 1]]
+nowhere: [0 0]
+home: [9 9]             ; (where the ghosts live)
+doorstep: [9 7]         ; (...& what's right outside)
+
+;---------------------------
+; Getting around
+;---------------------------
+
+; the tile next to that one
+beyond: function [spot way][ @[spot\0 + way\0, spot\1 + way\1] ]
+
+; can we go there? (through the door: only ghosts, on their way out)
+open?: function [spot leaving?][
+    [column row]: spot
+    unless between? column 0 columns - 1 -> return row = home\1     ; (in the tunnel: only straight on)
+    tile: maze\[row]\[column]
+    not? or? tile = '#' and? tile = '-' not? leaving?
+]
+
+; everybody goes from one tile to the next one: `gone` is how far
+; along they are - are they there yet? (then, it's time to choose a way)
+arrived?: function [who speed][
+    if who\way = nowhere -> return true
+    who\gone: who\gone + speed * delta
+    if who\gone < 1 -> return false
+    who\gone: who\gone - 1
+    who\at: beyond who\at who\way
+
+    ; (out of the tunnel, on one side - & back in, on the other)
+    case first who\at [
+        neg 1   -> who\at: @[columns, who\at\1]
+        columns -> who\at: @[neg 1, who\at\1]
+    ]
+    true
+]
+
+; where's that, on the screen?
+seen: function [who] -> @[
+    side * 0.5 + who\at\0 + who\way\0 * who\gone
+    top + side * 0.5 + who\at\1 + who\way\1 * who\gone
+]
+
+apart: function [one other][
+    sqrt ((one\0 - other\0) ^ 2) + (one\1 - other\1) ^ 2
+]
+
+;---------------------------
+; The characters
+;---------------------------
+
+; everybody, back where they started
+newHero: function [] -> #[
+    at: [9 15]  way: ways\left  gone: 0.0
+    wanted: ways\left           ; (the last arrow that was pressed)
+    facing: ways\left
+]
+
+; & what each ghost is after: him, where he's going, anything - or him, but not too close
+newGhosts: function [] -> @[
+    #[tint: #red     at: doorstep  wait: 0  out?: true   goal: [ hero\at ]]
+    #[tint: #hotpink at: home      wait: 1  out?: false  goal: [ beyond hero\at map hero\facing 'n -> 4 * n ]]
+    #[tint: #cyan    at: [8 9]     wait: 4  out?: false  goal: [ @[random 0 columns, random 0 rows] ]]
+    #[tint: #orange  at: [10 9]    wait: 7  out?: false  goal: [ (6 < apart ghost\at hero\at)? -> hero\at -> [1 19] ]]
+]
+
+newRound: function [][
+    hero: newHero
+    ghosts: map newGhosts 'ghost -> extend ghost #[way: nowhere gone: 0.0 scared?: false eaten?: false]
+    @[hero ghosts]
+]
+
+; which way now? the one that gets it closer - or, if it's scared: any of them
+; (but never back where it came from: so that we can trick them)
+chosen: function [ghost][
+    back: map ghost\way 'n -> neg n
+    open: select values ways 'way ->
+        and? -> way <> back
+             -> open? beyond ghost\at way not? ghost\out?
+    if empty? open -> return back
+    if ghost\scared? -> return sample open
+
+    goal: (ghost\out?)? -> do ghost\goal -> doorstep
+    first arrange open 'way -> apart goal beyond ghost\at way
+]
+
+; him: a circle, with a slice missing
+hungry: function [x y radius facing mouth][
+    ahead: atan2 facing\1 facing\0
+    @[@[x y]] ++ map 0..24 'i [
+        a: ahead + mouth + i * (2 * pi - mouth) // 24
+        @[x + radius * cos a, y + radius * sin a]
+    ]
+]
+
+;---------------------------
+; The game
+;---------------------------
+
+newGame: function [] -> #[
+    score: 0  lives: 3  level: 1
+    ready: 2.0              ; (how long until everybody starts moving)
+    scared: 0.0             ; (...until the ghosts aren't scared anymore)
+    dying: 0.0
+    prize: 200              ; (what the next ghost we eat is worth)
+]
+
+allDots: function [][
+    flatten.once map 0..rows - 1 'row ->
+        map select 0..columns - 1 'column -> contains? ".o" maze\[row]\[column]
+            'column -> @[column row]
+]
+big?: function [dot] -> 'o' = maze\[dot\1]\[dot\0]
+
+scene "Pac-Man" columns * side top + rows * side .setup: [
+    munch: @[tone 330 0.05 tone 440 0.05]
+    power: tone.square 220 0.25
+    gulp: tone 1320 0.2
+    oops: tone.square 110 0.6
+
+    ; the maze never changes: so, it's drawn just once
+    ; (a line, wherever there's a wall on one side only)
+    walls: canvas width height
+    onto walls [
+        background #black
+        loop 0..rows - 1 'row [
+            loop 0..columns - 1 'column [
+                x: column * side
+                y: top + row * side
+                tile: maze\[row]\[column]
+                if tile = '-' -> box.fill: #hotpink x y + 10 side 4
+                if tile = '#' [
+                    box.fill: #0A0A3C x y side side
+                    loop values ways 'way [
+                        [c r]: beyond @[column row] way
+                        if and? -> and? between? c 0 columns - 1
+                                        between? r 0 rows - 1
+                                -> '#' <> maze\[r]\[c] [
+                            middleX: x + (1 + way\0) * side / 2
+                            middleY: y + (1 + way\1) * side / 2
+                            alongX: side * 0.5 * abs way\1
+                            alongY: side * 0.5 * abs way\0
+                            line.stroke: #royalblue.thickness: 3
+                                middleX - alongX middleY - alongY
+                                middleX + alongX middleY + alongY
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ]
+
+    game: newGame
+    dots: allDots
+    [hero ghosts]: newRound
+] [
+    ; which way? (he'll turn as soon as he can)
+    if or? down? 'left  down? 'padLeft  -> hero\wanted: ways\left
+    if or? down? 'right down? 'padRight -> hero\wanted: ways\right
+    if or? down? 'up    down? 'padUp    -> hero\wanted: ways\up
+    if or? down? 'down  down? 'padDown  -> hero\wanted: ways\down
+
+    over?: zero? game\lives
+    if and? over? or? pressed? 'enter pressed? 'padStart [
+        game: newGame
+        dots: allDots
+        [hero ghosts]: newRound
+    ]
+
+    game\ready: max @[0, game\ready - delta]
+    playing?: not? or? over? or? game\ready > 0 game\dying > 0
+
+    if playing? [
+        ; him - first, if he's going back: no need to wait, for that
+        if and? hero\way <> nowhere hero\wanted = map hero\way 'n -> neg n [
+            hero\at: beyond hero\at hero\way
+            hero\way: hero\wanted
+            hero\gone: 1 - hero\gone
+        ]
+        if arrived? hero 6 + 0.3 * game\level [
+            if open? beyond hero\at hero\wanted false -> hero\way: hero\wanted
+            unless open? beyond hero\at hero\way false [
+                hero\way: nowhere
+                hero\gone: 0.0
+            ]
+        ]
+        if hero\way <> nowhere -> hero\facing: hero\way
+
+        ; dots: whatever he's on top of
+        spot: (hero\gone < 0.5)? -> hero\at -> beyond hero\at hero\way
+        if contains? dots spot [
+            dots: select dots 'dot -> dot <> spot
+            game\score: game\score + (big? spot)? -> 50 -> 10
+            play munch\[(size dots) % 2]
+            if big? spot [
+                play power
+                game\scared: 6.0
+                game\prize: 200
+                loop ghosts 'ghost -> ghost\scared?: true
+            ]
+        ]
+
+        ; them
+        game\scared: max @[0, game\scared - delta]
+        loop ghosts 'ghost [
+            if zero? game\scared -> ghost\scared?: false
+            ghost\wait: ghost\wait - delta
+            if ghost\wait > 0 -> continue
+
+            ; (eaten: straight home - through the walls, too)
+            if ghost\eaten? [
+                far: apart ghost\at home
+                stride: 12 * delta
+                (far > stride)? [
+                    ghost\at: map 0..1 'i -> ghost\at\[i] + (home\[i] - ghost\at\[i]) * stride // far
+                ][
+                    ghost\at: home
+                    ghost\eaten?: false
+                    ghost\out?: false
+                    ghost\wait: 1
+                ]
+                continue
+            ]
+
+            if arrived? ghost (ghost\scared?)? -> 3.5 -> 5 + 0.4 * game\level [
+                if ghost\at = doorstep -> ghost\out?: true
+                ghost\way: chosen ghost
+            ]
+
+            ; gotcha! (but: who got whom?)
+            if (apart seen hero seen ghost) < side * 0.7 [
+                (ghost\scared?)? [
+                    play gulp
+                    game\score: game\score + game\prize
+                    game\prize: 2 * game\prize
+                    ghost\at: beyond ghost\at map ghost\way 'n -> n * ghost\gone
+                    ghost\way: nowhere
+                    ghost\gone: 0.0
+                    ghost\scared?: false
+                    ghost\eaten?: true
+                ][
+                    play oops
+                    game\dying: 1.5
+                    break
+                ]
+            ]
+        ]
+
+        if empty? dots [
+            game\level: game\level + 1
+            game\ready: 2.0
+            dots: allDots
+            [hero ghosts]: newRound
+        ]
+    ]
+
+    if game\dying > 0 [
+        game\dying: game\dying - delta
+        if game\dying =< 0 [
+            game\dying: 0.0
+            game\lives: game\lives - 1
+            game\ready: 2.0
+            unless zero? game\lives -> [hero ghosts]: newRound
+        ]
+    ]
+
+    sprite walls 0 0
+
+    loop dots 'dot [
+        x: side * 0.5 + dot\0
+        y: top + side * 0.5 + dot\1
+        (big? dot)? -> circle.fill: #peachpuff x y 6 + 2 * sin 8 * elapsed
+                    -> box.fill: #peachpuff x - 2 y - 2 4 4
+    ]
+
+    ; (his mouth: open & shut, as he goes - & when he's caught, wide open)
+    [x y]: seen hero
+    mouth: (game\dying > 0)? -> pi * 1 - game\dying // 1.6
+                             -> 0.1 + 0.6 * abs sin 12 * elapsed
+    unless over? -> polygon.fill: #yellow hungry x y 10 hero\facing mouth
+
+    if zero? game\dying ->
+        loop ghosts 'ghost [
+            [x y]: seen ghost
+            unless ghost\eaten? [
+                ; (about to be brave again? They blink)
+                tint: ghost\tint
+                if ghost\scared? ->
+                    tint: (and? game\scared < 2 zero? (to :integer 6 * elapsed) % 2)? -> #white -> #mediumblue
+                circle.fill: tint x y - 1 10
+                box.fill: tint x - 10 y - 1 20 8
+                loop @[neg 7 0 7] 'foot -> circle.fill: tint x + foot y + 7 3
+            ]
+            loop @[neg 4 4] 'eye [
+                circle.fill: #white x + eye y - 3 3
+                circle.fill: #black x + eye + 1.5 * ghost\way\0 (y - 3) + 1.5 * ghost\way\1 1.5
+            ]
+        ]
+
+    label.size: 20 12 10 ~"score: |game\score|"
+    label.size: 20.fill: #gray 190 10 ~"level |game\level|"
+    loop 1..game\lives 'i ->
+        unless zero? game\lives -> polygon.fill: #yellow hungry width - 28 * i 20 9 ways\left 0.6
+
+    if and? game\ready > 0 not? over? ->
+        label.centered.size: 20.fill: #gold width / 2, top + side * 11.5, "READY!"
+    if over? [
+        box.fill: #000000AA 0 0 width height
+        label.centered.size: 50.fill: #gold width / 2, (height / 2) - 30, "GAME OVER"
+        label.centered.size: 20 width / 2, (height / 2) + 20, "press enter, to play again"
+    ]
+]
