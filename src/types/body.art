@@ -7,7 +7,7 @@
 ; MIT License
 ; (c) 2026 Yanis Zafirópulos
 ;-----------------------------------------------
-; @file src/bodies.art
+; @file src/types/body.art
 ;===============================================
 
 ; what `simulate` moves around: a circle (x & y: its center), or

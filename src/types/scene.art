@@ -7,21 +7,21 @@
 ; MIT License
 ; (c) 2026 Yanis Zafirópulos
 ;-----------------------------------------------
-; @file src/scene.art
+; @file src/types/scene.art
 ;===============================================
 
 ; What can be said inside a scene: every `scene` gets a
 ; :scene of its own - its public methods are the words
 ; people use, and they're there only for as long as it runs
 
-import ./"helpers.art"!
+import ./"../helpers.art"!
 
 ;---------------------------
 ; The scene
 ;---------------------------
 
 ; (how it works: here - & the words people use, one file
-; for each kind of them: in extensions/)
+; for each kind of them: in scene/)
 define :scene extended [
     init: method [raylib limit shot dots][
         \raylib: raylib
@@ -435,14 +435,14 @@ define :scene extended [
     bytes: method [number count][
         to :binary map 0..(count - 1) 'i -> (number / 256 ^ i) % 256
     ]
-] [
-    ./"extensions/time.art"
-    ./"extensions/input.art"
-    ./"extensions/drawing.art"
-    ./"extensions/moving.art"
-    ./"extensions/3d.art"
-    ./"extensions/touching.art"
-    ./"extensions/physics.art"
-    ./"extensions/screen.art"
-    ./"extensions/resources.art"
+] @[
+    ./"scene/time.art"
+    ./"scene/input.art"
+    ./"scene/drawing.art"
+    ./"scene/moving.art"
+    ./"scene/3d.art"
+    ./"scene/touching.art"
+    ./"scene/physics.art"
+    ./"scene/screen.art"
+    ./"scene/resources.art"
 ]
