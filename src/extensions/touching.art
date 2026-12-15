@@ -1,0 +1,41 @@
+;===============================================
+; Raylib.art
+;
+; Raylib wrapper
+; in Arturo
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file src/extensions/touching.art
+;===============================================
+
+; (methods of :scene - it's extended with them, in scene.art)
+
+;-----------------------------------
+; Collisions
+;-----------------------------------
+
+touching?: method.public [one :block other :block][
+    ;; description: « do given shapes touch? each one: a point [x y], a circle [x y radius] - or a box [x y width height]
+    ;; returns: :logical
+    ;; example: {
+    ;;      if touching? @[mouse\x mouse\y] @[x y 40 40] -> print "got it!"
+    ;;      if touching? @[x y 40 40] @[enemy\x enemy\y 30 30] -> lives: lives - 1
+    ;;      if touching? @[ball\x ball\y 10] @[paddle 420 80 10] -> bounce
+    ;; }
+    \shapely one
+    \shapely other
+    if (size one) > size other ->                  ; (the smaller one first)
+        [one other]: @[other one]
+
+    at: \point one\0 one\1
+    case ~"|size one| & |size other|" [
+        "2 & 2" -> and? one\0 = other\0 one\1 = other\1
+        "2 & 3" -> \raylib\checkCollisionPointCircle at \point other\0 other\1 other\2
+        "2 & 4" -> \raylib\checkCollisionPointRec at to :rectangle other
+        "3 & 3" -> \raylib\checkCollisionCircles at one\2 \point other\0 other\1 other\2
+        "3 & 4" -> \raylib\checkCollisionCircleRec at one\2 to :rectangle other
+        "4 & 4" -> \raylib\checkCollisionRecs to :rectangle one to :rectangle other
+    ]
+]

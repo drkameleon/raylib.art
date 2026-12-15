@@ -1,0 +1,265 @@
+;===============================================
+; Raylib.art
+;
+; Raylib wrapper
+; in Arturo
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file src/extensions/drawing.art
+;===============================================
+
+; (methods of :scene - it's extended with them, in scene.art)
+
+;-----------------------------------
+; Drawing
+;-----------------------------------
+
+background: method.public [tint :color][
+    ;; description: « fill the whole window with given color
+    ;; example: {
+    ;;      background #midnightblue
+    ;; }
+    \needsFrame "background"
+    \raylib\clearBackground \rgba tint
+]
+
+circle: method.public [x y radius][
+    ;; description: « draw a circle, around given point
+    ;; options: [
+    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+    ;;      stroke: :color « draw its outline with given color
+    ;;      thickness: :integer :floating « thickness of the outline (default: 1)
+    ;; ]
+    ;; example: {
+    ;;      circle.fill: #gold.stroke: #orange 100 100 30
+    ;; }
+    style: \styleFrom attrs
+    \needsFrame "circle"
+
+    center: \point x y
+    unless null? style\fill ->
+        \raylib\drawCircleV center radius \rgba style\fill
+    unless null? style\stroke [
+        half: style\thickness // 2
+        \raylib\drawRing center (radius - half) (radius + half) 0 360 0 \rgba style\stroke
+    ]
+]
+
+ellipse: method.public [x y radiusX radiusY][
+    ;; description: « draw an ellipse, around given point - with given radius across, and down
+    ;; options: [
+    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+    ;;      stroke: :color « draw its outline with given color
+    ;;      thickness: :integer :floating « thickness of the outline (default: 1)
+    ;; ]
+    ;; example: {
+    ;;      ellipse.fill: #orchid 200 100 80 40
+    ;; }
+    style: \styleFrom attrs
+    \needsFrame "ellipse"
+
+    unless null? style\fill ->
+        \raylib\drawEllipse to :integer round x
+                            to :integer round y
+                            radiusX radiusY \rgba style\fill
+
+    ; (raylib's own outline is always a pixel thin:
+    ; so, it's a line - all the way around)
+    unless null? style\stroke [
+        outline: map 0..72 'i [
+            around: (5 * i) * pi // 180
+            \point x + radiusX * cos around
+                   y + radiusY * sin around
+        ]
+        \raylib\drawSplineLinear outline size outline style\thickness \rgba style\stroke
+    ]
+]
+
+box: method.public [x y wide tall][
+    ;; description: « draw a rectangle, with its top-left corner at given point
+    ;; options: [
+    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+    ;;      stroke: :color « draw its outline with given color
+    ;;      thickness: :integer :floating « thickness of the outline (default: 1)
+    ;;      rounded: :integer :floating « round its corners, with given radius
+    ;;      gradient: :block « fill it with two colors, fading from one to the other: from top to bottom
+    ;;      across: :logical « ...or from left to right
+    ;; ]
+    ;; example: {
+    ;;      box.fill: #steelblue 20 20 100 50
+    ;;      box.fill: #gold.rounded: 10 20 100 100 50
+    ;;      box.gradient: [#midnightblue #orchid] 0 0 width height
+    ;; }
+    corner: attr 'rounded
+    gradient: attr 'gradient
+    across: attr 'across
+    style: \styleFrom attrs
+    \needsFrame "box"
+
+    area: to :rectangle @[x y wide tall]
+
+    unless null? gradient [
+        unless null? corner ->
+            throw.as: raylibMisused "a box can have a .gradient, or .rounded corners - not both"
+        [start finish]: gradient
+        [left top broad high]: map @[x y wide tall] 'n -> to :integer round n
+        (across)? -> \raylib\drawRectangleGradientH left top broad high \rgba start \rgba finish
+                  -> \raylib\drawRectangleGradientV left top broad high \rgba start \rgba finish
+        style\fill: null                           ; (it's filled already)
+    ]
+
+    unless null? corner [
+        ; (raylib wants a "roundness": from 0 - square,
+        ; to 1 - as round as the shorter side allows)
+        roundness: min @[1.0, (2.0 * corner) // min @[wide tall]]
+        unless null? style\fill ->
+            \raylib\drawRectangleRounded area roundness 0 \rgba style\fill
+        unless null? style\stroke ->
+            \raylib\drawRectangleRoundedLinesEx area roundness 0 style\thickness \rgba style\stroke
+        return null
+    ]
+
+    unless null? style\fill ->
+        \raylib\drawRectangleRec area \rgba style\fill
+    unless null? style\stroke ->
+        \raylib\drawRectangleLinesEx area style\thickness \rgba style\stroke
+]
+
+line: method.public [x1 y1 x2 y2][
+    ;; description: « draw a line, between given points
+    ;; options: [
+    ;;      stroke: :color « draw it with given color (default: #white)
+    ;;      thickness: :integer :floating « how thick it is (default: 1)
+    ;; ]
+    ;; example: {
+    ;;      line.stroke: #red.thickness: 3 0 0 width height
+    ;; }
+    tint: (attr 'stroke) ?? #white
+    thickness: (attr 'thickness) ?? 1
+    \needsFrame "line"
+
+    \raylib\drawLineEx \point x1 y1 \point x2 y2 thickness \rgba tint
+]
+
+polygon: method.public [points :block][
+    ;; description: « draw a polygon, with given corners - convex, or a star: as long as its middle sees them all
+    ;; options: [
+    ;;      fill: :color « fill it with given color (default: #white, if there's no .stroke)
+    ;;      stroke: :color « draw its outline with given color
+    ;;      thickness: :integer :floating « thickness of the outline (default: 1)
+    ;; ]
+    ;; example: {
+    ;;      polygon.fill: #gold [[50 10] [90 90] [10 90]]
+    ;;      polygon.stroke: #white.thickness: 2 [[0 0] [40 0] [40 40] [0 40]]
+    ;; }
+    style: \styleFrom attrs
+    \needsFrame "polygon"
+
+    corners: map points 'p -> \point p\0 p\1
+
+    ; (raylib wants them counter-clockwise, as seen on the screen:
+    ; so, if they're the other way round, we turn them around)
+    unless null? style\fill [
+        if positive? \signedArea corners -> corners: reverse corners
+
+        ; (a fan of triangles, from the middle: so that stars work too)
+        middle: \point average map corners 'c -> c\x
+                        average map corners 'c -> c\y
+        fan: @[middle] ++ corners ++ @[first corners]
+        \raylib\drawTriangleFan fan size fan \rgba style\fill
+    ]
+    unless null? style\stroke [
+        closed: corners ++ @[first corners]
+        \raylib\drawSplineLinear closed size closed style\thickness \rgba style\stroke
+    ]
+]
+
+label: method.public [x y content][
+    ;; description: « write given text, with its top-left corner at given point
+    ;; options: [
+    ;;      size: :integer « size of the letters (default: 20)
+    ;;      fill: :color « color of the letters (default: #white)
+    ;;      font: :loadedFont « use given font, made with `font` (default: raylib's own)
+    ;;      centered: :logical « given point is the center of the text, not its corner (also: what it turns around)
+    ;;      turned: :integer :floating « turn it by given degrees, clockwise
+    ;; ]
+    ;; example: {
+    ;;      label.size: 40.fill: #gold.centered width / 2 50 "Game Over"
+    ;;      label.turned: 90 20 20 "going down..."
+    ;; }
+    fontSize: (attr 'size) ?? 20
+    tint: (attr 'fill) ?? #white
+    face: attr 'font
+    centered: attr 'centered
+    degrees: (attr 'turned) ?? 0
+    \needsFrame "label"
+
+    text: to :string content
+    [typeface spacing]: \letters face fontSize
+
+    origin: \point 0 0
+    if centered [
+        measured: \raylib\measureTextEx typeface text fontSize spacing
+        origin: \point measured\x // 2 measured\y // 2
+    ]
+    \raylib\drawTextPro typeface text (\point x y) origin degrees fontSize spacing \rgba tint
+]
+
+measure: method.public [content][
+    ;; description: « get the size given text would have, written with `label`
+    ;; options: [
+    ;;      size: :integer « size of the letters (default: 20)
+    ;;      font: :loadedFont « use given font, made with `font` (default: raylib's own)
+    ;; ]
+    ;; returns: :dictionary
+    ;; example: {
+    ;;      room: measure.size: 40 "Game Over"
+    ;;      box.fill: #black 10 10 room\width room\height
+    ;; }
+    fontSize: (attr 'size) ?? 20
+    face: attr 'font
+
+    [typeface spacing]: \letters face fontSize
+    measured: \raylib\measureTextEx typeface to :string content fontSize spacing
+    #[width: measured\x height: measured\y]
+]
+
+sprite: method.public [picture :loadedTexture x y][
+    ;; description: « draw given texture, with its top-left corner at given point
+    ;; options: [
+    ;;      scale: :integer :floating « make it bigger, or smaller (default: 1)
+    ;;      turned: :integer :floating « turn it by given degrees, clockwise
+    ;;      tint: :color « multiply its colors by given one (default: #white = as it is)
+    ;;      centered: :logical « given point is its center, not its corner (also: what it turns around)
+    ;;      part: :block « only that part of it: [x y width height] - e.g. one frame of a sprite sheet
+    ;;      flipped: :logical « mirror it, left to right (e.g. someone walking the other way)
+    ;; ]
+    ;; example: {
+    ;;      sprite.scale: 4.centered ship x y
+    ;;      sprite.part: @[16 * frame, 0, 16, 16] walker x y
+    ;;      sprite.flipped hero x y
+    ;; }
+    part: attr 'part
+    flipped: attr 'flipped
+    scale: (attr 'scale) ?? 1
+    degrees: (attr 'turned) ?? 0
+    tint: (attr 'tint) ?? #white
+    centered: attr 'centered
+    \needsFrame "sprite"
+
+    raw: \usable picture
+    if null? part -> part: @[0 0 picture\width picture\height]
+    wide: part\2 * scale
+    tall: part\3 * scale
+    origin: (centered)? -> \point wide // 2 tall // 2 -> \point 0 0
+
+    ; (raylib mirrors whatever it's given with a negative width)
+    source: to :rectangle part
+    if flipped -> source\width: neg source\width
+
+    \raylib\drawTexturePro raw source
+        to :rectangle @[x y wide tall]
+        origin degrees \rgba tint
+]

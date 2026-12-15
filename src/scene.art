@@ -1,8 +1,8 @@
 ;===============================================
 ; Raylib.art
 ;
-; Windows, shapes, sprites, sounds & 3D:
-; raylib, the Arturo way
+; Raylib wrapper
+; in Arturo
 ;
 ; MIT License
 ; (c) 2026 Yanis Zafirópulos
@@ -10,141 +10,298 @@
 ; @file src/scene.art
 ;===============================================
 
-; (needs: raylib - https://www.raylib.com)
-;
-;   raylib.art      raylib, as it is
-;   words.art       what can be said inside a scene
-;   scene.art       ...and the scene itself
+; What can be said inside a scene: every `scene` gets a
+; :scene of its own - its public methods are the words
+; people use, and they're there only for as long as it runs
 
-raylibMissing:      to :errorKind "Raylib Missing"
-raylibWindowFailed: to :errorKind "Raylib Window Failed"
-raylibFileFailed:   to :errorKind "Raylib File Failed"
-raylibMisused:      to :errorKind "Raylib Misused"
+import ./"helpers.art"!
 
-export module [
-    ;---------------------------
-    ; Private
-    ;---------------------------
+;---------------------------
+; The scene
+;---------------------------
 
-    ; (a C library is the one thing we'd better find right away)
-    if throws? [import.library "raylib"] ->
-        throw.as: raylibMissing {
-            raylib isn't installed - or it's not where it can be found:
-                macOS:      brew install raylib
-                Linux:      your distribution's package (e.g. raylib), or https://github.com/raysan5/raylib/releases
-                Windows:    raylib.dll, from https://github.com/raysan5/raylib/releases, in your PATH
-        }
+; (how it works: here - & the words people use, one file
+; for each kind of them: in extensions/)
+define :scene extended [
+    init: method [raylib limit shot dots][
+        \raylib: raylib
+        \limit: limit                   ; stop after that many frames (or: null)
+        \shot: shot                     ; ...and save the last one there (or: null)
 
-    raylib: import.lean ./"raylib.art"
-    import ./"words.art"
+        ; .pixelated: everything's drawn on a smaller canvas - & then shown, bigger
+        \dots: dots ?? 1                ; (how many dots on the screen, for every pixel of it)
+        \canvas: null
+        \later: null                    ; (a screenshot, for when the canvas is shown)
+        unless null? dots [
+            \canvas: raylib\loadRenderTexture (raylib\getScreenWidth) / dots
+                                               (raylib\getScreenHeight) / dots
+            unless raylib\isRenderTextureValid \canvas ->
+                throw.as: raylibWindowFailed "couldn't make a canvas, for .pixelated"
+        ]
 
-    ; the scene that's running right now - there's only one window
-    current: null
+        \start: raylib\getTime
+        \last: \start                   ; (when the previous frame began)
+        \step: 0.0                      ; ...& how long ago that was
+        \frames: 0
+        \drawing?: false
+        \in3D?: false
+        \stopped?: false
 
-    ; (only set *after* the block has run)
-    failure: null
+        \defaultFont: raylib\getFontDefault
+        \audio?: null                   ; (we don't know yet)
+        \loaded: []
+        \streams: []                    ; (what's .streamed: fed a bit more, every frame)
+    ]
 
-    open: method [title width height options][
-        flags: 0
-        loop #[hidden: 'windowHidden resizable: 'windowResizable smooth: 'msaa4xHint] [option flag] ->
-            if key? options option -> flags: or flags \raylib\configFlags\[flag]
+    string: method [][ "<scene>" ]
 
-        \raylib\setTraceLogLevel \raylib\traceLogLevel\error       ; (quiet - unless something goes wrong)
-        \raylib\setConfigFlags flags
-        \raylib\initWindow width height title
-        unless \raylib\isWindowReady ->
-            throw.as: raylibWindowFailed "couldn't open a window: is there a screen (& OpenGL 3.3) here?"
+    ;-----------------------------------
+    ; The loop
+    ;-----------------------------------
 
-        \raylib\setTargetFPS (key? options 'fps)? -> options\fps -> 60
+    ; given block, once per frame - until the window is closed (or there's a `stop`)
+    run: method.inline [_action :block][
+        \stopped?: false
+        \last: \raylib\getTime          ; (from now on: whatever .setup took, it's not a frame's time)
 
-        \current: to :scene @[
-            \raylib
-            (key? options 'frames)? -> options\frames -> null
-            (key? options 'screenshot)? -> options\screenshot -> null
-            \dotsOf options
+        while [not? or? \stopped? \raylib\windowShouldClose][
+            \frames: \frames + 1
+            \step: (\raylib\getTime) - \last
+            \last: \last + \step
+            \feed
+            \beginFrame
+            do _action
+            \endFrame
         ]
     ]
 
-    ; .pixelated: how many dots, for every pixel (or: null - every pixel's a dot)
-    dotsOf: method [options][
-        unless key? options 'pixelated -> return null
-        dots: options\pixelated
-        unless and? integer? dots dots > 0 ->
-            throw.as: raylibMisused ~".pixelated takes how many dots, for every pixel: a whole number - not |dots|"
-        dots
+    ; (not in `run` itself, either of them: there, a variable would be the caller's)
+    beginFrame: method [][
+        (null? \canvas)? -> \raylib\beginDrawing
+                         -> \raylib\beginTextureMode \canvas
+        \drawing?: true
     ]
 
-    ; what's done once, before the first frame (or: nothing)
-    setupOf: method [options][
-        (key? options 'setup)? -> options\setup -> []
+    ; the canvas, as big as the window - & its pixels, as sharp as they were
+    ; (a canvas is upside down, for OpenGL: hence the negative height)
+    showCanvas: method [][
+        \raylib\endTextureMode
+        \raylib\beginDrawing
+        \raylib\clearBackground \rgba #black
+        \raylib\drawTexturePro \canvas\texture
+            to :rectangle @[0 0 \canvas\texture\width neg \canvas\texture\height]
+            to :rectangle @[0 0 \raylib\getScreenWidth \raylib\getScreenHeight]
+            (\point 0 0) 0 \rgba #white
     ]
 
-    ; everything the scene loaded is unloaded - and it's over for them, too
-    close: method [][
-        if \current\drawing? -> \raylib\endDrawing
+    endFrame: method [][
+        unless null? \canvas [
+            \showCanvas
+            unless null? \later [
+                \saveScreen \later
+                \later: null
+            ]
+        ]
+        if \frames = \limit [
+            unless null? \shot -> \saveScreen \shot
+            \stopped?: true
+        ]
+        \drawing?: false
+        \raylib\endDrawing
+    ]
 
-        loop \current\loaded 'resource [
-            unless null? resource\raw [
-                case resource\kind [
-                    'texture -> \raylib\unloadTexture resource\raw
-                    'font    -> \raylib\unloadFont resource\raw
-                    'sound   -> \raylib\unloadSound resource\raw
-                    'music   -> \raylib\unloadMusicStream resource\raw
-                    'model   -> \raylib\unloadModel resource\raw
+    ; whatever's .streamed: a bit more of it, for raylib to play
+    feed: method [][
+        loop \streams 'stream ->
+            \raylib\updateMusicStream stream\raw
+    ]
+
+    stop: method.public [][
+        ;; description: « end the scene, once this frame is drawn
+        ;; example: {
+        ;;      if pressed? 'q -> stop
+        ;; }
+        \stopped?: true
+    ]
+
+    ;-----------------------------------
+    ; Private
+    ;-----------------------------------
+
+    ; Arturo has its own types for colors & points:
+    ; raylib wants its structs
+    rgba: method [tint][
+        parts: extract tint
+        to :rgba @[parts\red parts\green parts\blue parts\alpha]
+    ]
+
+    point: method [x y][ to :vector2 @[x y] ]
+
+    vector3: method [xyz][ to :vector3 @[xyz\0 xyz\1 xyz\2] ]
+
+    ; a shape: a point [x y], a circle [x y radius] - or a box [x y width height]
+    shapely: method [shape][
+        unless and? contains? [2 3 4] size shape
+                    every? shape 'n -> or? integer? n floating? n ->
+            throw.as: raylibMisused ~"|shape| isn't a shape - that's a point [x y], a circle [x y radius] or a box [x y width height]: all numbers (@[x y], for variables)"
+    ]
+
+    ; options for shapes: if neither .fill nor .stroke
+    ; is there, it's filled - with white
+    styleFrom: method [options][
+        style: extend #[fill: null stroke: null thickness: 1] options
+        if and? null? style\fill null? style\stroke ->
+            style\fill: #white
+        style
+    ]
+
+    signedArea: method [corners][
+        total: 0
+        loop.with:'i corners 'a [
+            b: corners\[(i + 1) % size corners]
+            total: total + (a\x * b\y) - b\x * a\y
+        ]
+        total
+    ]
+
+    ; which font - & how far apart its letters
+    ; (raylib's own one looks best with some room between them)
+    letters: method [face fontSize][
+        if null? face -> return @[\defaultFont fontSize // 10]
+        @[\usable face 0]
+    ]
+
+    ; rows of colors - or of characters, with a palette
+    ; (one character, one color: anything else, transparent)
+    rowsFrom: method [source legend][
+        rows: source
+        unless null? legend [
+            rows: map source 'row [
+                map split row 'character [
+                    (key? legend character)? -> legend\[character] -> #00000000
                 ]
             ]
-            resource\over?: true
         ]
-
-        unless null? \current\canvas ->
-            \raylib\unloadRenderTexture \current\canvas
-        if \current\audio? -> \raylib\closeAudioDevice
-        \raylib\closeWindow
-        \current: null
+        wide: size first rows
+        if some? rows 'row [wide <> size row] ->
+            throw.as: raylibMisused "a texture is a rectangle: all of its rows must be equally long"
+        rows
     ]
 
-    ;---------------------------
-    ; Public
-    ;---------------------------
-
-    scene: method.public.inline [_title :string _width :integer _height :integer _action :block][
-        ;; description: « open a window with given title & size, and run given block - once per frame, until the window is closed: it's where every other word is
-        ;; options: [
-        ;;      setup: :block « run given block once, before the first frame: what's loaded & where everything starts
-        ;;      fps: :integer « frames per second, at most (default: 60)
-        ;;      resizable: :logical « let the window be resized
-        ;;      smooth: :logical « smoother edges (antialiasing - if the graphics card can)
-        ;;      hidden: :logical « don't show the window (e.g. for tests, or no screen around)
-        ;;      pixelated: :integer « draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels)
-        ;;      frames: :integer « stop after that many frames
-        ;;      screenshot: :string « along with .frames: save the last one as an image
-        ;; ]
-        ;; example: {
-        ;;      scene "Hello" 400 200 [
-        ;;          background #midnightblue
-        ;;          label.centered.size: 30 200 100 "Hello, raylib!"
-        ;;      ]
-        ;;
-        ;;      scene "Moving" 400 200 .setup: [ x: 0 ] [
-        ;;          background #black
-        ;;          circle x 100 20
-        ;;          x: (x + 2) % 400
-        ;;      ]
-        ;; }
-        \options: attrs
-
-        unless null? \current ->
-            throw.as: raylibMisused "one scene at a time, please: there's only one window"
-
-        \open _title _width _height \options
-        ; (one block - .setup, & then the frames: so that whatever
-        ; .setup sets is still there for them; `\` in it, is the scene)
-        ; (& no variable of our own here: in an .inline method, it'd be the caller's)
-        \failure: try [
-            using.flat \current ((\setupOf \options) ++ [\run _action])
+    ; (what raylib wants: 4 bytes per pixel, one row after the other)
+    pixelsFrom: method [rows][
+        to :binary flatten map flatten rows 'c [
+            parts: extract c
+            @[parts\red parts\green parts\blue parts\alpha]
         ]
-        \close
-
-        if error? \failure -> throw \failure
     ]
+
+    keyFor: method [key][
+        unless key? \raylib\keyboardKey key ->
+            throw.as: raylibMisused ~"there's no key called '|key| (try: 'a, 'space, 'left, 'enter, 'f1, 'leftShift...)"
+        \raylib\keyboardKey\[key]
+    ]
+
+    ; gamepad buttons: named as on an Xbox gamepad (on others: wherever they are, there)
+    padButtonFor: method [key][
+        buttons: #[
+            padUp: 'leftFaceUp        padRight: 'leftFaceRight   padDown: 'leftFaceDown   padLeft: 'leftFaceLeft
+            padY: 'rightFaceUp        padB: 'rightFaceRight      padA: 'rightFaceDown     padX: 'rightFaceLeft
+            padL1: 'leftTrigger1      padL2: 'leftTrigger2       padR1: 'rightTrigger1    padR2: 'rightTrigger2
+            padSelect: 'middleLeft    padStart: 'middleRight     padL3: 'leftThumb        padR3: 'rightThumb
+        ]
+        (key? buttons key)? -> \raylib\gamepadButton\[buttons\[key]] -> null
+    ]
+
+    ; which gamepad: the first one, unless told otherwise
+    whichGamepad: method [given][
+        if null? given -> return 0
+        unless and? integer? given between? given 0 3 ->
+            throw.as: raylibMisused ~"there are 4 gamepads, at most: from .gamepad: 0 to .gamepad: 3 - not |given|"
+        given
+    ]
+
+    ; (anything else is a key)
+    buttonFor: method [key][
+        buttons: #[
+            leftButton:   \raylib\mouseButton\left
+            rightButton:  \raylib\mouseButton\right
+            middleButton: \raylib\mouseButton\middle
+        ]
+        (key? buttons key)? -> buttons\[key] -> null
+    ]
+
+    needsFrame: method [word][
+        unless \drawing? ->
+            throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup"
+    ]
+
+    needs3D: method [word][
+        unless \in3D? ->
+            throw.as: raylibMisused ~"`|word|` is 3D: inside a `camera`, please"
+    ]
+
+    ; (whatever's waiting to be drawn, gets drawn first)
+    screenImage: method [][
+        \raylib\rlDrawRenderBatchActive
+        \raylib\loadImageFromScreen
+    ]
+
+    existing: method [file][
+        unless exists? file ->
+            throw.as: raylibFileFailed ~"there's no such file: |file|"
+    ]
+
+    keep: method [resource][
+        \loaded: \loaded ++ @[resource]
+        resource
+    ]
+
+    usable: method [resource][
+        if resource\over? ->
+            throw.as: raylibMisused ~"this |resource\kind| belonged to a scene that's over: load it again, in this one"
+        resource\raw
+    ]
+
+    ; the first time there's something to play, we look
+    ; for something to play it with: no sound card? No sound!
+    audible?: method [][
+        if null? \audio? [
+            \raylib\initAudioDevice
+            \audio?: \raylib\isAudioDeviceReady
+        ]
+        \audio?
+    ]
+
+    ; a .wav file: 16-bit mono samples, with a header that says so
+    wavFile: method [rate samples][
+        data: to :binary flatten map samples 's [
+            unsigned: (s < 0)? -> s + 65536 -> s
+            @[unsigned % 256, unsigned / 256]
+        ]
+        header: @[
+            to :binary "RIFF"   \bytes (36 + size data) 4
+            to :binary "WAVE"
+            to :binary "fmt "   \bytes 16 4            ; (what follows: 16 bytes)
+            \bytes 1 2          \bytes 1 2             ; (PCM, mono)
+            \bytes rate 4       \bytes (rate * 2) 4    ; (samples & bytes per second)
+            \bytes 2 2          \bytes 16 2            ; (bytes per sample, bits per sample)
+            to :binary "data"   \bytes (size data) 4
+        ]
+        (fold.seed: to :binary [] header [a b] -> a ++ b) ++ data
+    ]
+
+    ; (little-endian)
+    bytes: method [number count][
+        to :binary map 0..(count - 1) 'i -> (number / 256 ^ i) % 256
+    ]
+] [
+    ./"extensions/time.art"
+    ./"extensions/input.art"
+    ./"extensions/drawing.art"
+    ./"extensions/moving.art"
+    ./"extensions/3d.art"
+    ./"extensions/touching.art"
+    ./"extensions/screen.art"
+    ./"extensions/resources.art"
 ]

@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-     <i>Windows, shapes, sprites, sounds & 3D: <a href="https://www.raylib.com">raylib</a>, the Arturo way</i>
+     <i><a href="https://www.raylib.com">Raylib</a> in Arturo - windows, shapes, sprites, sounds & 3D</i>
      <br><br>
      <img src="https://img.shields.io/github/license/drkameleon/raylib.art?style=for-the-badge">
     <a href="https://github.com/arturo-lang/arturo" style="text-decoration: none; display: inline-block;"><img src="https://img.shields.io/badge/language-Arturo-6A156B.svg?style=for-the-badge" alt="Language"/></a>
