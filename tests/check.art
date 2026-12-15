@@ -625,6 +625,31 @@ check "...just its wires" wired = #black
 check "...scaled" wide = #red
 delete cubeFile
 
+; (...& one that moves: is its hand up there - or not?)
+robotFile: relative "../examples/models/robot.glb"
+robots: #[]
+scene.hidden.frames: 2.setup: [
+    robots\loaded: to :string model robotFile
+    robots\one: model robotFile
+] "figure, doing things" 200 200 [
+    background #navy
+    camera.fov: 30 [0 1.2 6] [0 1.2 0] [ figure.doing: 'idle robots\one [0 0 0] ]
+    robots\idle: pixel 62 74
+    background #navy
+    camera.fov: 30 [0 1.2 6] [0 1.2 0] [ figure.doing: 'wave.since: elapsed - 0.4 robots\one [0 0 0] ]
+    robots\waving: pixel 62 74
+    background #navy
+    camera.fov: 30 [0 1.2 6] [0 1.2 0] [ figure.doing: 2.speed: 2.since: elapsed - 0.2 robots\one [0 0 0] ]
+    robots\faster: pixel 62 74
+    background #navy
+    camera.fov: 30 [0 1.2 6] [0 1.2 0] [ figure.doing: "wave".since: elapsed - 60.once robots\one [0 0 0] ]
+    robots\over: pixel 62 74
+]
+check "a model knows its animations" robots\one\animations = ["idle" "walk" "wave"]
+check "figure.doing: one of them, so far into it" and? robots\idle = #navy robots\waving <> #navy
+check "...by its number, twice as fast" robots\faster = robots\waving
+check "...just .once: its end" robots\over <> #navy
+
 ;---------------------------
 ; Errors
 ;---------------------------
@@ -704,6 +729,9 @@ misused "a uniform that's a word" [
 ]
 misused "shaded, inside shaded" [
     scene.hidden.frames: 1 "x" 100 100 .setup: [ s: shader mixFile ] [ shaded s [ shaded s [] ] ]
+]
+misused "a model doing something it can't" [
+    scene.hidden.frames: 1 "x" 100 100 [ camera [1 1 1] [0 0 0] [ figure.doing: 'fly (model robotFile) [0 0 0] ] ]
 ]
 misused "a texture that isn't a rectangle" [
     scene.hidden.frames: 1 "x" 100 100 [ texture [[#red #red] [#red]] ]
