@@ -11,7 +11,7 @@
 </p>
 
 
-<p align="center"><img width="90%" align="center" src="screenshots/examples.png"/></p>
+<p align="center"><img width="90%" align="center" src="screenshots/examples.gif"/></p>
 
 --- 
  
