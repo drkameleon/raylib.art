@@ -298,6 +298,20 @@ play theme
 > [!IMPORTANT]
 > Whatever you load in a scene belongs to that scene: once it's over, it's all freed - automatically. (Try to use it in another one, and you'll get a nice error telling you so.)
 
+#### Raylib, as it is
+
+Something that's not a word here? All of raylib is there too - every function in `raylib.h`, `rlgl.h` & `raymath.h`, with the same name (just in camelCase) & the same arguments, along with its enums - in `raylib`:
+
+```arturo
+scene "Raw" 800 600 [
+    background #black
+    raylib\drawCircleSectorLines @[400 300] 100.0 0.0 270.0 32 @[255 200 0 255]
+    raylib\drawFPS 10 10
+]
+```
+
+Structs are just blocks - or dictionaries: `@[400 300]` or `#[x: 400 y: 300]` for a `Vector2`, and `@[255 200 0 255]` for a `Color`.
+
 #### When something goes wrong
 
 Every error is one of these - and they're all there, as soon as you `import 'raylib`:
