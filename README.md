@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-     <i>Raylib in Arturo - windows, shapes, sprites, sounds & 3D</i>
+     <i>Raylib for Arturo: 2D & 3D graphics, sprites, sounds, physics, shaders & more!</i>
      <br><br>
      <img src="https://img.shields.io/github/license/drkameleon/raylib.art?style=for-the-badge">
     <a href="https://github.com/arturo-lang/arturo" style="text-decoration: none; display: inline-block;"><img src="https://img.shields.io/badge/language-Arturo-6A156B.svg?style=for-the-badge" alt="Language"/></a>
