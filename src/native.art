@@ -1,0 +1,17 @@
+;===============================================
+; Raylib.art
+;
+; Raylib wrapper
+; in Arturo
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file src/native.art
+;===============================================
+
+; raylib, as it is - all of it, for whatever's not in a word of ours:
+; only for those who ask for it, with `import "raylib/native"!`
+; (e.g. `raylib\drawCircleV @[100 100] 20.0 @[255 0 0 255]`)
+
+raylib: import.lean ./"native/bindings.art"
