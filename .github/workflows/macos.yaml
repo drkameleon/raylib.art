@@ -1,15 +1,8 @@
 name: "macOS"
 
-# (on its own: there aren't always enough runners for it - and, when
-# there are none, that's no reason for everything else to look broken)
+# (on its own - & only for PRs: there aren't always enough runners for it
+# and, when there are none, that's no reason for `main` to look broken)
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - 'LICENSE'
-      - '**.md'
-      - 'screenshots/**'
   pull_request:
     paths-ignore:
       - 'LICENSE'
