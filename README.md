@@ -67,6 +67,7 @@
       - [moved](#moved)
       - [turned](#turned)
       - [scaled](#scaled)
+      - [shaded](#shaded)
    - [3D](#3d)
       - [camera](#camera)
       - [cube](#cube)
@@ -84,6 +85,8 @@
       - [paint](#paint)
       - [font](#font)
       - [model](#model)
+      - [shader](#shader)
+      - [uniform](#uniform)
       - [sound](#sound)
       - [tone](#tone)
       - [play](#play)
@@ -297,6 +300,19 @@ play theme
 
 > [!IMPORTANT]
 > Whatever you load in a scene belongs to that scene: once it's over, it's all freed - automatically. (Try to use it in another one, and you'll get a nice error telling you so.)
+
+#### Shaders
+
+A shader is a little program, for the graphics card, that colors whatever's drawn through it - written in GLSL, in a file of its own:
+
+```arturo
+glow: shader "glow.fs"
+uniform glow 'strength 0.8          ; (its values: numbers - a few of them - colors, or textures)
+
+shaded glow [
+    circle.fill: #white 400 300 50
+]
+```
 
 #### When something goes wrong
 
@@ -1147,6 +1163,27 @@ Draw whatever's in given block, bigger or smaller by given factor.
 scaled 2 [ circle 10 10 5 ]             ; (= circle 20 20 10)
 ```
 
+##### shaded
+
+###### Description
+
+Draw whatever's in given block through given shader (see: `shader`).
+
+###### Usage
+
+<pre>
+<b>shaded</b> <ins>shader</ins> <i>:loadedShader</i>
+       <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Examples
+
+```arturo
+shaded glow [
+    circle.fill: #white 400 300 50
+]
+```
+
 #### 3D
 
 ##### camera
@@ -1492,6 +1529,57 @@ Load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d).
 ```arturo
 ship: model "ship.glb"
 figure ship [0 0 0]
+```
+
+##### shader
+
+###### Description
+
+Load a shader: a little program, for the graphics card, that colors whatever's drawn with it (see: `shaded`).
+
+###### Usage
+
+<pre>
+<b>shader</b> <ins>file</ins> <i>:string</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.vertex` | *:string* | ...& one that moves its corners, too |
+
+###### Returns
+
+- *:loadedShader*
+
+###### Examples
+
+```arturo
+glow: shader "glow.fs"
+waves: shader.vertex: "waves.vs" "waves.fs"
+```
+
+##### uniform
+
+###### Description
+
+Give one of a shader's uniforms a value: a number, a few of them (2, 3 or 4: a vector), a color - or a texture.
+
+###### Usage
+
+<pre>
+<b>uniform</b> <ins>picked</ins> <i>:loadedShader</i>
+        <ins>name</ins> <i>:literal</i>, <i>:string</i>
+        <ins>value</ins> <i>:integer</i>, <i>:floating</i>
+</pre>
+
+###### Examples
+
+```arturo
+uniform glow 'strength 0.8
+uniform glow 'center @[400 300]
+uniform glow 'tint #gold
 ```
 
 ##### sound
