@@ -252,6 +252,19 @@ camera [10 10 10] [0 0 0] [
 ]
 ```
 
+If the model comes with animations (`.glb`, `.gltf`, `.iqm` & `.m3d` may), it knows their names - so, just say what it's `.doing`:
+
+```arturo
+robot: model "robot.glb"
+print robot\animations                               ; idle walk wave
+
+figure.doing: 'walk robot @[x 0 0]
+figure.doing: 'wave.since: greeted.once robot [0 0 0]    ; (from the moment we greeted him: just once)
+```
+
+> [!TIP]
+> Is the file right next to your script? Then, find it *before* the scene: `robotFile: ./"robot.glb"`. (Inside its block, `./` is next to raylib.art's own files)
+
 > [!NOTE]
 > raylib 5.5 can't load an `.obj` without texture coordinates & normals (it crashes, trying): raylib 6 can - and any other format is fine, with both.
 
@@ -426,6 +439,7 @@ All in the [examples](examples) folder - from the simplest, to... whole games:
 | 10 | [3D](examples/10-3d.art) | a camera that goes round & round, and a wave of cubes |
 | 11 | [Arcade](examples/11-arcade.art) | catch the stars! a score, lives, levels - and sounds |
 | 12 | [Platformer](examples/12-platformer.art) | jumping from platform to platform: a sprite sheet that walks, gravity - and coins |
+| 13 | [Robot](examples/13-robot.art) | a 3D model that walks around, and waves at you |
 
 To run any of them:
 
@@ -1485,12 +1499,18 @@ Draw given model (made with `model`) in 3D, at given point - inside a `camera`.
 | `.turned` | *:integer*, *:floating* | turn it by given degrees, around its vertical axis |
 | `.tint` | *:color* | multiply its colors by given one (default: #white = as it is) |
 | `.wires` | *:logical* | just its wires |
+| `.doing` | *:literal*, *:string*, *:integer* | one of its animations, by name - or number (without it: the way it was left) |
+| `.speed` | *:integer*, *:floating* | ...faster, or slower (default: 1) |
+| `.since` | *:integer*, *:floating* | ...when it started (default: 0 - see: `elapsed`) |
+| `.once` | *:logical* | ...just once: & then, it stays there |
 
 ###### Examples
 
 ```arturo
 figure ship [0 0 0]
 figure.scale: 2.turned: 90 * elapsed ship [3 0 0]
+figure.doing: 'walk robot @[x 0 0]
+figure.doing: 'jump.since: jumped.once robot [0 0 0]
 ```
 
 ##### sphere
@@ -1761,7 +1781,7 @@ label.font: fancy.size: 64 10 10 "Hello!"
 
 ###### Description
 
-Load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d).
+Load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d) - with its animations, if it has any.
 
 ###### Usage
 
@@ -1778,6 +1798,10 @@ Load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d).
 ```arturo
 ship: model "ship.glb"
 figure ship [0 0 0]
+
+robot: model "robot.glb"
+print robot\animations                ; idle walk wave
+figure.doing: 'walk robot [0 0 0]
 ```
 
 ##### shader
