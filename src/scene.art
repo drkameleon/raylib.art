@@ -287,8 +287,11 @@ define :scene extended [
         if \in3D? ->
             throw.as: raylibMisused "`view` is 2D: not inside a `camera`, please"
 
+        ; (the middle: of the canvas, if we're drawing on one)
+        [wide tall]: (null? \onCanvas)? -> @[\width \height]
+                                        -> @[\onCanvas\width \onCanvas\height]
         \viewing: to :camera2D @[
-            \point ((\width) / 2) ((\height) / 2)
+            \point wide / 2 tall / 2
             \point at\0 at\1
             (key? options 'turned)? -> options\turned -> 0
             (key? options 'zoom)? -> options\zoom -> 1
