@@ -293,6 +293,9 @@ check "box, rounded" middle = #gold
 check "...without its corners" corner = #navy
 check "...but with its edges" edge = #gold
 
+[center nook rim]: seenAt [ box.fill.rounded 10 10 80 40 ] [[50 30] [12 12] [50 11]]
+check "box, just .rounded: a quarter of its shorter side" and? center = #white and? nook = #navy rim = #white
+
 [atTop atBottom]: seenAt [ box.gradient: [#red #blue] 0 0 200 100 ] [[100 2] [100 97]]
 [leftmost rightmost]: seenAt [ box.gradient: [#red #blue].across 0 0 200 100 ] [[2 50] [197 50]]
 reddish?: function [c][ (extract c)\red > (extract c)\blue ]

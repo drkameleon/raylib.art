@@ -924,7 +924,7 @@ Draw a rectangle, with its top-left corner at given point.
 | `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
 | `.stroke` | *:color*, *:logical* | draw its outline with given color (just `.stroke`: white) |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
-| `.rounded` | *:integer*, *:floating* | round its corners, with given radius |
+| `.rounded` | *:integer*, *:floating*, *:logical* | round its corners, with given radius (just `.rounded`: a quarter of its shorter side) |
 | `.gradient` | *:block* | fill it with two colors, fading from one to the other: from top to bottom |
 | `.across` | *:logical* | ...or from left to right |
 
