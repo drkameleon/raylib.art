@@ -56,6 +56,23 @@ scaled: method.public.inline [_factor _action :block][
     \raylib\rlPopMatrix
 ]
 
+view: method.public.inline [_at :block _action :block][
+    ;; description: « look at given point of a bigger world: it's in the middle of the screen, with whatever's in given block around it - & the `mouse`, too: it's where it points, in that world
+    ;; options: [
+    ;;      zoom: :integer :floating « bigger, or smaller (default: 1)
+    ;;      turned: :integer :floating « the world, turned by given degrees - clockwise
+    ;; ]
+    ;; example: {
+    ;;      view.zoom: 2 @[hero\x hero\y] [
+    ;;          box.fill: #green 0 400 2000 40       ; (the ground: wider than the screen)
+    ;;          circle.fill: #gold hero\x hero\y 10
+    ;;      ]
+    ;; }
+    \beginView _at attrs
+    do _action
+    \endView
+]
+
 clipped: method.public.inline [_x _y _width _height _action :block][
     ;; description: « draw whatever's in given block - only inside given box: anything outside it, is cut off (the box: on the screen - wherever things are moved)
     ;; example: {

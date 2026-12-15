@@ -74,12 +74,16 @@ released?: method.public [key :literal][
 ]
 
 mouse: method.public [][
-    ;; description: « get position of the mouse
+    ;; description: « get position of the mouse (inside a `view`: where it points, in that world)
     ;; returns: :dictionary
     ;; example: {
     ;;      circle.fill: #red mouse\x mouse\y 10
     ;; }
     position: \raylib\getMousePosition
+    unless null? \viewing [
+        position: \raylib\getScreenToWorld2D (\point (position\x / \dots) (position\y / \dots)) \viewing
+        return #[x: position\x y: position\y]
+    ]
     #[x: position\x // \dots y: position\y // \dots]
 ]
 

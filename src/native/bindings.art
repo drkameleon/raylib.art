@@ -43,13 +43,16 @@ getFPS:             foreign 'GetFPS             [] :cint
 ; Drawing
 ;---------------------------
 
-beginDrawing:     foreign 'BeginDrawing     [] :nothing
-endDrawing:       foreign 'EndDrawing       [] :nothing
-clearBackground:  foreign 'ClearBackground  [color :rgba] :nothing
-beginMode3D:      foreign 'BeginMode3D      [camera :camera3D] :nothing
-endMode3D:        foreign 'EndMode3D        [] :nothing
-beginScissorMode: foreign 'BeginScissorMode [x :cint y :cint width :cint height :cint] :nothing
-endScissorMode:   foreign 'EndScissorMode   [] :nothing
+beginDrawing:       foreign 'BeginDrawing       [] :nothing
+endDrawing:         foreign 'EndDrawing         [] :nothing
+clearBackground:    foreign 'ClearBackground    [color :rgba] :nothing
+beginMode3D:        foreign 'BeginMode3D        [camera :camera3D] :nothing
+endMode3D:          foreign 'EndMode3D          [] :nothing
+beginMode2D:        foreign 'BeginMode2D        [camera :camera2D] :nothing
+endMode2D:          foreign 'EndMode2D          [] :nothing
+getScreenToWorld2D: foreign 'GetScreenToWorld2D [position :vector2 camera :camera2D] :vector2
+beginScissorMode:   foreign 'BeginScissorMode   [x :cint y :cint width :cint height :cint] :nothing
+endScissorMode:     foreign 'EndScissorMode     [] :nothing
 
 ; (from rlgl.h - also part of the library)
 rlPushMatrix:            foreign 'rlPushMatrix            [] :nothing
