@@ -176,3 +176,21 @@ typed: method.public [][
     ]
     text
 ]
+
+dropped: method.public [][
+    ;; description: « get the files dropped on the window, since the previous frame: where they are (or none)
+    ;; returns: :block
+    ;; example: {
+    ;;      loop dropped 'file -> pictures: pictures ++ @[texture file]
+    ;; }
+    unless \raylib\isFileDropped -> return []
+
+    ; (C gives us a list of them: each one, read on its own)
+    files: \raylib\loadDroppedFiles
+    wide: size to.as: :address :binary [0]
+    paths: (zero? files\count)? -> []
+                                -> map 0..(files\count - 1) 'i ->
+                                       \raylib\textJoin files\paths + wide * i 1 ""
+    \raylib\unloadDroppedFiles files
+    paths
+]

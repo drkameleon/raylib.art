@@ -210,6 +210,7 @@ scene.hidden.frames: 1 "input" 100 100 [
     check "...& it hasn't moved" motion = #[x: 0.0 y: 0.0]
     check "the wheel hasn't moved" zero? wheel
     check "nothing's been typed" empty? typed
+    check "...or dropped" empty? dropped
     check "gamepads: as many as there are" and? integer? gamepads gamepads >= 0
     check "no gamepad button is down - not even on the second one"
         not? or? down? 'padA down?.gamepad: 1 'padStart
