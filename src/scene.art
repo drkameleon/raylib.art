@@ -49,6 +49,7 @@ define :scene extended [
         \clipping?: false              ; (inside a `clipped`)
         \blends: []                    ; (inside `blended` blocks: their ways, innermost last)
         \onCanvas: null                ; (inside an `onto`: that canvas)
+        \shading: null                 ; (inside a `shaded`: that shader)
         \stopped?: false
 
         \defaultFont: raylib\getFontDefault
@@ -336,6 +337,28 @@ define :scene extended [
         \blends: chop \blends
         (empty? \blends)? -> \raylib\endBlendMode
                           -> \raylib\beginBlendMode \raylib\blendMode\[last \blends]
+    ]
+
+    ; whatever's drawn, colored by given shader
+    beginShaded: method [picked][
+        raw: \usable picked
+        unless null? \shading ->
+            throw.as: raylibMisused "one `shaded` at a time, please"
+        \raylib\beginShaderMode raw
+        \shading: picked
+        \bindSamplers picked
+    ]
+
+    bindSamplers: method [picked][
+        loop picked\samplers [name sheet] ->
+            \raylib\setShaderValueTexture picked\raw
+                \raylib\getShaderLocation picked\raw name
+                \usable sheet
+    ]
+
+    endShaded: method [][
+        \raylib\endShaderMode
+        \shading: null
     ]
 
     needs3D: method [word][

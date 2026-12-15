@@ -126,6 +126,67 @@ model: method.public [file :string][
     \keep to :loadedModel @[raw]
 ]
 
+shader: method.public [file :string][
+    ;; description: « load a shader: a little program, for the graphics card, that colors whatever's drawn with it (see: `shaded`)
+    ;; options: [
+    ;;      vertex: :string « ...& one that moves its corners, too
+    ;; ]
+    ;; returns: :loadedShader
+    ;; example: {
+    ;;      glow: shader "glow.fs"
+    ;;      waves: shader.vertex: "waves.vs" "waves.fs"
+    ;; }
+    vertex: attr 'vertex
+    \existing file
+    unless null? vertex -> \existing vertex
+
+    raw: \raylib\loadShader vertex file
+    unless \raylib\isShaderValid raw ->
+        throw.as: raylibFileFailed ~"couldn't load a shader from: |file| (does it compile?)"
+    \keep to :loadedShader @[raw file]
+]
+
+uniform: method.public [picked :loadedShader name :literal :string value][
+    ;; description: « give one of a shader's uniforms a value: a number, a few of them (2, 3 or 4: a vector), a color - or a texture
+    ;; example: {
+    ;;      uniform glow 'strength 0.8
+    ;;      uniform glow 'center @[400 300]
+    ;;      uniform glow 'tint #gold
+    ;; }
+    raw: \usable picked
+    spot: \raylib\getShaderLocation raw to :string name
+    if spot < 0 ->
+        throw.as: raylibMisused ~"there's no uniform `|name|` in that shader - or it's never used: & then, it's left out"
+
+    ; (a texture: raylib forgets it, once it's drawn - so it's
+    ; kept, & given again by `shaded`, every time)
+    if is? :loadedTexture value [
+        \usable value
+        picked\samplers\[to :string name]: value
+        if \shading = picked -> \bindSamplers picked
+        return null
+    ]
+
+    ; (a color: 4 numbers, from 0 to 1)
+    if color? value [
+        parts: \rgba value
+        value: map @[parts\r parts\g parts\b parts\a] 'part -> part / 255.0
+    ]
+    numbers: (block? value)? -> value -> @[value]
+    unless and? contains? 1..4 size numbers
+                every? numbers 'n -> or? integer? n floating? n ->
+        throw.as: raylibMisused ~"a uniform is a number, a few of them (2, 3 or 4), a color or a texture - not |value|"
+
+    ; (any floating number: they're all floats - otherwise, they're integers)
+    kind: (size numbers) - 1
+    (some? numbers 'n -> floating? n)? [
+        floats: map numbers 'n -> to :floating n
+        \raylib\setShaderFloats raw spot floats kind + \raylib\shaderUniform\float
+    ][
+        \raylib\setShaderInts raw spot numbers kind + \raylib\shaderUniform\int
+    ]
+]
+
 sound: method.public [source :string :binary][
     ;; description: « load a sound file (.wav, .ogg, .mp3...) - or a .wav, from its bytes
     ;; options: [

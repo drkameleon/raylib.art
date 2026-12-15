@@ -55,6 +55,20 @@ define :loadedModel [
     ]
 ]
 
+define :loadedShader [
+    init: method [raw file][
+        \kind: 'shader
+        \raw: raw
+        \file: file
+        \samplers: #[]                 ; (its textures: given again, every time it's used)
+        \over?: false
+    ]
+    string: method [][
+        (\over?)? -> "<shader: unloaded>"
+                  -> ~"<shader: |\file|>"
+    ]
+]
+
 ; (`raw` is null, if there's nothing to play it with)
 define :loadedSound [
     init: method [raw][

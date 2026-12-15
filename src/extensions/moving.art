@@ -110,3 +110,15 @@ onto: method.public.inline [_sheet :loadedTexture _action :block][
     do _action
     \endOnto
 ]
+
+shaded: method.public.inline [_shader :loadedShader _action :block][
+    ;; description: « draw whatever's in given block through given shader (see: `shader`)
+    ;; example: {
+    ;;      shaded glow [
+    ;;          circle.fill: #white 400 300 50
+    ;;      ]
+    ;; }
+    \beginShaded _shader
+    do _action
+    \endShaded
+]
