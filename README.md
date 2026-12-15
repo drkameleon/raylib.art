@@ -67,6 +67,7 @@
       - [moved](#moved)
       - [turned](#turned)
       - [scaled](#scaled)
+      - [view](#view)
    - [3D](#3d)
       - [camera](#camera)
       - [cube](#cube)
@@ -191,6 +192,16 @@ As for things that move on their own, there's `delta`: the time since the previo
 
 ```arturo
 x: x + 200 * delta          ; (200 points per second)
+```
+
+And for a world bigger than the window, there's `view`: give it a point - say, where the hero is - and it's in the middle of the screen, with everything else around it. Zoom in, or out, with `.zoom` - and inside it, the `mouse` points into that world, too:
+
+```arturo
+view.zoom: 2 @[hero\x hero\y] [
+    box.fill: #green 0 400 3000 40                ; (the ground: wider than the window)
+    circle.fill: #gold hero\x hero\y 10
+    if pressed? 'leftButton -> print mouse        ; (where it was clicked: in the world)
+]
 ```
 
 In 3D, it's all the same - only, inside a `camera`:
@@ -673,7 +684,7 @@ if released? 'leftButton -> drop item
 
 ###### Description
 
-Get position of the mouse.
+Get position of the mouse (inside a `view`: where it points, in that world).
 
 ###### Usage
 
@@ -1147,6 +1158,35 @@ Draw whatever's in given block, bigger or smaller by given factor.
 
 ```arturo
 scaled 2 [ circle 10 10 5 ]             ; (= circle 20 20 10)
+```
+
+##### view
+
+###### Description
+
+Look at given point of a bigger world: it's in the middle of the screen, with whatever's in given block around it - & the `mouse`, too: it's where it points, in that world.
+
+###### Usage
+
+<pre>
+<b>view</b> <ins>at</ins> <i>:block</i>
+     <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.zoom` | *:integer*, *:floating* | bigger, or smaller (default: 1) |
+| `.turned` | *:integer*, *:floating* | the world, turned by given degrees - clockwise |
+
+###### Examples
+
+```arturo
+view.zoom: 2 @[hero\x hero\y] [
+    box.fill: #green 0 400 2000 40       ; (the ground: wider than the screen)
+    circle.fill: #gold hero\x hero\y 10
+]
 ```
 
 #### 3D
