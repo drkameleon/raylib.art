@@ -45,6 +45,8 @@ define :scene extended [
         \frames: 0
         \drawing?: false
         \in3D?: false
+        \viewing: null                 ; (inside a `view`: its 2D camera)
+        \clipping?: false              ; (inside a `clipped`)
         \blends: []                    ; (inside `blended` blocks: their ways, innermost last)
         \stopped?: false
 
@@ -149,8 +151,11 @@ define :scene extended [
 
     ; options for shapes: if neither .fill nor .stroke
     ; is there, it's filled - with white
+    ; (& just .fill, or .stroke: white, too)
     styleFrom: method [options][
         style: extend #[fill: null stroke: null thickness: 1] options
+        if true = style\fill -> style\fill: #white
+        if true = style\stroke -> style\stroke: #white
         if and? null? style\fill null? style\stroke ->
             style\fill: #white
         style
@@ -235,6 +240,48 @@ define :scene extended [
     needsFrame: method [word][
         unless \drawing? ->
             throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup"
+    ]
+
+    ; a 2D camera: given point, in the middle of the screen
+    beginView: method [at options][
+        \needsFrame "view"
+        unless and? 2 = size at
+                    every? at 'n -> or? integer? n floating? n ->
+            throw.as: raylibMisused ~"`view` looks at a point: [x y] - numbers (@[x y], for variables) - not |at|"
+        unless null? \viewing ->
+            throw.as: raylibMisused "one `view` at a time, please"
+        if \in3D? ->
+            throw.as: raylibMisused "`view` is 2D: not inside a `camera`, please"
+
+        \viewing: to :camera2D @[
+            \point ((\width) / 2) ((\height) / 2)
+            \point at\0 at\1
+            (key? options 'turned)? -> options\turned -> 0
+            (key? options 'zoom)? -> options\zoom -> 1
+        ]
+        \raylib\beginMode2D \viewing
+    ]
+
+    endView: method [][
+        \raylib\endMode2D
+        \viewing: null
+    ]
+
+    ; only inside given box [x y width height], is anything drawn
+    beginClip: method [area][
+        \needsFrame "clipped"
+        unless every? area 'n -> or? integer? n floating? n ->
+            throw.as: raylibMisused ~"`clipped` takes a box: x, y, width & height - numbers, not |area|"
+        if \clipping? ->
+            throw.as: raylibMisused "one `clipped` at a time, please"
+        [left top wide tall]: map area 'n -> to :integer round n
+        \raylib\beginScissorMode left top wide tall
+        \clipping?: true
+    ]
+
+    endClip: method [][
+        \raylib\endScissorMode
+        \clipping?: false
     ]
 
     ; drawing blended, given way - & when its block is over,

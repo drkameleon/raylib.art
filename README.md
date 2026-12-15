@@ -67,6 +67,8 @@
       - [moved](#moved)
       - [turned](#turned)
       - [scaled](#scaled)
+      - [view](#view)
+      - [clipped](#clipped)
       - [blended](#blended)
    - [3D](#3d)
       - [camera](#camera)
@@ -182,6 +184,8 @@ blended 'additive [
 
 Colors are Arturo's own (`#red`, `#FF8800`, `#FF880080` - with transparency), and so are points: just numbers. 
 
+An option that takes a value can also be there on its own, when there's an obvious one: `circle.stroke 100 100 40` is a white outline, `box.fill.rounded 20 20 100 50` - rounded by a quarter of its shorter side, and a scene that's just `.pixelated`: 4 times bigger.
+
 #### Moving things
 
 Whatever's inside a `moved`, a `turned` or a `scaled` block is drawn... moved, turned or scaled - and these can be nested, of course:
@@ -194,10 +198,29 @@ moved 400 225 [
 ]
 ```
 
+And whatever's inside a `clipped` block, is drawn only inside given box - anything outside it, cut off: for a panel, or a list that scrolls:
+
+```arturo
+box.stroke: #white 20 20 200 100
+clipped 20 20 200 100 [
+    loop.with:'i items 'item -> label 30 (30 + (25 * i) - scroll) item
+]
+```
+
 As for things that move on their own, there's `delta`: the time since the previous frame. Multiply any speed by it, and things will move just as fast - no matter how fast the computer is:
 
 ```arturo
 x: x + 200 * delta          ; (200 points per second)
+```
+
+And for a world bigger than the window, there's `view`: give it a point - say, where the hero is - and it's in the middle of the screen, with everything else around it. Zoom in, or out, with `.zoom` - and inside it, the `mouse` points into that world, too:
+
+```arturo
+view.zoom: 2 @[hero\x hero\y] [
+    box.fill: #green 0 400 3000 40                ; (the ground: wider than the window)
+    circle.fill: #gold hero\x hero\y 10
+    if pressed? 'leftButton -> print mouse        ; (where it was clicked: in the world)
+]
 ```
 
 In 3D, it's all the same - only, inside a `camera`:
@@ -235,7 +258,7 @@ scene "Retro" 640 360 .pixelated: 4 [         ; (a canvas of 160x90 pixels: 4 ti
 ]
 ```
 
-`width`, `height`, the `mouse` - and `pixel`: they're all in the canvas' pixels, so nothing else has to change.
+`width`, `height`, the `mouse` - and `pixel`: they're all in the canvas' pixels, so nothing else has to change. (And just `.pixelated`, with no number: 4 times bigger.)
 
 #### Listening
 
@@ -380,7 +403,7 @@ Open a window with given title & size, and run given block - once per frame, unt
 | `.resizable` | *:logical* | let the window be resized |
 | `.smooth` | *:logical* | smoother edges (antialiasing - if the graphics card can) |
 | `.hidden` | *:logical* | don't show the window (e.g. for tests, or no screen around) |
-| `.pixelated` | *:integer* | draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels) |
+| `.pixelated` | *:integer*, *:logical* | draw on a smaller canvas, & show it that many times bigger: big, sharp pixels - for that retro look (`width`, `height` & the `mouse`: all in its pixels - & just `.pixelated`: 4 times) |
 | `.frames` | *:integer* | stop after that many frames |
 | `.screenshot` | *:string* | along with .frames: save the last one as an image |
 
@@ -680,7 +703,7 @@ if released? 'leftButton -> drop item
 
 ###### Description
 
-Get position of the mouse.
+Get position of the mouse (inside a `view`: where it points, in that world).
 
 ###### Usage
 
@@ -872,8 +895,8 @@ Draw a circle, around given point.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its outline with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its outline with given color (just `.stroke`: white) |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
 
 ###### Examples
@@ -901,8 +924,8 @@ Draw an ellipse, around given point - with given radius across, and down.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its outline with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its outline with given color (just `.stroke`: white) |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
 
 ###### Examples
@@ -930,10 +953,10 @@ Draw a rectangle, with its top-left corner at given point.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its outline with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its outline with given color (just `.stroke`: white) |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
-| `.rounded` | *:integer*, *:floating* | round its corners, with given radius |
+| `.rounded` | *:integer*, *:floating*, *:logical* | round its corners, with given radius (just `.rounded`: a quarter of its shorter side) |
 | `.gradient` | *:block* | fill it with two colors, fading from one to the other: from top to bottom |
 | `.across` | *:logical* | ...or from left to right |
 
@@ -964,7 +987,7 @@ Draw a line, between given points.
 
 | Option | Type | Description |
 |---|---|---|
-| `.stroke` | *:color* | draw it with given color (default: #white) |
+| `.stroke` | *:color*, *:logical* | draw it with given color (default: #white) |
 | `.thickness` | *:integer*, *:floating* | how thick it is (default: 1) |
 
 ###### Examples
@@ -989,8 +1012,8 @@ Draw a polygon, with given corners - convex, or a star: as long as its middle se
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its outline with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its outline with given color (just `.stroke`: white) |
 | `.thickness` | *:integer*, *:floating* | thickness of the outline (default: 1) |
 
 ###### Examples
@@ -1019,7 +1042,7 @@ Write given text, with its top-left corner at given point.
 | Option | Type | Description |
 |---|---|---|
 | `.size` | *:integer* | size of the letters (default: 20) |
-| `.fill` | *:color* | color of the letters (default: #white) |
+| `.fill` | *:color*, *:logical* | color of the letters (default: #white) |
 | `.font` | *:loadedFont* | use given font, made with `font` (default: raylib's own) |
 | `.centered` | *:logical* | given point is the center of the text, not its corner (also: what it turns around) |
 | `.turned` | *:integer*, *:floating* | turn it by given degrees, clockwise |
@@ -1156,6 +1179,60 @@ Draw whatever's in given block, bigger or smaller by given factor.
 scaled 2 [ circle 10 10 5 ]             ; (= circle 20 20 10)
 ```
 
+##### view
+
+###### Description
+
+Look at given point of a bigger world: it's in the middle of the screen, with whatever's in given block around it - & the `mouse`, too: it's where it points, in that world.
+
+###### Usage
+
+<pre>
+<b>view</b> <ins>at</ins> <i>:block</i>
+     <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Options
+
+| Option | Type | Description |
+|---|---|---|
+| `.zoom` | *:integer*, *:floating* | bigger, or smaller (default: 1) |
+| `.turned` | *:integer*, *:floating* | the world, turned by given degrees - clockwise |
+
+###### Examples
+
+```arturo
+view.zoom: 2 @[hero\x hero\y] [
+    box.fill: #green 0 400 2000 40       ; (the ground: wider than the screen)
+    circle.fill: #gold hero\x hero\y 10
+]
+```
+
+##### clipped
+
+###### Description
+
+Draw whatever's in given block - only inside given box: anything outside it, is cut off (the box: on the screen - wherever things are moved).
+
+###### Usage
+
+<pre>
+<b>clipped</b> <ins>x</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>y</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>width</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>height</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Examples
+
+```arturo
+box.stroke: #white 20 20 200 100
+clipped 20 20 200 100 [
+    label 30 30 story               ; (whatever doesn't fit: cut off)
+]
+```
+
 ##### blended
 
 ###### Description
@@ -1226,8 +1303,8 @@ Draw a cube (or any box) in 3D, around given point - inside a `camera`.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its edges with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its edges with given color (just `.stroke`: white) |
 
 ###### Examples
 
@@ -1282,8 +1359,8 @@ Draw a sphere in 3D, around given point - inside a `camera`.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its wires with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its wires with given color (just `.stroke`: white) |
 
 ###### Examples
 
@@ -1309,8 +1386,8 @@ Draw a cylinder in 3D, standing on given point - inside a `camera`.
 
 | Option | Type | Description |
 |---|---|---|
-| `.fill` | *:color* | fill it with given color (default: #white, if there's no .stroke) |
-| `.stroke` | *:color* | draw its wires with given color |
+| `.fill` | *:color*, *:logical* | fill it with given color (default: #white, if there's no .stroke - & just `.fill`: white, too) |
+| `.stroke` | *:color*, *:logical* | draw its wires with given color (just `.stroke`: white) |
 | `.top` | *:integer*, *:floating* | a different radius at the top (e.g. 0: a cone) |
 
 ###### Examples

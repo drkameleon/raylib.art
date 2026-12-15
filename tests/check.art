@@ -178,6 +178,10 @@ check "...& what's drawn on them" chunky\corners = @[#gold #red #navy]
 check "...& a screenshot, as shown" exists? chunkyShot
 delete chunkyShot
 
+fourfold: null
+scene.hidden.frames: 1.pixelated "pixelated" 200 100 [ fourfold: @[width height] ]
+check "...& just .pixelated: 4 times bigger" fourfold = [50 25]
+
 ; (raylib can't tell us the title: so, that it's fine - that's all)
 renamed: failure [ scene.hidden.frames: 1 "before" 100 100 [ title "after" ] ]
 check "title" null? renamed
@@ -272,12 +276,58 @@ check "...and as tall" tall = #navy
 check "ellipse, outlined" outline = #red
 check "...and nothing outside" outside = #navy
 
+[rim hollow ruled ruledToo filled]: seenAt [
+    box.stroke 10 10 40 40
+    line.stroke 0 80 200 80
+    circle.fill 150 40 15
+] [[10 30] [30 30] [100 79] [100 80] [150 40]]        ; (a thin line at y: on that row, or the one above - raylib 5 or 6)
+check ".stroke on its own: a white outline" and? rim = #white hollow = #navy
+check "...& a white line" or? ruled = #white ruledToo = #white
+check ".fill on its own: white" filled = #white
+check "...& a label's letters, white" null? failure [ scene.hidden.frames: 1 "x" 100 100 [ label.fill 10 10 "x" ] ]
+
 [middle corner edge]: seenAt [
     box.fill: #gold.rounded: 20 10 10 120 60
 ] [[70 40] [12 12] [70 12]]
 check "box, rounded" middle = #gold
 check "...without its corners" corner = #navy
 check "...but with its edges" edge = #gold
+
+[center nook rim]: seenAt [ box.fill.rounded 10 10 80 40 ] [[50 30] [12 12] [50 11]]
+check "box, just .rounded: a quarter of its shorter side" and? center = #white and? nook = #navy rim = #white
+
+; (a view at [0 0]: the world's origin, in the middle of the screen)
+viewed: #[]
+scene.hidden.frames: 2 "view" 200 100 [
+    background #navy
+    view [0 0] [ box.fill: #gold 0 0 10 10 ]
+    viewed\middle: pixel 104 54
+    viewed\corner: pixel 4 4
+    background #navy
+    view.zoom: 2 [0 0] [ box.fill: #gold 0 0 10 10 ]
+    viewed\zoomed: pixel 115 65
+    view [500 500] [ viewed\mouse: mouse ]
+]
+check "view: what's around given point, in the middle" and? viewed\middle = #gold viewed\corner = #navy
+check "...zoomed" viewed\zoomed = #gold
+check "...& the mouse, in its world" and? floating? viewed\mouse\x floating? viewed\mouse\y
+
+clip: #[]
+scene.hidden.frames: 2 "clipped" 200 100 [
+    background #navy
+    clipped 50 20 100 60 [ box.fill: #gold 0 0 200 100 ]
+    clip\inside: pixel 100 50
+    clip\outside: pixel 10 10
+]
+check "clipped: drawn inside given box" clip\inside = #gold
+check "...& nothing outside it" clip\outside = #navy
+scene.hidden.frames: 2.pixelated: 2 "clipped" 200 100 [
+    background #navy
+    clipped 10 10 20 20 [ box.fill: #gold 0 0 100 50 ]
+    clip\inside: pixel 20 20
+    clip\outside: pixel 5 5
+]
+check "...even .pixelated" and? clip\inside = #gold clip\outside = #navy
 
 ; (red on navy: added up - or multiplied, black)
 blends: #[]
@@ -505,6 +555,21 @@ misused "a gamepad that can't be there" [
 ]
 misused "a stick that isn't there" [
     scene.hidden.frames: 1 "x" 100 100 [ stick 'middle ]
+]
+misused "a view of something that isn't a point" [
+    scene.hidden.frames: 1 "x" 100 100 [ view [1 2 3] [] ]
+]
+misused "a view inside a view" [
+    scene.hidden.frames: 1 "x" 100 100 [ view [0 0] [ view [0 0] [] ] ]
+]
+misused "a 3D camera inside a view" [
+    scene.hidden.frames: 1 "x" 100 100 [ view [0 0] [ camera [1 1 1] [0 0 0] [] ] ]
+]
+misused "a clipped inside a clipped" [
+    scene.hidden.frames: 1 "x" 100 100 [ clipped 0 0 50 50 [ clipped 0 0 10 10 [] ] ]
+]
+misused "a clipped box, that isn't one" [
+    scene.hidden.frames: 1 "x" 100 100 [ clipped 0 0 "wide" 50 [] ]
 ]
 misused "blended, some way that isn't one" [
     scene.hidden.frames: 1 "x" 100 100 [ blended 'sideways [] ]

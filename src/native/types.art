@@ -30,6 +30,7 @@ define :image           [data :csize width :cint height :cint mipmaps :cint form
 define :texture         [id :cuint width :cint height :cint mipmaps :cint format :cint]
 define :renderTexture   [id :cuint texture :texture depth :texture]
 define :font            [baseSize :cint glyphCount :cint glyphPadding :cint texture :texture recs :csize glyphs :csize]
+define :camera2D        [offset :vector2 target :vector2 rotation :f32 zoom :f32]
 define :camera3D        [position :vector3 target :vector3 up :vector3 fovy :f32 projection :cint]
 define :wave            [frameCount :cuint sampleRate :cuint sampleSize :cuint channels :cuint data :csize]
 define :audioStream     [buffer :csize processor :csize sampleRate :cuint sampleSize :cuint channels :cuint]
