@@ -30,12 +30,12 @@ define :scene extended [
 
         ; .pixelated: everything's drawn on a smaller canvas - & then shown, bigger
         \dots: dots ?? 1                ; (how many dots on the screen, for every pixel of it)
-        \canvas: null
+        \pixelCanvas: null
         \later: null                    ; (a screenshot, for when the canvas is shown)
         unless null? dots [
-            \canvas: raylib\loadRenderTexture (raylib\getScreenWidth) / dots
+            \pixelCanvas: raylib\loadRenderTexture (raylib\getScreenWidth) / dots
                                                (raylib\getScreenHeight) / dots
-            unless raylib\isRenderTextureValid \canvas ->
+            unless raylib\isRenderTextureValid \pixelCanvas ->
                 throw.as: raylibWindowFailed "couldn't make a canvas, for .pixelated"
         ]
 
@@ -77,8 +77,8 @@ define :scene extended [
 
     ; (not in `run` itself, either of them: there, a variable would be the caller's)
     beginFrame: method [][
-        (null? \canvas)? -> \raylib\beginDrawing
-                         -> \raylib\beginTextureMode \canvas
+        (null? \pixelCanvas)? -> \raylib\beginDrawing
+                              -> \raylib\beginTextureMode \pixelCanvas
         \drawing?: true
     ]
 
@@ -88,14 +88,14 @@ define :scene extended [
         \raylib\endTextureMode
         \raylib\beginDrawing
         \raylib\clearBackground \rgba #black
-        \raylib\drawTexturePro \canvas\texture
-            to :rectangle @[0 0 \canvas\texture\width neg \canvas\texture\height]
+        \raylib\drawTexturePro \pixelCanvas\texture
+            to :rectangle @[0 0 \pixelCanvas\texture\width neg \pixelCanvas\texture\height]
             to :rectangle @[0 0 \raylib\getScreenWidth \raylib\getScreenHeight]
             (\point 0 0) 0 \rgba #white
     ]
 
     endFrame: method [][
-        unless null? \canvas [
+        unless null? \pixelCanvas [
             \showCanvas
             unless null? \later [
                 \saveScreen \later

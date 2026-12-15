@@ -102,8 +102,8 @@ export module [
             resource\over?: true
         ]
 
-        unless null? \current\canvas ->
-            \raylib\unloadRenderTexture \current\canvas
+        unless null? \current\pixelCanvas ->
+            \raylib\unloadRenderTexture \current\pixelCanvas
         if \current\audio? -> \raylib\closeAudioDevice
         \raylib\closeWindow
         \current: null
