@@ -173,6 +173,8 @@ label.size: 30.fill: #orange 500 80 "Hi there!"
 
 Colors are Arturo's own (`#red`, `#FF8800`, `#FF880080` - with transparency), and so are points: just numbers. 
 
+An option that takes a value can also be there on its own, when there's an obvious one: `circle.stroke 100 100 40` is a white outline, `box.fill.rounded 20 20 100 50` - rounded by a quarter of its shorter side, and a scene that's just `.pixelated`: 4 times bigger.
+
 #### Moving things
 
 Whatever's inside a `moved`, a `turned` or a `scaled` block is drawn... moved, turned or scaled - and these can be nested, of course:
