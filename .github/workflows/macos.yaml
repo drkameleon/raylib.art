@@ -1,0 +1,75 @@
+name: "macOS"
+
+# (on its own: there aren't always enough runners for it - and, when
+# there are none, that's no reason for everything else to look broken)
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'LICENSE'
+      - '**.md'
+      - 'screenshots/**'
+  pull_request:
+    paths-ignore:
+      - 'LICENSE'
+      - '**.md'
+      - 'screenshots/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  Test:
+    name: "macOS · raylib ${{ matrix.raylib }}"
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: bash -l {0}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        raylib: ['5.5', '6.2']
+
+    steps:
+      - name: "Setup Arturo"
+        uses: arturo-lang/setup-arturo@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          os: macos
+          arch: arm64
+
+      - name: "Checkout"
+        uses: actions/checkout@v6
+
+      - name: "Install the package"
+        run: arturo tests/install.art
+
+      # (before there's any raylib around: the error must say what to do)
+      - name: "Without raylib"
+        run: arturo tests/missing.art
+
+      # (in /usr/local/lib: a DYLD_LIBRARY_PATH
+      # wouldn't even survive a system shell, on a mac)
+      - name: "Install raylib"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          folder="raylib-${{ matrix.raylib }}_macos"
+          gh release download ${{ matrix.raylib }} -R raysan5/raylib -p "$folder.tar.gz"
+          tar xzf "$folder.tar.gz"
+          sudo mkdir -p /usr/local/lib
+          sudo cp -a "$folder"/lib/libraylib*.dylib /usr/local/lib/
+
+      # (a runner here has no graphics card - so, no OpenGL, no window: only
+      # what can be checked without one. raylib 5.5 itself aborts, then)
+      - name: "Without a screen"
+        run: arturo tests/screenless.art ${{ matrix.raylib == '5.5' && '--no-window' || '' }}
