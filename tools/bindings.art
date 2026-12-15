@@ -1,0 +1,605 @@
+;===============================================
+; Raylib.art
+;
+; Raylib wrapper
+; in Arturo
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file tools/bindings.art
+;===============================================
+
+; Writes src/native/ - raylib, all of it, as it is - from
+; raylib's own headers (raylib.h, rlgl.h & raymath.h): those
+; of raylib 5 & of raylib 6 - & whatever's different in them,
+; is picked once raylib is loaded
+;
+; usage:
+;   arturo tools/bindings.art <raylib 5.5's include/> <raylib 6.x's include/>
+
+if 2 <> size arg [
+    print "usage: arturo tools/bindings.art <raylib 5.5's include/> <raylib 6.x's include/>"
+    exit
+]
+
+;---------------------------
+; Naming
+;---------------------------
+
+; (C's numbers - & what they are, here)
+numbers: #[
+    "bool": ":logical"
+    "char": ":i8"           "unsigned char": ":u8"
+    "short": ":i16"         "unsigned short": ":u16"
+    "int": ":cint"          "unsigned int": ":cuint"
+    "long": ":clong"        "unsigned long": ":culong"
+    "long long": ":i64"     "unsigned long long": ":u64"
+    "float": ":f32"         "double": ":f64"
+]
+
+; (C's types that are just another one)
+aliases: #[
+    Quaternion: "Vector4"
+    Texture2D: "Texture"
+    TextureCubemap: "Texture"
+    RenderTexture2D: "RenderTexture"
+    Camera: "Camera3D"
+]
+
+; (...& those that are just a pointer: raylib 6's `typedef Transform *ModelAnimPose`)
+pointers: ["ModelAnimPose"]
+
+; (...& those called otherwise, here)
+renamed: #[
+    Color: "rgba"                       ; (Arturo has a `:color` of its own)
+]
+
+; (not there, in every raylib 5 - only with OpenGL ES)
+missing: ["rlEnableStatePointer" "rlDisableStatePointer"]
+
+; `DrawText` -> `drawText`
+lowerFirst: function [name][
+    (lower first name) ++ drop name
+]
+
+; `Camera3D` -> `:camera3D` (or what it's called here)
+typeName: function [name][
+    written: (key? renamed name)? -> renamed\[name] -> lowerFirst name
+    ":" ++ written
+]
+
+; `FLAG_MSAA_4X_HINT` -> `msaa4xHint` (without what all of them start with)
+keyOf: function [parts][
+    camel: map.with:'i parts 'part ->
+        (zero? i)? -> lower part -> capitalize lower part
+    join camel
+]
+
+; what a regex captures, by name: only the groups that matched (or: null)
+captured: function [text rx][
+    found: match.capture.named.once text rx
+    (empty? found)? -> null -> first found
+]
+
+; ...or just its first group (or: null)
+firstCaptured: function [text rx][
+    found: match.capture.once text rx
+    if empty? found -> return null
+    ; (one group: it's right there - more of them: they're in a block)
+    (block? first found)? -> first first found -> first found
+]
+
+; is that group there - & not empty?
+given?: function [parts key][
+    unless key? parts key -> return false
+    not? empty? parts\[key]
+]
+
+;---------------------------
+; Reading a header
+;---------------------------
+
+; a header's lines, up to where its implementation starts (if it's there)
+linesOf: function [file][
+    lines: split.lines read file
+    stop: index lines "#if defined(RLGL_IMPLEMENTATION)"
+    (null? stop)? -> lines -> slice lines 0 stop - 1
+]
+
+; is that comment a title? (the first line of one - & not a note)
+titled?: function [previous text][
+    if prefix? previous "//" -> return false
+    if prefix? text "-" -> return false
+    not? some? ["NOTE" "WARNING"] 'word -> prefix? text word
+]
+
+; [group name C-return params] - for every function in it
+functionsOf: function [file :string banners :logical][
+    found: []
+    group: ""
+    previous: ""
+    loop linesOf file 'line [
+        ; (a group: the first line of a comment - or, with banners, what's between dashes)
+        if prefix? line "//" [
+            text: strip drop.times: 2 line
+            title: (banners)? [ firstCaptured text {/^Module Functions Definition - (.+)$/} ]
+                              [ (titled? previous text)? -> text -> null ]
+            unless null? title ->
+                group: replace title "Functions Declaration - " ""
+        ]
+        blank?: empty? strip previous
+        previous: line
+
+        parts: captured line {/^(RLAPI|RMAPI)\s+(?<ret>[\w\s]*?\w)\s*(?<stars>\**)\s*(?<name>\w+)\s*\((?<params>[^)]*)\)/}
+        if null? parts -> continue
+
+        ; (no title, right after a blank line: a group of its own - untitled)
+        if blank? -> group: "#" ++ parts\name
+        ret: parts\ret ++ (given? parts 'stars)? -> parts\stars -> ""
+        params: (given? parts 'params)? -> parts\params -> ""
+        'found ++ @[@[group parts\name ret params]]
+    ]
+    found
+]
+
+; [name fields] - for every struct in it
+structsOf: function [file][
+    found: []
+    current: null
+    loop linesOf file 'line [
+        ; (a `{` can't be in a regex here: so, it's split by it)
+        opening: null
+        if and? prefix? line "typedef struct " contains? line "{" ->
+            opening: firstCaptured first split.by:"{" line {/^typedef struct (\w+)/}
+        unless null? opening [
+            current: @[opening []]
+            ; (all in one line)
+            if contains? line "}" [
+                whole: first split.by:"}" last split.by:"{" line
+                loop split.by:";" whole 'field ->
+                    unless empty? strip field -> 'current\1 ++ strip field
+                'found ++ @[current]
+                current: null
+            ]
+        ]
+        if and? not? null? current
+                not? null? opening -> continue
+
+        unless null? current [
+            if prefix? strip line "}" [
+                'found ++ @[current]
+                current: null
+                continue
+            ]
+            field: firstCaptured line {/^\s*([A-Za-z][^;]*);/}
+            unless null? field ->
+                'current\1 ++ strip field
+        ]
+    ]
+    found
+]
+
+; [name members] - for every enum in it (members: [name value])
+enumsOf: function [file][
+    found: []
+    current: null
+    next: 0
+    loop linesOf file 'line [
+        ; (one, all in one line - rlgl's `bool`, if there's none: not ours)
+        if and? prefix? line "typedef enum" contains? line "}" -> continue
+        if prefix? line "typedef enum" [
+            current: []
+            next: 0
+            continue
+        ]
+        unless null? current [
+            closing: (prefix? line "}")? -> firstCaptured line {/(\w+);/} -> null
+            unless null? closing [
+                'found ++ @[@[closing current]]
+                current: null
+                continue
+            ]
+            member: captured line {/^\s*(?<name>[A-Z][A-Z0-9_]*)\s*(=\s*(?<value>[^,/]+?))?\s*,?\s*(\/\/.*)?$/}
+            unless null? member [
+                if given? member 'value [
+                    next: do strip member\value       ; (a number - or `0x...`, just as in Arturo)
+                ]
+                'current ++ @[@[member\name next]]
+                next: next + 1
+            ]
+        ]
+    ]
+    found
+]
+
+;---------------------------
+; Writing
+;---------------------------
+
+; a C type -> its type here (or: null, if we can't)
+typeOf: function [ctype :string structs :block][
+    if key? numbers ctype -> return numbers\[ctype]
+    name: (key? aliases ctype)? -> aliases\[ctype] -> ctype
+    if contains? structs name -> return typeName name
+    null
+]
+
+; a struct's fields: pointers are `:csize`s, & arrays have a size
+fieldsOf: function [fields :block structs :block][
+    written: []
+    seen: []
+    loop fields 'field [
+        parts: captured field {/^(const\s+)?(struct\s+)?(?<type>(unsigned\s+)?\w+)\s+(?<names>.+)$/}
+        if null? parts -> panic ~"what's that? |field|"
+        loop split.by:"," parts\names 'each [
+            one: captured strip each {/^(?<stars>\**)\s*(?<name>\w+)(\[(?<count>\w+)\])?$/}
+            if contains? seen one\name -> continue
+            'seen ++ one\name
+
+            pointer?: or? given? one 'stars contains? pointers parts\type
+            kind: (pointer?)? -> ":csize" -> typeOf parts\type structs
+            if null? kind -> panic ~"what's a |parts\type|? (in: |field|)"
+            if given? one 'count ->
+                kind: ~"[|one\count| |kind|]"
+            'written ++ ~"|one\name| |kind|"
+        ]
+    ]
+    written
+]
+
+; one parameter - or: null, if it can't be here
+paramOf: function [param :string unloading :logical counted? :logical structs :block][
+    if param = "..." -> return "..."
+    parts: captured param {/^(?<const>const\s+)?(?<type>(unsigned\s+)?\w+)\s*(?<stars>\**)\s*(?<name>\w+)$/}
+    if null? parts -> return null
+
+    constant?: given? parts 'const
+    stars: (given? parts 'stars)? -> size parts\stars -> 0
+    ctype: parts\type
+    if contains? pointers ctype -> stars: stars + 1
+    kind: typeOf ctype structs
+    pname: parts\name
+
+    ; (by value)
+    if zero? stars ->
+        return (null? kind)? -> null -> ~"|pname| |kind|"
+
+    ; (what C gave us: given back, as it is)
+    if unloading -> return ~"|pname| :pointer"
+
+    ; (strings & bytes)
+    if stars = 1 [
+        if ctype = "char" ->
+            return (constant?)? -> ~"|pname| :string" -> ~"|pname| :pointer"
+        if contains? ["void" "unsigned char"] ctype ->
+            return (constant?)? -> ~"|pname| :binary" -> ~"|pname| :pointer"
+    ]
+    if and? stars = 2 and? constant? ctype = "char" ->
+        return ~"|pname| [:string]"
+    if or? stars > 1 null? kind ->
+        return ~"|pname| :pointer"
+
+    ; (a few of them - or just one, that's written back)
+    if counted? -> return ~"|pname| [|kind|]"
+    (constant?)? -> ~"|pname| [|kind|]" -> ~"'|pname| |kind|"
+]
+
+; a function's parameters - or: null, if one of them can't be here
+paramsOf: function [name :string params :string structs :block][
+    if or? empty? strip params
+           "void" = strip params -> return ""
+
+    unloading: or? prefix? name "Unload" prefix? name "MemFree"
+    list: map split.by:"," params 'param -> strip param
+    written: map.with:'i list 'param [
+        ; (followed by how many there are: it's a list of them)
+        following: (i < dec size list)? -> list\[i + 1] -> ""
+        counted?: not? empty? match following {/[cC]ount$/}
+        paramOf param unloading counted? structs
+    ]
+    if some? written 'one -> null? one -> return null
+    join.with:" " written
+]
+
+; a function's return type - or: null, if it can't be here
+returnOf: function [name :string ret :string structs :block][
+    stars: size match ret {/\*/}
+    ctype: strip replace replace ret "*" "" "const " ""
+    if zero? stars [
+        if ctype = "void" -> return ":nothing"
+        return typeOf ctype structs
+    ]
+    ; (strings - unless they're loaded: then, they're unloaded as they are)
+    if and? stars = 1 ctype = "char" ->
+        return (prefix? name "Load")? -> ":pointer" -> ":string"
+    ":pointer"
+]
+
+; everything in a raylib's include/: its functions, structs & enums
+apiOf: function [folder :string][
+    files: map ["raylib.h" "rlgl.h" "raymath.h"] 'header -> folder ++ "/" ++ header
+
+    structs: []
+    loop files 'file ->
+        loop structsOf file 'struct ->
+            unless contains? map structs 'one -> one\0 struct\0 ->
+                'structs ++ @[struct]
+    names: map structs 'struct -> struct\0
+
+    written: #[structs: [] functions: [] enums: [] skipped: []]
+    loop structs 'struct ->
+        'written\structs ++ @[@[struct\0  typeName struct\0  fieldsOf struct\1 names]]
+
+    loop files 'file [
+        loop enumsOf file 'enum [
+            members: enum\1
+            if empty? members [
+                print ~"  (skipped: |enum\0| - no members?)"
+                continue
+            ]
+            tokens: map members 'member -> split.by:"_" member\0
+            shared: 0
+            while [
+                and? every? tokens 'parts -> shared < dec size parts
+                     every? tokens 'parts -> parts\[shared] = tokens\0\[shared]
+            ] -> shared: shared + 1
+            ; (no key starts with a digit)
+            if some? tokens 'parts -> numeric? first parts\[shared] ->
+                shared: shared - 1
+            keys: map.with:'i members 'member ->
+                ~"|keyOf drop.times: shared tokens\[i]|: |member\1|"
+            'written\enums ++ @[@[lowerFirst enum\0  keys]]
+        ]
+    ]
+
+    loop files 'file [
+        header: last split.by:"/" file
+        banners: header = "raymath.h"
+        declared: functionsOf file banners
+        loop declared 'fn [
+            [group cname ret params]: fn
+            if contains? missing cname -> continue
+            if contains? map written\functions 'one -> one\0 cname -> continue
+
+            args: paramsOf cname params names
+            kind: returnOf cname ret names
+            if or? null? args null? kind [
+                'written\skipped ++ cname
+                continue
+            ]
+            'written\functions ++ @[@[cname header group ~"[|args|] |kind|"]]
+        ]
+    ]
+    written
+]
+
+; both versions' [name ...] lists, as one: [name six five] - in order, with
+; what's only in raylib 5 right after what it follows there (null: not there)
+paired: function [sixes :block fives :block][
+    inSix: #[]
+    loop sixes 'one -> inSix\[one\0]: one
+    inFive: #[]
+    loop fives 'one -> inFive\[one\0]: one
+
+    names: map sixes 'one -> one\0
+    loop.with:'i fives 'one [
+        unless key? inSix one\0 [
+            spot: (zero? i)? -> 0 -> inc index names fives\[i - 1]\0
+            names: insert names spot one\0
+        ]
+    ]
+    map names 'name -> @[
+        name
+        (key? inSix name)? -> inSix\[name] -> null
+        (key? inFive name)? -> inFive\[name] -> null
+    ]
+]
+
+; `prefix` & its items - in lines no wider than 100, aligned right after it
+wrapped: function [prefix :string items :block closing :string][
+    lines: []
+    current: prefix
+    indent: repeat " " size prefix
+    loop.with:'i items 'item [
+        longer: (zero? i)? -> current ++ item -> current ++ " " ++ item
+        if and? 100 < size longer not? zero? i [
+            'lines ++ current
+            longer: indent ++ item
+        ]
+        current: longer
+    ]
+    'lines ++ current ++ closing
+    join.with:"\n" lines
+]
+
+; what's different, for raylib 6 & for raylib 5 (either may be empty)
+versioned: function [sixes :block fives :block][
+    indented: function [lines][
+        join.with:"\n" map lines 'line ->
+            join.with:"\n" map split.lines line 'each -> "    " ++ each
+    ]
+    if empty? fives -> return ~"if raylib6? [\n|indented sixes|\n]"
+    if empty? sixes -> return ~"unless raylib6? [\n|indented fives|\n]"
+    ~"switch raylib6? [\n|indented sixes|\n][\n|indented fives|\n]"
+]
+
+; a struct: `define :name [fields]`
+structWritten: function [struct :block width :integer][
+    wrapped (pad.right ~"define |struct\1|" width) ++ " [" struct\2 "]"
+]
+
+; an enum: `name: #[key: value ...]` - in one line, or in columns
+enumWritten: function [enum :block][
+    name: enum\0
+    keys: enum\1
+    together: join.with:" " keys
+    single: ~"|name|: #[|together|]"
+    if 100 >= size single -> return single
+
+    width: max map keys 'key -> size key
+    columns: max @[1  to :integer 96 / (width + 2)]
+    rows: map split.every: columns keys 'row ->
+        "    " ++ strip join.with:"  " map row 'key -> pad.right key width
+    columned: join.with:"\n" rows
+    ~"|name|: #[\n|columned|\n]"
+]
+
+; functions: `name: foreign 'Name [params] :return` - aligned
+functionsWritten: function [records :block][
+    names: map records 'record -> (lowerFirst record\0) ++ ":"
+    cnames: map records 'record -> "'" ++ record\0
+    wide: max map names 'name -> size name
+    wider: max map cnames 'cname -> size cname
+    map.with:'i records 'record ->
+        ~"|pad.right names\[i] wide| foreign |pad.right cnames\[i] wider| |record\3|"
+]
+
+; a file's header - as in every other one
+heading: function [file :string about :string][
+    ~{
+        ;===============================================
+        ; Raylib.art
+        ;
+        ; Raylib wrapper
+        ; in Arturo
+        ;
+        ; MIT License
+        ; (c) 2026 Yanis Zafirópulos
+        ;-----------------------------------------------
+        ; @file |file|
+        ;===============================================
+
+        |about|
+    }
+]
+
+section: function [title :string][
+    ~{
+        ;---------------------------
+        ; |title|
+        ;---------------------------
+    }
+]
+
+;---------------------------
+; Here we go
+;---------------------------
+
+print ~"reading raylib 5: |arg\0|"
+five: apiOf arg\0
+print ~"reading raylib 6: |arg\1|"
+six: apiOf arg\1
+
+; the types: structs & enums
+written: @[heading "src/native/types.art" {
+    ; raylib's structs & enums - all of them, as they are in raylib.h,
+    ; rlgl.h & raymath.h: written by tools/bindings.art (so, don't
+    ; edit it - run that again)
+    ;
+    ; (`Color` is `:rgba` here: Arturo has a `:color` of its own - &
+    ; pointers in a struct are `:csize`s: they're just as wide - until
+    ; a struct can come back from C with a `:pointer` that's null)
+    ;
+    ; (needs raylib already loaded: bindings.art does that)
+}]
+'written ++ {
+    ; (which raylib is it? `DrawEllipseV` is there only from 6 on)
+    raylib6?: not? throws? [ foreign 'DrawEllipseV [] :nothing ]
+}
+'written ++ section "Structs"
+
+width: max map six\structs ++ five\structs 'struct -> 7 + size struct\1
+loop paired six\structs five\structs 'both [
+    [name inSix inFive]: both
+    sixLine: (null? inSix)? -> null -> structWritten inSix width
+    fiveLine: (null? inFive)? -> null -> structWritten inFive width
+    'written ++ (sixLine = fiveLine)? -> sixLine
+                                     -> versioned (null? sixLine)? -> [] -> @[sixLine]
+                                                  (null? fiveLine)? -> [] -> @[fiveLine]
+]
+
+'written ++ section "Enums"
+loop paired six\enums five\enums 'both [
+    [name inSix inFive]: both
+    sixLine: (null? inSix)? -> null -> enumWritten inSix
+    fiveLine: (null? inFive)? -> null -> enumWritten inFive
+    'written ++ (sixLine = fiveLine)? -> sixLine
+                                     -> versioned (null? sixLine)? -> [] -> @[sixLine]
+                                                  (null? fiveLine)? -> [] -> @[fiveLine]
+]
+write (join.with:"\n\n" written) ++ "\n" "src/native/types.art"
+
+; the functions - by group, as in the headers
+skipped: unique six\skipped ++ five\skipped
+unlisted: join.with:"\n" map split.every: 3 skipped 'row -> ";   " ++ join.with:", " row
+written: @[heading "src/native/bindings.art" ~{
+    ; raylib, as it is - all of it: every function in raylib.h, rlgl.h
+    ; & raymath.h, with the same name & the same arguments - in the same
+    ; order - as there (just in camelCase): written by tools/bindings.art
+    ; (so, don't edit it - run that again)
+    ;
+    ; (except those taking a callback: raylib calls them from wherever
+    ; it likes - its audio thread, say - & that's no place for Arturo)
+    |unlisted|
+}]
+'written ++ {
+    import.library "raylib"
+    import ./"types.art"
+}
+
+groups: []
+byGroup: #[]
+loop paired six\functions five\functions 'both [
+    record: (null? both\1)? -> both\2 -> both\1
+    group: ~"|record\1|\t|record\2|"        ; (header & title)
+    unless key? byGroup group [
+        'groups ++ group
+        byGroup\[group]: []
+    ]
+    byGroup\[group]: byGroup\[group] ++ @[both]
+]
+
+; the same C call? (a pointer's a pointer - whatever we make of it: so,
+; when only a `const` is new, raylib 6's way is just as good for 5)
+abiOf: function [sig][
+    types: replace replace sig "'" "" {/\w+\s+(?=:|\[)/} ""          ; (names don't matter)
+    replace types {/:binary|:pointer|:string|\[\d*\s*:\w+\]/} ":pointer"
+]
+
+; (the same, in both raylibs?)
+same?: function [both][
+    if or? null? both\1 null? both\2 -> return false
+    (abiOf both\1\3) = abiOf both\2\3
+]
+
+header: ""
+loop groups 'group [
+    [file title]: split.by:"\t" group
+    if file <> header [
+        'written ++ section file
+        header: file
+    ]
+    untitled?: prefix? title "#"
+    both: byGroup\[group]
+    common: select both 'one -> same? one
+    different: select both 'one -> not? same? one
+
+    lines: []
+    unless untitled? -> 'lines ++ "; " ++ title
+    unless empty? common [
+        commons: map common 'one -> one\1
+        'lines ++ functionsWritten commons
+    ]
+    unless empty? different [
+        sixes: map select different 'one -> not? null? one\1 'one -> one\1
+        fives: map select different 'one -> not? null? one\2 'one -> one\2
+        sixLines: (empty? sixes)? -> [] -> functionsWritten sixes
+        fiveLines: (empty? fives)? -> [] -> functionsWritten fives
+        'lines ++ versioned sixLines fiveLines
+    ]
+    'written ++ join.with:"\n" lines
+]
+write (join.with:"\n\n" written) ++ "\n" "src/native/bindings.art"
+
+print [size six\functions "functions," size six\structs "structs," size six\enums "enums - written"]
