@@ -55,3 +55,15 @@ scaled: method.public.inline [_factor _action :block][
     do _action
     \raylib\rlPopMatrix
 ]
+
+blended: method.public.inline [_way _action :block][
+    ;; description: « draw whatever's in given block, blended with what's already there - given way: 'additive (adding up: light, glow, fire) or 'multiplied (darkening: shadows)
+    ;; example: {
+    ;;      blended 'additive [
+    ;;          loop sparks 'spark -> circle.fill: #FF800060 spark\x spark\y 8
+    ;;      ]
+    ;; }
+    \beginBlend _way
+    do _action
+    \endBlend
+]
