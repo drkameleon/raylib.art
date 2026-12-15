@@ -68,6 +68,7 @@
       - [turned](#turned)
       - [scaled](#scaled)
       - [view](#view)
+      - [clipped](#clipped)
    - [3D](#3d)
       - [camera](#camera)
       - [cube](#cube)
@@ -185,6 +186,15 @@ moved 400 225 [
     turned 45 * elapsed [
         box.fill: #gold neg 50 neg 50 100 100      ; (a box, turning around its center)
     ]
+]
+```
+
+And whatever's inside a `clipped` block, is drawn only inside given box - anything outside it, cut off: for a panel, or a list that scrolls:
+
+```arturo
+box.stroke: #white 20 20 200 100
+clipped 20 20 200 100 [
+    loop.with:'i items 'item -> label 30 (30 + (25 * i) - scroll) item
 ]
 ```
 
@@ -1186,6 +1196,31 @@ Look at given point of a bigger world: it's in the middle of the screen, with wh
 view.zoom: 2 @[hero\x hero\y] [
     box.fill: #green 0 400 2000 40       ; (the ground: wider than the screen)
     circle.fill: #gold hero\x hero\y 10
+]
+```
+
+##### clipped
+
+###### Description
+
+Draw whatever's in given block - only inside given box: anything outside it, is cut off (the box: on the screen - wherever things are moved).
+
+###### Usage
+
+<pre>
+<b>clipped</b> <ins>x</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>y</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>width</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>height</ins> <i>:integer</i>, <i>:floating</i>
+        <ins>action</ins> <i>:block</i>
+</pre>
+
+###### Examples
+
+```arturo
+box.stroke: #white 20 20 200 100
+clipped 20 20 200 100 [
+    label 30 30 story               ; (whatever doesn't fit: cut off)
 ]
 ```
 

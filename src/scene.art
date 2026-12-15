@@ -46,6 +46,7 @@ define :scene extended [
         \drawing?: false
         \in3D?: false
         \viewing: null                 ; (inside a `view`: its 2D camera)
+        \clipping?: false              ; (inside a `clipped`)
         \stopped?: false
 
         \defaultFont: raylib\getFontDefault
@@ -263,6 +264,23 @@ define :scene extended [
     endView: method [][
         \raylib\endMode2D
         \viewing: null
+    ]
+
+    ; only inside given box [x y width height], is anything drawn
+    beginClip: method [area][
+        \needsFrame "clipped"
+        unless every? area 'n -> or? integer? n floating? n ->
+            throw.as: raylibMisused ~"`clipped` takes a box: x, y, width & height - numbers, not |area|"
+        if \clipping? ->
+            throw.as: raylibMisused "one `clipped` at a time, please"
+        [left top wide tall]: map area 'n -> to :integer round n
+        \raylib\beginScissorMode left top wide tall
+        \clipping?: true
+    ]
+
+    endClip: method [][
+        \raylib\endScissorMode
+        \clipping?: false
     ]
 
     needs3D: method [word][

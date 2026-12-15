@@ -72,3 +72,16 @@ view: method.public.inline [_at :block _action :block][
     do _action
     \endView
 ]
+
+clipped: method.public.inline [_x _y _width _height _action :block][
+    ;; description: « draw whatever's in given block - only inside given box: anything outside it, is cut off (the box: on the screen - wherever things are moved)
+    ;; example: {
+    ;;      box.stroke: #white 20 20 200 100
+    ;;      clipped 20 20 200 100 [
+    ;;          label 30 30 story               ; (whatever doesn't fit: cut off)
+    ;;      ]
+    ;; }
+    \beginClip @[_x _y _width _height]
+    do _action
+    \endClip
+]
