@@ -35,8 +35,9 @@ maze: map [
     "##########"
 ] 'row -> row ++ reverse chop row
 
-side: 24                ; (of a tile)
-top: 40                 ; (above the maze: the score)
+side: 32                ; (of a tile: everything else grows with it)
+bit: side // 24
+top: 48                 ; (above the maze: the score)
 columns: size first maze
 rows: size maze
 
@@ -170,7 +171,7 @@ scene "Pac-Man" columns * side top + rows * side .setup: [
                 x: column * side
                 y: top + row * side
                 tile: maze\[row]\[column]
-                if tile = '-' -> box.fill: #hotpink x y + 10 side 4
+                if tile = '-' -> box.fill: #hotpink x y + 10 * bit side 4 * bit
                 if tile = '#' [
                     box.fill: #0A0A3C x y side side
                     loop values ways 'way [
@@ -182,7 +183,7 @@ scene "Pac-Man" columns * side top + rows * side .setup: [
                             middleY: y + (1 + way\1) * side / 2
                             alongX: side * 0.5 * abs way\1
                             alongY: side * 0.5 * abs way\0
-                            line.stroke: #royalblue.thickness: 3
+                            line.stroke: #royalblue.thickness: 3 * bit
                                 middleX - alongX middleY - alongY
                                 middleX + alongX middleY + alongY
                         ]
@@ -219,7 +220,7 @@ scene "Pac-Man" columns * side top + rows * side .setup: [
             hero\way: hero\wanted
             hero\gone: 1 - hero\gone
         ]
-        if arrived? hero 6 + 0.3 * game\level [
+        if arrived? hero 5 + 0.25 * game\level [
             if open? beyond hero\at hero\wanted false -> hero\way: hero\wanted
             unless open? beyond hero\at hero\way false [
                 hero\way: nowhere
@@ -252,7 +253,7 @@ scene "Pac-Man" columns * side top + rows * side .setup: [
             ; (eaten: straight home - through the walls, too)
             if ghost\eaten? [
                 far: apart ghost\at home
-                stride: 12 * delta
+                stride: 10 * delta
                 (far > stride)? [
                     ghost\at: map 0..1 'i -> ghost\at\[i] + (home\[i] - ghost\at\[i]) * stride // far
                 ][
@@ -264,7 +265,7 @@ scene "Pac-Man" columns * side top + rows * side .setup: [
                 continue
             ]
 
-            if arrived? ghost (ghost\scared?)? -> 3.5 -> 5 + 0.4 * game\level [
+            if arrived? ghost (ghost\scared?)? -> 2.8 -> 4 + 0.35 * game\level [
                 if ghost\at = doorstep -> ghost\out?: true
                 ghost\way: chosen ghost
             ]
@@ -311,15 +312,15 @@ scene "Pac-Man" columns * side top + rows * side .setup: [
     loop dots 'dot [
         x: side * 0.5 + dot\0
         y: top + side * 0.5 + dot\1
-        (big? dot)? -> circle.fill: #peachpuff x y 6 + 2 * sin 8 * elapsed
-                    -> box.fill: #peachpuff x - 2 y - 2 4 4
+        (big? dot)? -> circle.fill: #peachpuff x y bit * 6 + 2 * sin 8 * elapsed
+                    -> box.fill: #peachpuff x - 2 * bit y - 2 * bit 4 * bit 4 * bit
     ]
 
     ; (his mouth: open & shut, as he goes - & when he's caught, wide open)
     [x y]: seen hero
     mouth: (game\dying > 0)? -> pi * 1 - game\dying // 1.6
                              -> 0.1 + 0.6 * abs sin 12 * elapsed
-    unless over? -> polygon.fill: #yellow hungry x y 10 hero\facing mouth
+    unless over? -> polygon.fill: #yellow hungry x y 10 * bit hero\facing mouth
 
     if zero? game\dying ->
         loop ghosts 'ghost [
@@ -329,26 +330,28 @@ scene "Pac-Man" columns * side top + rows * side .setup: [
                 tint: ghost\tint
                 if ghost\scared? ->
                     tint: (and? game\scared < 2 zero? (to :integer 6 * elapsed) % 2)? -> #white -> #mediumblue
-                circle.fill: tint x y - 1 10
-                box.fill: tint x - 10 y - 1 20 8
-                loop @[neg 7 0 7] 'foot -> circle.fill: tint x + foot y + 7 3
+                circle.fill: tint x y - bit 10 * bit
+                box.fill: tint x - 10 * bit y - bit 20 * bit 8 * bit
+                loop @[neg 7 0 7] 'foot -> circle.fill: tint x + foot * bit y + 7 * bit 3 * bit
             ]
             loop @[neg 4 4] 'eye [
-                circle.fill: #white x + eye y - 3 3
-                circle.fill: #black x + eye + 1.5 * ghost\way\0 (y - 3) + 1.5 * ghost\way\1 1.5
+                circle.fill: #white x + eye * bit y - 3 * bit 3 * bit
+                circle.fill: #black x + bit * eye + 1.5 * ghost\way\0
+                                    y + bit * (1.5 * ghost\way\1) - 3
+                                    1.5 * bit
             ]
         ]
 
-    label.size: 20 12 10 ~"score: |game\score|"
-    label.size: 20.fill: #gray 190 10 ~"level |game\level|"
+    label.size: 24 14 12 ~"score: |game\score|"
+    label.centered.size: 24.fill: #gray width / 2, 24, ~"level |game\level|"
     loop 1..game\lives 'i ->
-        unless zero? game\lives -> polygon.fill: #yellow hungry width - 28 * i 20 9 ways\left 0.6
+        unless zero? game\lives -> polygon.fill: #yellow hungry width - 32 * i 24 11 ways\left 0.6
 
     if and? game\ready > 0 not? over? ->
-        label.centered.size: 20.fill: #gold width / 2, top + side * 11.5, "READY!"
+        label.centered.size: 24.fill: #gold width / 2, top + side * 11.5, "READY!"
     if over? [
         box.fill: #000000AA 0 0 width height
-        label.centered.size: 50.fill: #gold width / 2, (height / 2) - 30, "GAME OVER"
-        label.centered.size: 20 width / 2, (height / 2) + 20, "press enter, to play again"
+        label.centered.size: 70.fill: #gold width / 2, (height / 2) - 30, "GAME OVER"
+        label.centered.size: 20 width / 2, (height / 2) + 30, "press enter, to play again"
     ]
 ]
