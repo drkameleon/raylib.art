@@ -1,8 +1,8 @@
 ;===============================================
 ; Raylib.art
 ;
-; Windows, shapes, sprites, sounds & 3D:
-; raylib, the Arturo way
+; Raylib wrapper
+; in Arturo
 ;
 ; MIT License
 ; (c) 2026 Yanis Zafirópulos
