@@ -113,17 +113,35 @@ font: method.public [file :string][
 ]
 
 model: method.public [file :string][
-    ;; description: « load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d)
+    ;; description: « load a 3D model from a file (.obj, .glb, .gltf, .iqm, .vox, .m3d) - with its animations, if it has any
     ;; returns: :loadedModel
     ;; example: {
     ;;      ship: model "ship.glb"
     ;;      figure ship [0 0 0]
+    ;;
+    ;;      robot: model "robot.glb"
+    ;;      print robot\animations                ; idle walk wave
+    ;;      figure.doing: 'walk robot [0 0 0]
     ;; }
     \existing file
     raw: \raylib\loadModel file
     unless \raylib\isModelValid raw ->
         throw.as: raylibFileFailed ~"couldn't load a model from: |file|"
-    \keep to :loadedModel [raw]
+    shape: \keep to :loadedModel [raw]
+
+    ; (its animations: raylib has them all in a list of its own, so
+    ; we copy what's there - some may have no name: then, it's their number)
+    count: 0
+    list: \raylib\loadModelAnimations file 'count
+    if count > 0 [
+        shape\list: list
+        shape\moves: to.size: count [:modelAnimation] list
+        shape\animations: map.with: 'i shape\moves 'move [
+            name: join map select move\name 'c -> c > 0 'c -> to :char c
+            (empty? name)? -> to :string i -> name
+        ]
+    ]
+    shape
 ]
 
 shader: method.public [file :string][

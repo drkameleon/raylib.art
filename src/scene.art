@@ -366,6 +366,21 @@ define :scene extended [
             throw.as: raylibMisused ~"`|word|` is 3D: inside a `camera`, please"
     ]
 
+    ; given model, the way it is so many seconds into one of its animations
+    ; (raylib has them as 60 poses for every second: the last one, same as the first)
+    pose: method [shape doing seconds once][
+        which: (integer? doing)? -> doing -> index shape\animations to :string doing
+        unless and? integer? which contains? 0..dec size shape\moves which [
+            others: (empty? shape\moves)? -> "it has none" -> "it can: " ++ join.with:", " shape\animations
+            throw.as: raylibMisused ~"this model can't `|doing|`: |others|"
+        ]
+        move: shape\moves\[which]
+        final: dec (key? move 'frameCount)? -> move\frameCount -> move\keyframeCount
+        frame: max @[0 to :integer floor 60 * seconds]
+        frame: (once)? -> min @[frame final] -> frame % max @[1 final]
+        \raylib\updateModelAnimation shape\raw move frame
+    ]
+
     ; (whatever's waiting to be drawn, gets drawn first)
     screenImage: method [][
         \raylib\rlDrawRenderBatchActive

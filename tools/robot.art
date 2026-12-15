@@ -1,0 +1,228 @@
+;===============================================
+; Raylib.art
+;
+; Raylib wrapper
+; in Arturo
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------------------
+; @file tools/robot.art
+;===============================================
+
+; Writes examples/models/robot.glb: a little robot, made of
+; boxes, that can stand around, walk & wave - bones, animations
+; & all. (a .glb: some JSON, that says what's what - & then, numbers)
+;
+; usage:
+;   arturo tools/robot.art
+
+;---------------------------
+; The robot
+;---------------------------
+
+; its bones: which one each of them hangs from - & where it turns around
+bones: @[
+    #[name: "hips"      parent: null     at: @[0 0.8 0]]
+    #[name: "chest"     parent: "hips"   at: @[0 0.85 0]]
+    #[name: "head"      parent: "chest"  at: @[0 1.36 0]]
+    #[name: "leftArm"   parent: "chest"  at: @[0.37 1.28 0]]
+    #[name: "rightArm"  parent: "chest"  at: @[neg 0.37 1.28 0]]
+    #[name: "leftLeg"   parent: "hips"   at: @[0.15 0.8 0]]
+    #[name: "rightLeg"  parent: "hips"   at: @[neg 0.15 0.8 0]]
+]
+names: map bones 'bone -> bone\name
+
+; its boxes: the bone each one follows, its middle, its sides & its color
+boxes: @[
+    @["hips"     @[0 0.78 0]             @[0.4 0.14 0.26]   #dimgray]
+    @["chest"    @[0 1.08 0]             @[0.56 0.48 0.34]  #steelblue]
+    @["chest"    @[0 1.12 0.175]         @[0.2 0.14 0.02]   #gold]
+    @["head"     @[0 1.58 0]             @[0.46 0.36 0.38]  #gainsboro]
+    @["head"     @[0.11 1.61 0.195]      @[0.09 0.09 0.02]  #darkslategray]
+    @["head"     @[neg 0.11 1.61 0.195]  @[0.09 0.09 0.02]  #darkslategray]
+    @["head"     @[0 1.49 0.195]         @[0.2 0.03 0.02]   #tomato]
+    @["head"     @[0 1.83 0]             @[0.03 0.16 0.03]  #dimgray]
+    @["head"     @[0 1.93 0]             @[0.09 0.09 0.09]  #tomato]
+    @["leftArm"  @[0.37 1.08 0]          @[0.13 0.44 0.16]  #gainsboro]
+    @["leftArm"  @[0.37 0.8 0]           @[0.16 0.13 0.18]  #steelblue]
+    @["rightArm" @[neg 0.37 1.08 0]      @[0.13 0.44 0.16]  #gainsboro]
+    @["rightArm" @[neg 0.37 0.8 0]       @[0.16 0.13 0.18]  #steelblue]
+    @["leftLeg"  @[0.15 0.44 0]          @[0.17 0.64 0.2]   #gainsboro]
+    @["leftLeg"  @[0.15 0.06 0.05]       @[0.2 0.12 0.34]   #steelblue]
+    @["rightLeg" @[neg 0.15 0.44 0]      @[0.17 0.64 0.2]   #gainsboro]
+    @["rightLeg" @[neg 0.15 0.06 0.05]   @[0.2 0.12 0.34]   #steelblue]
+]
+
+; what it can do: how long it takes - & how its bones are turned, around x, y or z:
+; by some degrees, to begin with - then: how many more, this way & that, & how many times
+moves: #[
+    idle: @[2.4 #[
+        chest:    ['y 0 3 1]
+        head:     ['y 0 14 1]
+        leftArm:  ['z 5 2 2]
+        rightArm: @['z neg 5 neg 2 2]
+    ]]
+    walk: @[0.9 #[
+        chest:    ['y 0 6 1]
+        leftArm:  ['x 0 38 1]
+        rightArm: @['x 0 neg 38 1]
+        leftLeg:  @['x 0 neg 34 1]
+        rightLeg: ['x 0 34 1]
+    ]]
+    wave: @[1.6 #[
+        chest:    ['z 0 3 1]
+        head:     @['z 0 neg 9 1]
+        leftArm:  ['z 5 0 1]
+        rightArm: @['z neg 150 22 2]
+    ]]
+]
+
+;---------------------------
+; Its numbers
+;---------------------------
+
+; (all of them, one after the other - & what each part of them is)
+glb: #[numbers: to :binary [] views: [] accessors: []]
+codes: #[byte: 5121 short: 5123 float: 5126]
+
+padded: function [bytes filler][
+    while [not? zero? (size bytes) % 4] -> bytes: bytes ++ to :binary @[filler]
+    bytes
+]
+
+; put some more in there - & get back which ones they are
+stored: function [kind :literal shape :string count :integer bytes :binary][
+    extra: attrs
+    glb\views: glb\views ++ #[buffer: 0 byteOffset: size glb\numbers byteLength: size bytes]
+    glb\accessors: glb\accessors ++ extend extra #[
+        bufferView: (size glb\views) - 1
+        componentType: codes\[kind]
+        count: count
+        type: shape
+    ]
+    glb\numbers: glb\numbers ++ padded bytes 0
+    (size glb\accessors) - 1
+]
+
+floats: function [items][ to.as: [:f32] :binary map flatten items 'n -> to :floating n ]
+
+;---------------------------
+; Its boxes
+;---------------------------
+
+; a box's 6 sides: the corners of each one (counter-clockwise: 0 or 1,
+; on each axis) - & how bright it is: there are no lights, so we paint them in
+sides: [
+    [[[0 1 1] [1 1 1] [1 1 0] [0 1 0]]  1.0 ]       ; top
+    [[[0 0 1] [1 0 1] [1 1 1] [0 1 1]]  0.9 ]       ; front
+    [[[1 0 1] [1 0 0] [1 1 0] [1 1 1]]  0.78]       ; right
+    [[[0 0 0] [0 0 1] [0 1 1] [0 1 0]]  0.78]       ; left
+    [[[1 0 0] [0 0 0] [0 1 0] [1 1 0]]  0.66]       ; back
+    [[[0 0 0] [1 0 0] [1 0 1] [0 0 1]]  0.5 ]       ; bottom
+]
+
+points: []
+normals: []
+paints: []
+joints: []
+corners: []
+loop boxes 'one [
+    [bone middle lengths tint]: one
+    parts: extract tint
+    loop sides 'side [
+        [around light]: side
+        start: size points
+        ; (the middle of them: that's where it looks)
+        looking: map 0..2 'i -> (sum map around 'corner -> corner\[i]) / 2 - 1
+        loop around 'corner [
+            points: points ++ @[map 0..2 'i -> middle\[i] + lengths\[i] * corner\[i] - 0.5]
+            normals: normals ++ @[looking]
+            paints: paints ++ map @[parts\red parts\green parts\blue] 'part -> to :integer light * part
+            paints: paints ++ 255
+            joints: joints ++ @[index names bone 0 0 0]
+        ]
+        corners: corners ++ map [0 1 2 0 2 3] 'i -> start + i
+    ]
+]
+total: size points
+along: function [i][ map points 'p -> p\[i] ]
+
+body: #[
+    POSITION: stored.min: @[min along 0 min along 1 min along 2].max: @[max along 0 max along 1 max along 2]
+                     'float "VEC3" total floats points
+    NORMAL: stored 'float "VEC3" total floats normals
+    COLOR_0: stored.normalized 'byte "VEC4" total to :binary paints
+    JOINTS_0: stored 'byte "VEC4" total to :binary joints
+    WEIGHTS_0: stored 'float "VEC4" total floats array.of: total [1 0 0 0]
+]
+order: stored 'short "SCALAR" size corners to.as: [:u16] :binary corners
+
+; (where each bone is, seen from itself: so, the other way round)
+resting: stored 'float "MAT4" size bones floats map bones 'bone [
+    [x y z]: bone\at
+    @[1 0 0 0 0 1 0 0 0 0 1 0, neg x, neg y, neg z, 1]
+]
+
+;---------------------------
+; Its moves
+;---------------------------
+
+; turned by given degrees, around given axis: as 3D likes it - 4 numbers
+turned: function [axis degrees][
+    half: degrees * pi / 360.0
+    (map ['x 'y 'z] 'one -> (axis = one)? -> sin half -> 0.0) ++ cos half
+]
+
+steps: 24
+animations: map keys moves 'name [
+    [long turns]: moves\[name]
+    times: stored.min: [0].max: @[long] 'float "SCALAR" steps + 1 floats map 0..steps 'i -> long * i / to :floating steps
+    which: keys turns
+    #[
+        name: name
+        samplers: map which 'bone [
+            [axis always more often]: turns\[bone]
+            #[input: times interpolation: "LINEAR" output: stored 'float "VEC4" steps + 1 floats map 0..steps 'i ->
+                turned axis always + more * sin 2 * pi * often * i / to :floating steps]
+        ]
+        channels: map.with: 'i which 'bone -> #[sampler: i target: #[node: index names bone path: "rotation"]]
+    ]
+]
+
+;---------------------------
+; ...all in a file
+;---------------------------
+
+nodes: map bones 'bone [
+    from: (null? bone\parent)? -> [0 0 0] -> get (first select bones 'one -> one\name = bone\parent) 'at
+    node: #[name: bone\name translation: map 0..2 'i -> bone\at\[i] - from\[i]]
+    children: select 0..dec size bones 'i -> bones\[i]\parent = bone\name
+    unless empty? children -> node\children: children
+    node
+]
+
+about: write.compact.json #[
+    asset: #[version: "2.0" generator: "raylib.art: tools/robot.art"]
+    scene: 0
+    scenes: @[#[nodes: @[0, size bones]]]
+    nodes: nodes ++ #[name: "robot" mesh: 0 skin: 0]
+    meshes: @[#[name: "robot" primitives: @[#[attributes: body indices: order material: 0]]]]
+    materials: @[#[name: "paint" pbrMetallicRoughness: #[baseColorFactor: [1 1 1 1] metallicFactor: 0]]]
+    skins: @[#[joints: @0..dec size bones inverseBindMatrices: resting]]
+    animations: animations
+    accessors: glb\accessors
+    bufferViews: glb\views
+    buffers: @[#[byteLength: size glb\numbers]]
+] ø
+
+word: function [n][ to.as: :u32 :binary n ]
+json: padded to :binary about 32
+file: (word 0x46546C67) ++ (word 2) ++ (word 12 + 8 + (size json) + 8 + size glb\numbers)
+file: file ++ (word size json) ++ (word 0x4E4F534A) ++ json
+file: file ++ (word size glb\numbers) ++ (word 0x004E4942) ++ glb\numbers
+
+path: relative "../examples/models/robot.glb"
+write.directory ø relative "../examples/models"
+write.binary file path
+print [size boxes "boxes," size bones "bones," size moves "moves:" size file "bytes - written"]
