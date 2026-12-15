@@ -1,9 +1,10 @@
 ;===============================================
 ; 12 · Platformer
 ;
-; A little hero, a few platforms - and coins,
-; all over: a sprite sheet that walks (& turns
-; around), gravity & `touching?`
+; A little hero, and a level that's wider than
+; the window - with coins, all over: a sprite sheet
+; that walks (& turns around), gravity, `touching?` -
+; and a `view`, that follows him wherever he goes
 ; (arrows or A/D: walk · space or up: jump)
 ;===============================================
 
@@ -46,18 +47,30 @@ side: 32                ; (8 pixels, 4 times bigger)
 gravity: 1400
 leap: 560
 
+; the level: the ground - with a few holes in it - & what's above
+world: 2400
 platforms: [
-    [0 420 800 30]
-    [90 340 160 16]
-    [320 280 140 16]
-    [540 210 160 16]
-    [250 150 110 16]
-    [600 350 130 16]
+    [0 420 760 30]
+    [90 340 160 16]  [320 280 140 16]  [540 210 160 16]  [250 150 110 16]  [600 350 130 16]
+    [880 420 440 30]
+    [800 310 90 16]  [960 330 130 16]  [1130 250 140 16]
+    [1450 420 340 30]
+    [1330 330 90 16]  [1520 300 130 16]  [1700 220 120 16]
+    [1920 420 480 30]
+    [1850 310 80 16]  [2010 330 120 16]  [2160 250 120 16]  [2290 170 90 16]
 ]
 
-; (a coin: on every platform - and one more, up in the air)
-everywhere: [[60 390] [170 310] [390 250] [620 180] [305 120] [665 320] [470 140]]
+; (a coin: on most of them - and one or two, up in the air)
+everywhere: [
+    [60 390] [170 310] [390 250] [620 180] [305 120] [665 320] [470 140]
+    [845 280] [1025 300] [1200 220] [1375 300]
+    [1585 270] [1760 190] [1620 130]
+    [1890 280] [2070 300] [2220 220] [2335 140]
+]
 beginning: #[x: 40 y: 388 dy: 0 grounded?: true left?: false]
+
+; (far away, behind it all: how far along, how tall)
+hills: map 0..11 'i -> @[150 * i, 90 + (i * 53) % 90]
 
 coins: new everywhere
 hero: new beginning
@@ -66,6 +79,7 @@ scene "Platformer" 800 450 .setup: [
     walker: texture.palette: #[h: #saddlebrown s: #peachpuff k: #black b: #royalblue] sheet
     hop: tone 440 0.08
     ding: tone 1320 0.1
+    oops: tone 110 0.3
     all: size everywhere
 ] [
     ; walking
@@ -80,7 +94,7 @@ scene "Platformer" 800 450 .setup: [
         hero\left?: false
         walking?: true
     ]
-    hero\x: clamp hero\x 0..width - side
+    hero\x: clamp hero\x 0..world - side
 
     ; jumping - only from somewhere
     if and? hero\grounded?
@@ -106,6 +120,12 @@ scene "Platformer" 800 450 .setup: [
         ]
     ]
 
+    ; (down a hole: & back to the start)
+    if hero\y > 600 [
+        hero: new beginning
+        play oops
+    ]
+
     ; coins: whatever we touch, is ours
     left: select coins 'c -> not? touching? @[c\0 c\1 8] @[hero\x, hero\y, side, side]
     if (size left) < size coins [
@@ -124,14 +144,24 @@ scene "Platformer" 800 450 .setup: [
     if walking? -> pose: 1 + (floor elapsed * 8) % 2
     unless hero\grounded? -> pose: 2
 
+    ; where are we looking? at him - but never past the edges
+    middle: clamp hero\x + side / 2 (width / 2)..world - width / 2
+
     box.gradient: [#midnightblue #mediumpurple] 0 0 width height
-    loop platforms 'p [
-        box.fill: #sienna.rounded: 4 p\0 p\1 p\2 p\3
-        box.fill: #forestgreen.rounded: 4 p\0 p\1 p\2 6
+
+    ; (what's far away, goes by slower)
+    loop hills 'h ->
+        circle.fill: #483D8B h\0 + (200 - middle) / 4 450 h\1
+
+    view @[middle, height / 2] [
+        loop platforms 'p [
+            box.fill: #sienna.rounded: 4 p\0 p\1 p\2 p\3
+            box.fill: #forestgreen.rounded: 4 p\0 p\1 p\2 6
+        ]
+        loop coins 'c ->
+            circle.fill: #gold.stroke: #orange.thickness: 2 c\0 c\1 8
+        sprite.part: @[8 * pose, 0, 8, 8].scale: 4.flipped: hero\left? walker hero\x hero\y
     ]
-    loop coins 'c ->
-        circle.fill: #gold.stroke: #orange.thickness: 2 c\0 c\1 8
-    sprite.part: @[8 * pose, 0, 8, 8].scale: 4.flipped: hero\left? walker hero\x hero\y
 
     label.fill: #gold 10 10 ~"coins: |all - size coins| of |all|"
     if empty? coins [
