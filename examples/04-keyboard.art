@@ -14,7 +14,10 @@ speed: 250
 tints: [#tomato #gold #limegreen #deepskyblue #orchid]
 current: 0
 
-scene "Keyboard" 800 450 [
+scene "Keyboard" 800 450 .setup: [
+    on pressed 'space ->
+        current: (current + 1) % size tints
+] [
     pace: speed * delta
     if down? 'leftShift -> pace: pace * 2
 
@@ -26,9 +29,6 @@ scene "Keyboard" 800 450 [
     ; (but not out of the window)
     x: clamp x 20..width - 20
     y: clamp y 20..height - 20
-
-    if pressed? 'space ->
-        current: (current + 1) % size tints
 
     background #slategray
     box.fill: tints\[current].stroke: #white.thickness: 2 x - 20 y - 20 40 40

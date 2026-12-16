@@ -43,20 +43,20 @@ row: 0
 
 scene "Mandelbrot" wide * zoom tall * zoom .setup: [
     picture: texture image
-] [
-    clicked: null
-    if pressed? 'leftButton  -> clicked: 0.5
-    if pressed? 'rightButton -> clicked: 2.0
-    unless null? clicked [
+
+    ; closer, right where we clicked - or further away
+    look: [
         step: span // wide
         middle: middle + to :complex @[
             step * ((mouse\x // zoom) - wide // 2)
             step * ((mouse\y // zoom) - tall // 2)
         ]
-        span: span * clicked
+        span: span * change
         row: 0
     ]
-
+    on pressed 'leftButton [ change: 0.5  do look ]
+    on pressed 'rightButton [ change: 2.0  do look ]
+] [
     ; a few more rows (until there's no more)
     loop 1..4 'i [
         if row < tall [

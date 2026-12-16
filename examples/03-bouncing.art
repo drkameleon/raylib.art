@@ -23,10 +23,10 @@ ball: function [x y][
 
 balls: map 1..10 'i -> ball random 100 700 random 50 200
 
-scene "Bouncing" 800 450 [
-    if pressed? 'leftButton ->
+scene "Bouncing" 800 450 .setup: [
+    on pressed 'leftButton ->
         balls: balls ++ @[ball mouse\x mouse\y]
-
+] [
     loop balls 'b [
         b\dy: b\dy + gravity * delta
         b\x: b\x + b\dx * delta

@@ -30,22 +30,26 @@ scene "Slingshot" 800 450 .smooth.setup: [
     crates: pyramid
     thrown: []
     pulling?: false
-] [
-    ; aiming: from where we clicked, as far as it stretches
-    if pressed? 'leftButton -> pulling?: true
-    pullX: clamp to :integer mouse\x - start\0 (neg 110)..20
-    pullY: clamp to :integer mouse\y - start\1 (neg 80)..90
-    if and? pulling? released? 'leftButton [
+    [pullX pullY]: [0 0]
+    thud: tone 90 0.08
+
+    on pressed 'leftButton -> pulling?: true
+    on released 'leftButton [
         ball: body.bounce: 0.4.weight: 6 @[start\0 + pullX, start\1 + pullY, 14]
         ball\dx: neg 9 * pullX
         ball\dy: neg 9 * pullY
+        on touched ball ground -> play thud
         thrown: thrown ++ ball
         pulling?: false
     ]
-    if pressed? 'enter [
+    on pressed 'enter [
         crates: pyramid
         thrown: []
     ]
+] [
+    ; aiming: from where we clicked, as far as it stretches
+    pullX: clamp to :integer mouse\x - start\0 (neg 110)..20
+    pullY: clamp to :integer mouse\y - start\1 (neg 80)..90
 
     simulate crates ++ thrown ++ @[shelf post ground]
     left: size select crates 'one -> one\y < 300

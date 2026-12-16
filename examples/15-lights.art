@@ -57,9 +57,10 @@ scene "Lights" 800 450 .setup: [
         uniform light 'tint tint
         shaded light [ box.fill x - reach y - reach 2 * reach 2 * reach ]
     ]
+
+    on pressed 'leftButton -> candles: candles ++ @[@[mouse\x mouse\y]]
 ] [
     flame: clamp flame + to :integer 15 * wheel 80..340
-    if pressed? 'leftButton -> candles: candles ++ @[@[mouse\x mouse\y]]
 
     ; the torch: it's never quite still
     flicker: (4 * sin 13 * elapsed) + 3 * sin 31 * elapsed

@@ -8,7 +8,7 @@
 
 import 'raylib!
 
-robotFile: ./"models/robot.glb"     ; (out here: inside the scene, it'd be next to raylib.art's own files)
+robotFile: ./"models/robot.glb"
 room: 5
 hello: 1.6                          ; (how long it takes him, in seconds)
 
@@ -25,6 +25,7 @@ scene "Robot" 800 450 .smooth.setup: [
     z: 0.0
     facing: 0
     greeted: neg hello
+    on pressed 'space -> greeted: elapsed
 ] [
     ; which way?
     across: (down? 'right)? -> 1 -> (down? 'left)? -> neg 1 -> 0
@@ -40,7 +41,6 @@ scene "Robot" 800 450 .smooth.setup: [
         away: ((900 + wanted - facing) % 360) - 180
         facing: (360 + facing + away * min @[1, 10 * delta]) % 360
     ]
-    if pressed? 'space -> greeted: elapsed
 
     background #lightskyblue
     camera @[x / 2, 2.8, 5.6 + z / 2] @[x / 2, 1, z / 2] [
