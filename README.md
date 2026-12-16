@@ -25,7 +25,6 @@
    - [Moving things](#moving-things)
    - [Big pixels](#big-pixels)
    - [Listening](#listening)
-   - [Events](#events)
    - [Touching things](#touching-things)
    - [Letting things fall](#letting-things-fall)
    - [Textures, fonts & sounds](#textures-fonts--sounds)
@@ -59,11 +58,6 @@
       - [pointer](#pointer)
       - [typed](#typed)
       - [dropped](#dropped)
-   - [Events](#events-1)
-      - [pressed](#pressed-1)
-      - [released](#released-1)
-      - [touched](#touched)
-      - [ended](#ended)
    - [Drawing](#drawing)
       - [background](#background)
       - [circle](#circle)
@@ -138,7 +132,7 @@ That's it: a window, with a golden circle that follows your mouse.
 
 #### Get raylib
 
-You'll need Arturo **0.11.1** (or newer) - and raylib itself, which is a C library (version **5.5** or newer):
+raylib itself is a C library, so you'll need it installed first (version **5.5** or newer):
 
 | OS | How |
 |---|---|
@@ -273,7 +267,7 @@ figure.doing: 'wave.since: greeted.once robot [0 0 0]    ; (from the moment we g
 ```
 
 > [!TIP]
-> Is the file right next to your script? Then, it's `model ./"robot.glb"`.
+> Is the file right next to your script? Then, find it *before* the scene: `robotFile: ./"robot.glb"`. (Inside its block, `./` is next to raylib.art's own files)
 
 > [!NOTE]
 > raylib 5.5 can't load an `.obj` without texture coordinates & normals (it crashes, trying): raylib 6 can - and any other format is fine, with both.
@@ -325,42 +319,6 @@ loop dropped 'file -> pictures: pictures ++ @[texture file]     ; (files dropped
 ```
 
 (As for the clipboard: that's Arturo's own `clip` & `unclip`.)
-
-#### Events
-
-Things that happen just once - a click, a jump, a crash - can also be *events*, like any other in Arturo. Say what should happen, in `.setup`, and that's it: no need to check for it, in every frame.
-
-```arturo
-scene "Balloons" 800 450 .setup: [
-    balloons: []
-    on pressed 'leftButton -> balloons: balloons ++ @[@[mouse\x mouse\y]]
-    on pressed 'space -> balloons: []
-] [
-    background #skyblue
-    loop balloons 'one -> circle.fill: #tomato one\0 one\1 20
-]
-```
-
-| Event | When |
-|---|---|
-| `pressed 'space` | a key - or a mouse button, or a gamepad button - is pressed |
-| `released 'space` | ...& let go |
-| `touched ball ground` | two [bodies](#letting-things-fall) bump into each other |
-| `ended intro` | a sound is over |
-
-And so, all the rest works, too: `on.once`, for just the first time - and `off`, when that's enough:
-
-```arturo
-on.once pressed 'enter -> started?: true
-off pressed 'space
-```
-
-They happen right before a frame is drawn: so, they're not for drawing - but for changing whatever the frame will draw. And once the scene is over, so are they.
-
-While it's running, anybody else's events work as well: a task that's done, or one of your own.
-
-> [!TIP]
-> Something that goes on for as long as a key is held down? That's not an event: `if down? 'right -> x: x + 5`.
 
 #### Touching things
 
@@ -475,6 +433,8 @@ scene "Raw" 800 600 [
 ```
 
 Structs are just blocks - or dictionaries: `@[400 300]` or `#[x: 400 y: 300]` for a `Vector2`, and `@[255 200 0 255]` for a `Color`.
+
+(`import "raylib/native"` needs Arturo 0.11.1 - or newer)
 
 #### When something goes wrong
 
@@ -1051,115 +1011,6 @@ Get the files dropped on the window, since the previous frame: where they are (o
 
 ```arturo
 loop dropped 'file -> pictures: pictures ++ @[texture file]
-```
-
-#### Events
-
-For Arturo's own `on`, `on.once` & `off` (see: [Events](#events)).
-
-##### pressed
-
-###### Description
-
-The event for when given key (or mouse button, or gamepad button) is pressed.
-
-###### Usage
-
-<pre>
-<b>pressed</b> <ins>key</ins> <i>:literal</i>
-</pre>
-
-###### Options
-
-| Option | Type | Description |
-|---|---|---|
-| `.gamepad` | *:integer* | for a gamepad button: which gamepad (default: 0 - the first one) |
-| `.repeating` | *:logical* | ...also, again & again, if it's held down - like when typing (for keys) |
-
-###### Returns
-
-- *:event*
-
-###### Examples
-
-```arturo
-on pressed 'space -> jump
-on pressed.gamepad: 1 'padA -> jump          ; (on the second gamepad)
-on pressed.repeating 'down -> choice: choice + 1
-```
-
-##### released
-
-###### Description
-
-The event for when given key (or mouse button, or gamepad button) is released.
-
-###### Usage
-
-<pre>
-<b>released</b> <ins>key</ins> <i>:literal</i>
-</pre>
-
-###### Options
-
-| Option | Type | Description |
-|---|---|---|
-| `.gamepad` | *:integer* | for a gamepad button: which gamepad (default: 0 - the first one) |
-
-###### Returns
-
-- *:event*
-
-###### Examples
-
-```arturo
-on released 'leftButton -> drop item
-```
-
-##### touched
-
-###### Description
-
-The event for when given bodies (made with [`body`](#body)) bump into each other, with [`simulate`](#simulate): once, until they're apart again.
-
-###### Usage
-
-<pre>
-<b>touched</b> <ins>one</ins> <i>:body</i>
-        <ins>other</ins> <i>:body</i>
-</pre>
-
-###### Returns
-
-- *:event*
-
-###### Examples
-
-```arturo
-on touched ball ground -> play thud
-on.once touched hero treasure -> print "rich!"
-```
-
-##### ended
-
-###### Description
-
-The event for when given sound is over - or it's been `hush`ed (a `.streamed` one starts over, instead).
-
-###### Usage
-
-<pre>
-<b>ended</b> <ins>noise</ins> <i>:loadedSound</i>
-</pre>
-
-###### Returns
-
-- *:event*
-
-###### Examples
-
-```arturo
-on ended intro -> play theme
 ```
 
 #### Drawing

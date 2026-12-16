@@ -43,13 +43,6 @@ loop examples 'file [
     if monkey? ->
         code: replace code {/\b(down|pressed|released)\?(\.\w+(: ?\w+)?)* '\w+/} "(zero? random 0 4)"
 
-    ; (...& events: they all happen, now & then - until the scene's over)
-    if monkey? [
-        code: replace code {/\bon(\.\w+)* (pressed|released)(\.\w+(: ?\w+)?)* '\w+/} "on monkey"
-        code: "monkey: event.unique 'monkey fingers: do.async [ loop 1..1000 'i [ pause random 5 100 emit monkey ] ] " ++ code ++
-              "\noff monkey cancel fingers\n"
-    ]
-
     ; (as a file - with the same name & lines: so that, if
     ; anything goes wrong, we know where exactly)
     runnable: ~"|path\temp||name|.art"

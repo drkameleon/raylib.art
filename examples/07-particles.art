@@ -33,14 +33,14 @@ burst: function [at][
     ]
 ]
 
-scene "Particles" 800 450 .setup: [
-    on pressed 'leftButton ->
-        sparks: sparks ++ burst #[x: mouse\x  y: mouse\y  hue: random 0 359]
-] [
+scene "Particles" 800 450 [
     waiting: waiting - delta
     if waiting < 0 [
         rockets: rockets ++ @[rocket random 100 700]
         waiting: random 0.3 0.9
+    ]
+    if pressed? 'leftButton [
+        sparks: sparks ++ burst #[x: mouse\x  y: mouse\y  hue: random 0 359]
     ]
 
     ; rockets go up, until they slow down - and burst

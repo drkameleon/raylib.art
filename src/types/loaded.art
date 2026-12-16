@@ -22,7 +22,6 @@ define :loadedTexture [
         \height: raw\height
         \target: null                   ; (a canvas: what's drawn on it - its texture is \raw)
         \over?: false
-        \id: null                        ; (the scene's: see `keep`)
     ]
     string: method [][
         (\over?)? -> ~"<|\kind|: unloaded>"
@@ -36,7 +35,6 @@ define :loadedFont [
         \raw: raw
         \size: fontSize
         \over?: false
-        \id: null                        ; (the scene's: see `keep`)
     ]
     string: method [][
         (\over?)? -> "<font: unloaded>"
@@ -52,7 +50,6 @@ define :loadedModel [
         \animations: []                 ; (their names: for `figure.doing:`)
         \moves: []                      ; (...& what raylib knows about each one)
         \over?: false
-        \id: null                        ; (the scene's: see `keep`)
     ]
     string: method [][
         (\over?)? -> "<model: unloaded>"
@@ -67,7 +64,6 @@ define :loadedShader [
         \file: file
         \samplers: #[]                 ; (its textures: given again, every time it's used)
         \over?: false
-        \id: null                        ; (the scene's: see `keep`)
     ]
     string: method [][
         (\over?)? -> "<shader: unloaded>"
@@ -81,7 +77,6 @@ define :loadedSound [
         \kind: 'sound
         \raw: raw
         \over?: false
-        \id: null                        ; (the scene's: see `keep`)
     ]
     string: method [][
         (\over?)? -> "<sound: unloaded>"

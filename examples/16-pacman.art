@@ -196,16 +196,6 @@ scene "Pac-Man" columns * side top + rows * side .setup: [
     game: newGame
     dots: allDots
     [hero ghosts]: newRound
-
-    again: [
-        if zero? game\lives [
-            game: newGame
-            dots: allDots
-            [hero ghosts]: newRound
-        ]
-    ]
-    on pressed 'enter again
-    on pressed 'padStart again
 ] [
     ; which way? (he'll turn as soon as he can)
     if or? down? 'left  down? 'padLeft  -> hero\wanted: ways\left
@@ -214,6 +204,11 @@ scene "Pac-Man" columns * side top + rows * side .setup: [
     if or? down? 'down  down? 'padDown  -> hero\wanted: ways\down
 
     over?: zero? game\lives
+    if and? over? or? pressed? 'enter pressed? 'padStart [
+        game: newGame
+        dots: allDots
+        [hero ghosts]: newRound
+    ]
 
     game\ready: max @[0, game\ready - delta]
     playing?: not? or? over? or? game\ready > 0 game\dying > 0

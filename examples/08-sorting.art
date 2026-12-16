@@ -19,12 +19,13 @@ at: 0
 
 scene "Sorting" 800 450 .setup: [
     wide: width / count
-    on pressed 'space [
+] [
+    if pressed? 'space [
         bars: shuffled
         pass: 0
         at: 0
     ]
-] [
+
     done?: pass >= count - 1
     unless done? [
         loop 1..steps 'step [

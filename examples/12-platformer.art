@@ -81,15 +81,6 @@ scene "Platformer" 800 450 .setup: [
     ding: tone 1320 0.1
     oops: tone 110 0.3
     all: size everywhere
-
-    ; (all of them? Once more!)
-    on pressed 'enter [
-        if empty? coins [
-            coins: new everywhere
-            hero: new beginning
-            title "Platformer"
-        ]
-    ]
 ] [
     ; walking
     walking?: false
@@ -142,6 +133,12 @@ scene "Platformer" 800 450 .setup: [
         coins: left
         title ~"Platformer · |all - size coins| of |all|"
     ]
+    if and? empty? coins pressed? 'enter [
+        coins: new everywhere
+        hero: new beginning
+        title "Platformer"
+    ]
+
     ; which pose? up in the air: a stride - walking: one step, then the other
     pose: 0
     if walking? -> pose: 1 + (floor elapsed * 8) % 2

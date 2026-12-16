@@ -31,7 +31,6 @@ scene "Arcade" 800 450 .setup: [
     sky: map 1..60 'i -> @[random 0 800, random 0 380]
 
     game: newGame
-    on pressed 'enter [ if game\over? -> game: newGame ]
 ] [
     speed: 120 + 12 * game\score
 
@@ -65,6 +64,7 @@ scene "Arcade" 800 450 .setup: [
         ]
         game\falling: select game\falling 's -> s\y < 1000
     ]
+    if and? game\over? pressed? 'enter -> game: newGame
 
     background #midnightblue
     loop sky 'p -> box.fill: #slategray p\0 p\1 2 2
