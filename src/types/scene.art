@@ -32,12 +32,7 @@ define :scene extended [
         \dots: dots ?? 1                ; (how many dots on the screen, for every pixel of it)
         \pixelCanvas: null
         \later: null                    ; (a screenshot, for when the canvas is shown)
-        unless null? dots [
-            \pixelCanvas: raylib\loadRenderTexture (raylib\getScreenWidth) / dots
-                                               (raylib\getScreenHeight) / dots
-            unless raylib\isRenderTextureValid \pixelCanvas ->
-                throw.as: raylibWindowFailed "couldn't make a canvas, for .pixelated"
-        ]
+        unless null? dots -> \fitCanvas
 
         \start: raylib\getTime
         \last: \start                   ; (when the previous frame began)
@@ -82,9 +77,27 @@ define :scene extended [
 
     ; (not in `run` itself, either of them: there, a variable would be the caller's)
     beginFrame: method [][
+        unless null? \pixelCanvas -> \fitCanvas
         (null? \pixelCanvas)? -> \raylib\beginDrawing
                               -> \raylib\beginTextureMode \pixelCanvas
         \drawing?: true
+    ]
+
+    ; .pixelated: a canvas as big as the window, in its pixels
+    ; (& a new one, whenever the window is resized)
+    fitCanvas: method [][
+        wide: max @[1 (\raylib\getScreenWidth) / \dots]
+        tall: max @[1 (\raylib\getScreenHeight) / \dots]
+        fits?: false
+        unless null? \pixelCanvas ->
+            fits?: and? wide = \pixelCanvas\texture\width
+                        tall = \pixelCanvas\texture\height
+        unless fits? [
+            unless null? \pixelCanvas -> \raylib\unloadRenderTexture \pixelCanvas
+            \pixelCanvas: \raylib\loadRenderTexture wide tall
+            unless \raylib\isRenderTextureValid \pixelCanvas ->
+                throw.as: raylibWindowFailed "couldn't make a canvas, for .pixelated"
+        ]
     ]
 
     ; the canvas, as big as the window - & its pixels, as sharp as they were
