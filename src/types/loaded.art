@@ -76,6 +76,8 @@ define :loadedSound [
     init: method [raw][
         \kind: 'sound
         \raw: raw
+        \going?: false                  ; (has it been played - & it's not over yet?)
+        \ended?: false                  ; (...or is it over, since the previous frame?)
         \over?: false
     ]
     string: method [][

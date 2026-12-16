@@ -46,6 +46,7 @@ define :scene extended [
         \onCanvas: null                ; (inside an `onto`: that canvas)
         \shading: null                 ; (inside a `shaded`: that shader)
         \stopped?: false
+        \bodies: 0                      ; (how many, so far)
 
         \defaultFont: raylib\getFontDefault
         \audio?: null                   ; (we don't know yet)
@@ -69,6 +70,8 @@ define :scene extended [
             \step: (\raylib\getTime) - \last
             \last: \last + \step
             \feed
+            \listen
+            pause 0                     ; (Arturo's own events: their handlers run now)
             \beginFrame
             discard array _action       ; (whatever it leaves behind: gone - or, frame after frame, it'd pile up)
             \endFrame
@@ -132,6 +135,16 @@ define :scene extended [
     feed: method [][
         loop \streams 'stream ->
             \raylib\updateMusicStream stream\raw
+    ]
+
+    ; whatever was playing: is it over, by now? (for `ended?`)
+    listen: method [][
+        loop \loaded 'one ->
+            if contains? ['sound 'music] one\kind [
+                one\ended?: and? -> one\going?
+                                 -> not? \playing? one
+                if one\ended? -> one\going?: false
+            ]
     ]
 
     stop: method.public [][

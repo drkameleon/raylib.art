@@ -30,6 +30,7 @@ scene "Slingshot" 800 450 .smooth.setup: [
     crates: pyramid
     thrown: []
     pulling?: false
+    thud: tone 90 0.08
 ] [
     ; aiming: from where we clicked, as far as it stretches
     if pressed? 'leftButton -> pulling?: true
@@ -48,6 +49,7 @@ scene "Slingshot" 800 450 .smooth.setup: [
     ]
 
     simulate crates ++ thrown ++ @[shelf post ground]
+    loop thrown 'one -> if touched? one ground -> play thud
     left: size select crates 'one -> one\y < 300
 
     background #lightskyblue
