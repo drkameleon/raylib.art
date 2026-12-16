@@ -292,6 +292,7 @@ play: method.public [noise :loadedSound][
 
     raw: \usable noise
     unless null? raw [                          ; (or: nothing to play it with)
+        noise\going?: true
         (noise\kind = 'music)? [
             \raylib\setMusicVolume raw loudness
             \raylib\setMusicPitch raw pitch
@@ -316,12 +317,23 @@ playing?: method.public [noise :loadedSound][
                            -> \raylib\isSoundPlaying raw
 ]
 
+ended?: method.public [noise :loadedSound][
+    ;; description: « is given sound just over - since the previous frame? (not if it's been `hush`ed - & a .streamed one never is: it starts over)
+    ;; returns: :logical
+    ;; example: {
+    ;;      if ended? intro -> play theme
+    ;; }
+    discard \usable noise
+    noise\ended?
+]
+
 hush: method.public [noise :loadedSound][
     ;; description: « stop given sound, if it's playing
     ;; example: {
     ;;      if pressed? 'm -> hush music
     ;; }
     raw: \usable noise
+    noise\going?: false
     unless null? raw [
         (noise\kind = 'music)? -> \raylib\stopMusicStream raw
                                -> \raylib\stopSound raw
