@@ -1,0 +1,127 @@
+;===============================================
+; Raylib.art
+;
+; Raylib wrapper
+; in Arturo
+;
+; MIT License
+; (c) 2026 Yanis Zafirópulos
+;-----------------------------------
+; Events
+;-----------------------------------
+
+pressed: method.public [key :literal][
+    ;; description: « the event for when given key (or mouse button, or gamepad button) is pressed
+    ;; options: [
+    ;;      gamepad: :integer « for a gamepad button: which gamepad (default: 0 - the first one)
+    ;;      repeating: :logical « ...also, again & again, if it's held down - like when typing (for keys)
+    ;; ]
+    ;; returns: :event
+    ;; example: {
+    ;;      scene "Click" 400 200 .setup: [
+    ;;          color: #gold
+    ;;          on pressed 'leftButton -> color: sample [#gold #tomato #skyblue]
+    ;;      ][
+    ;;          background color
+    ;;      ]
+    ;; }
+    [gamepad repeating]: @[attr 'gamepad, true = attr 'repeating]
+    discard \down? key                          ; (if there's no such key: better say so now)
+    \eventFor ~"pressed:|key|:|gamepad|:|repeating|" #[
+        kind: 'pressed  key: key  gamepad: gamepad  repeating: repeating
+    ]
+]
+
+released: method.public [key :literal][
+    ;; description: « the event for when given key (or mouse button, or gamepad button) is released
+    ;; options: [
+    ;;      gamepad: :integer « for a gamepad button: which gamepad (default: 0 - the first one)
+    ;; ]
+    ;; returns: :event
+    ;; example: {
+    ;;      on released 'leftButton -> drop item
+    ;; }
+    gamepad: attr 'gamepad
+    discard \down? key
+    \eventFor ~"released:|key|:|gamepad|" #[
+        kind: 'released  key: key  gamepad: gamepad
+    ]
+]
+
+touched: method.public [one :body other :body][
+    ;; description: « the event for when given bodies (made with `body`) bump into each other, with `simulate`: once, until they're apart again
+    ;; returns: :event
+    ;; example: {
+    ;;      on touched ball ground -> play thud
+    ;; }
+    \eventFor ~"touched:|one\id|:|other\id|" #[
+        kind: 'touched  one: one  other: other  already?: false
+    ]
+]
+
+ended: method.public [noise :loadedSound][
+    ;; description: « the event for when given sound is over - or it's been `hush`ed (a .streamed one starts over, instead)
+    ;; returns: :event
+    ;; example: {
+    ;;      on ended intro -> play theme
+    ;; }
+    discard \usable noise
+    \eventFor ~"ended:|noise\id|" #[
+        kind: 'ended  noise: noise  playing?: false
+    ]
+]
+
+;-----------------------------------
+; ...& how they work
+;-----------------------------------
+
+; the event with given name: a new one, the first time
+; (a `.unique` one: it's just for this scene)
+eventFor: method [name details][
+    unless key? \asked name [
+        details\event: event.unique name
+        \asked\[name]: details
+    ]
+    get \asked\[name] 'event
+]
+
+; at the beginning of every frame: what's just happened?
+; (but only if anybody's listening)
+announce: method [][
+    loop \asked [name details] ->
+        if and? -> listening? details\event
+                -> \happened? details -> emit details\event
+]
+
+happened?: method [details][
+    case details\kind [
+        'pressed -> when [
+            details\repeating -> \pressed?.repeating details\key
+            null? details\gamepad -> \pressed? details\key
+            any -> \pressed?.gamepad: details\gamepad details\key
+        ]
+        'released -> (null? details\gamepad)? -> \released? details\key
+                                              -> \released?.gamepad: details\gamepad details\key
+        'ended [
+            before: details\playing?
+            details\playing?: \playing? details\noise
+            and? before not? details\playing?
+        ]
+        any -> false                            ; (`touched`: it's up to `simulate`)
+    ]
+]
+
+; after `simulate`: who's just bumped into whom?
+announceTouches: method [][
+    loop \asked [name details] ->
+        if details\kind = 'touched [
+            [id before]: @[details\other\id details\already?]
+            details\already?: some? details\one\touching 'one -> id = one\id
+            if and? details\already? not? before -> emit details\event
+        ]
+]
+
+; (once the scene is over, nobody's listening)
+silence: method [][
+    loop \asked [name details] -> off details\event
+]

@@ -34,7 +34,8 @@ body: method.public [shape :block][
     \shapely shape
     if 2 = size shape ->
         throw.as: raylibMisused "a body is a circle [x y radius] or a box [x y width height]: a point is too small to bump into"
-    to :body [shape options]
+    \bodies: \bodies + 1
+    to :body [\bodies shape options]
 ]
 
 simulate: method.public [bodies :block][
@@ -90,6 +91,7 @@ simulate: method.public [bodies :block][
             ]
         ]
     ]
+    \announceTouches
 ]
 
 ; do these two touch? Then, apart they go - & each one, its own way

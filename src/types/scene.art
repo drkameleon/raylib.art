@@ -51,6 +51,8 @@ define :scene extended [
         \onCanvas: null                ; (inside an `onto`: that canvas)
         \shading: null                 ; (inside a `shaded`: that shader)
         \stopped?: false
+        \asked: #[]                     ; (the events somebody's asked for: by name)
+        \bodies: 0                      ; (how many, so far)
 
         \defaultFont: raylib\getFontDefault
         \audio?: null                   ; (we don't know yet)
@@ -74,6 +76,8 @@ define :scene extended [
             \step: (\raylib\getTime) - \last
             \last: \last + \step
             \feed
+            \announce
+            pause 0                     ; (handlers run now - those of anybody else's events, too)
             \beginFrame
             discard array _action       ; (whatever it leaves behind: gone - or, frame after frame, it'd pile up)
             \endFrame
@@ -241,7 +245,7 @@ define :scene extended [
 
     needsFrame: method [word][
         unless or? \drawing? not? null? \onCanvas ->
-            throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup (unless it's `onto` a canvas)"
+            throw.as: raylibMisused ~"`|word|` draws: in the scene itself, please - not in its .setup, or when an event happens (unless it's `onto` a canvas)"
     ]
 
     ; drawing on given canvas - instead of the screen (the .pixelated
@@ -393,6 +397,7 @@ define :scene extended [
     ]
 
     keep: method [resource][
+        resource\id: size \loaded
         \loaded: \loaded ++ @[resource]
         resource
     ]
@@ -438,6 +443,7 @@ define :scene extended [
 ] @[
     ./"scene/time.art"
     ./"scene/input.art"
+    ./"scene/events.art"
     ./"scene/drawing.art"
     ./"scene/moving.art"
     ./"scene/3d.art"

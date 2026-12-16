@@ -13,7 +13,8 @@
 ; what `simulate` moves around: a circle (x & y: its center), or
 ; a box (x & y: its top-left corner - just as they're drawn)
 define :body [
-    init: method [shape options][
+    init: method [id shape options][
+        \id: id                                 ; (which one it is: two of them may well look the same)
         \x: to :floating shape\0
         \y: to :floating shape\1
         \radius: null

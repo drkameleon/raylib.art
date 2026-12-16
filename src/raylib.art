@@ -99,6 +99,7 @@ export module [
 
     ; everything the scene loaded is unloaded - and it's over for them, too
     close: method [][
+        \current\silence
         if \current\drawing? -> \raylib\endDrawing
 
         loop \current\loaded 'resource [
