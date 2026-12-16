@@ -778,6 +778,12 @@ misused "shaded, inside shaded" [
 misused "a model doing something it can't" [
     scene.hidden.frames: 1 "x" 100 100 [ camera [1 1 1] [0 0 0] [ figure.doing: 'fly (model robotFile) [0 0 0] ] ]
 ]
+still: path\temp ++ "raylib-still.obj"
+write "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n" still
+misused "...or anything at all, if it has no animations" [
+    scene.hidden.frames: 1 "x" 100 100 [ camera [1 1 1] [0 0 0] [ figure.doing: 0 (model still) [0 0 0] ] ]
+]
+delete still
 misused "a body with no size" [
     scene.hidden.frames: 1 "x" 100 100 [ body [10 10] ]
 ]
