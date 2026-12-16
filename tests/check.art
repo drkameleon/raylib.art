@@ -219,6 +219,16 @@ scene.hidden.frames: 1 "raw" 100 100 [
 ]
 check "...& inside a scene, too" drawn = @[#red #navy]
 
+; (.pixelated, & then resized: a canvas that fits the window, again)
+resized: []
+scene.hidden.resizable.frames: 3.pixelated: 10 "resized" 200 100 [
+    if 1 = size resized -> raylib\setWindowSize 400 100
+    background #navy
+    box.fill: #red (width - 1) 0 1 1
+    resized: resized ++ @[@[width height pixel (width - 1) 0]]
+]
+check ".pixelated & resized: still in its pixels" resized\2 = @[40 10 #red]
+
 ; (input: nothing's pressed, nobody's around)
 scene.hidden.frames: 1 "input" 100 100 [
     check "no key is down" not? down? 'space
