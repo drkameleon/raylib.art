@@ -262,7 +262,11 @@ sprite: method.public [picture :loadedTexture x y][
     ; (raylib mirrors whatever it's given with a negative width)
     [left top broad high]: part
     if flipped -> broad: neg broad
-    if picture\kind = 'canvas -> high: neg high      ; (what's drawn on a canvas, is upside down)
+    ; (what's drawn on a canvas, is upside down: so is any part of it)
+    if picture\kind = 'canvas [
+        top: (picture\height - top) - high
+        high: neg high
+    ]
 
     \raylib\drawTexturePro raw @[left top broad high] @[x y wide tall]
         origin degrees \rgba tint

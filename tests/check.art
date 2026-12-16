@@ -381,6 +381,20 @@ scene.hidden.frames: 2 "canvas" 200 100 .setup: [
 check "canvas: drawn on, in .setup - & shown, the right way up" sheet\shown = @[#red #gold #navy]
 check "...it's a canvas" sheet\name = "<canvas: 20x20>"
 
+; (...& just a part of it: its top-left corner, the red one)
+scene.hidden.frames: 2 "canvas" 200 100 .setup: [
+    sheet\canvas: canvas 20 20
+    onto sheet\canvas [
+        background #gold
+        box.fill: #red 0 0 10 10
+    ]
+] [
+    background #navy
+    sprite.part: [0 0 10 10] sheet\canvas 50 50
+    sheet\shown: @[pixel 55 55 pixel 65 65]
+]
+check "...just a part of it: that part" sheet\shown = @[#red #navy]
+
 ; (...& in a frame: .pixelated too - & then, back to its canvas)
 scene.hidden.frames: 2.pixelated: 2 "canvas" 200 100 .setup: [ sheet\canvas: canvas 10 10 ] [
     background #navy
