@@ -89,6 +89,7 @@
    - [Physics](#physics)
       - [body](#body)
       - [simulate](#simulate)
+      - [touched?](#touched)
    - [The screen](#the-screen)
       - [pixel](#pixel)
       - [screenshot](#screenshot)
@@ -104,6 +105,7 @@
       - [tone](#tone)
       - [play](#play)
       - [playing?](#playing)
+      - [ended?](#ended)
       - [hush](#hush)
 * [License](#license)   
 
@@ -350,6 +352,13 @@ scene "Falling" 800 450 .setup: [
 ```
 
 A body is nothing but its numbers: where it is (`x` & `y`) and how fast it goes (`dx` & `dy`, in points per second) - so, change them whenever you like, and draw it however you like. And once they've moved, each one knows what it's `touching`, and if it's `grounded?` - say, to see if it can jump.
+
+Have two of them *just* bumped into each other? That's `touched?`: true once, for every bump - and not for as long as they're together.
+
+```arturo
+simulate @[ground ball crate]
+if touched? ball ground -> play thud
+```
 
 Not gravity, but a game seen from above? `simulate.gravity: 0`.
 
@@ -1710,6 +1719,30 @@ circle ball\x ball\y ball\radius
 box crate\x crate\y crate\width crate\height
 ```
 
+##### touched?
+
+###### Description
+
+Have given bodies (made with [`body`](#body)) just bumped into each other - this time [`simulate`](#simulate) ran, but not the time before?
+
+###### Usage
+
+<pre>
+<b>touched?</b> <ins>one</ins> <i>:body</i>
+         <ins>other</ins> <i>:body</i>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+simulate @[ground ball]
+if touched? ball ground -> play thud
+```
+
 #### The screen
 
 ##### pixel
@@ -2058,6 +2091,28 @@ Is given sound playing, right now?
 
 ```arturo
 unless playing? music -> play music
+```
+
+##### ended?
+
+###### Description
+
+Is given sound just over - since the previous frame? (not if it's been [`hush`](#hush)ed - & a `.streamed` one never is: it starts over)
+
+###### Usage
+
+<pre>
+<b>ended?</b> <ins>noise</ins> <i>:loadedSound</i>
+</pre>
+
+###### Returns
+
+- *:logical*
+
+###### Examples
+
+```arturo
+if ended? intro -> play theme
 ```
 
 ##### hush
