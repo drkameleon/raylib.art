@@ -440,7 +440,7 @@ define :scene extended [
     bytes: method [number count][
         to :binary map 0..(count - 1) 'i -> (number / 256 ^ i) % 256
     ]
-] @[
+] [
     ./"scene/time.art"
     ./"scene/input.art"
     ./"scene/events.art"
