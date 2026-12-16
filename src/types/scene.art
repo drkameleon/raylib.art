@@ -383,7 +383,10 @@ define :scene extended [
     ; (raylib has them as 60 poses for every second: the last one, same as the first)
     pose: method [shape doing seconds once][
         which: (integer? doing)? -> doing -> index shape\animations to :string doing
-        unless and? integer? which contains? 0..dec size shape\moves which [
+        ; (no animations? then, there's no animation 0, either)
+        known?: false
+        if integer? which -> known?: and? which >= 0 which < size shape\moves
+        unless known? [
             others: (empty? shape\moves)? -> "it has none" -> "it can: " ++ join.with:", " shape\animations
             throw.as: raylibMisused ~"this model can't `|doing|`: |others|"
         ]
